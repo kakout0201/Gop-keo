@@ -1,7 +1,8 @@
 # STATUS — Góp Kèo
 
-Bước hiện tại: **Bước 10 — Slice 00**, code xong ở máy trên branch `slice/00-skeleton` (chưa push).
-Đang chờ chủ dự án: (1) tự chạy `supabase link` + `db push` lên DB dev; (2) cho phép push branch + tạo PR; (3) quyết 2 điểm lệch kế hoạch.
+Bước hiện tại: **Bước 10 — Slice 00**, đang ở **GATE** (trang chủ + `/api/health` trên link Vercel).
+PR #2 đã merge vào `main` (merge commit cfd1e45, 2026-10-25). STATUS này nằm trên branch `slice/01-domain` (chưa push)
+vì `main` được bảo vệ.
 
 ## Đã xong
 - Bước 1: môi trường (Git, Node 22, VS Code, tài khoản GitHub/Vercel/Supabase). Repo nhánh `main`.
@@ -103,13 +104,13 @@ Bước hiện tại: **Bước 10 — Slice 00**, code xong ở máy trên bran
   (tác giả email noreply, không dòng ghi công). Nhánh `chore/repo-setup` vẫn còn trên GitHub (chưa xóa).
 - PLAYBOOK: Bước 10 liệt kê biến môi trường (thêm `IP_HASH_SECRET`); Bước 19 bỏ "bật auth ẩn danh" (Q12).
 
-## Đang chờ chủ dự án — Bước 10
-- Chủ dự án đã `db push` lên DB dev (chỉ `20261024173758_init.sql`), đã tạo `.env.example` (Claude commit không đọc nội dung;
-  gitleaks quét: không rò rỉ), đồng ý dời helper gọi Server Action sang slice 02a, cho phép push `slice/00-skeleton` + tạo PR.
-- Đang chờ: CI `check` xanh trên PR slice 00 → **hỏi chủ dự án trước khi merge** → sau merge chạy
-  `BASE_URL=https://gopkeo.vercel.app npm run test:smoke` → **GATE Bước 10**.
-- Đã ghi vào slice-02a: helper `action.ts`; job CI `integration` (`supabase start` + `npm run test:int` trên GitHub Actions);
-  sau khi 02a merge, thêm `integration` vào required status checks của `main` (hỏi trước).
+## Đang chờ chủ dự án — GATE Bước 10
+- [x] CI `check` xanh trên PR #2; merge (merge commit, email noreply, không dòng ghi công).
+- [x] Vercel production deploy cfd1e45: success.
+- [x] `BASE_URL=https://gopkeo.vercel.app npm run test:smoke` 3/3 xanh: `/api/health` → `{"ok":true,"version":"cfd1e45","db":"ok"}`
+      (nối DB dev cloud `tjzlluomausmjgzlsmjs`); trang chủ có `lang="vi"`, "Góp Kèo", header bảo mật; link sai → 404 tiếng Việt.
+- [ ] Chủ dự án mở https://gopkeo.vercel.app trên điện thoại (trong Zalo nếu được): chữ Nunito, nền kem, nút "Tạo kèo" mờ.
+Gõ `/next duyệt` hoặc `/next sửa: ...`. Sau duyệt: cập nhật Bài học, sang **slice 01** (lõi tính tiền, hàm thuần).
 
 ## Slice 00 — đã làm (2026-10-25, branch `slice/00-skeleton`)
 - `supabase init`; local rút gọn: tắt realtime, storage, studio, edge runtime, analytics, smtp, GraphQL; giữ db + REST +

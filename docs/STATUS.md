@@ -1,8 +1,17 @@
 # STATUS — Góp Kèo
 
-Bước hiện tại: **Bước 10 — Slice 00**, đang ở **GATE** (trang chủ + `/api/health` trên link Vercel).
-PR #2 đã merge vào `main` (merge commit cfd1e45, 2026-10-25). STATUS này nằm trên branch `slice/01-domain` (chưa push)
-vì `main` được bảo vệ.
+Bước hiện tại: **Bước 11 — Slice 01 (lõi tính tiền, hàm thuần)**, CHƯA bắt đầu code. Làm ở **session mới** (context
+phiên trước đã rất dài). Branch `slice/01-domain` đã tạo từ `main` (cfd1e45), chỉ có commit STATUS + Bài học, chưa push.
+
+### Cách bắt đầu ở session mới
+1. Đọc `CLAUDE.md` (luật + Bài học), file này, `docs/plans/README.md`, `docs/plans/slice-01.md`.
+2. Đặc tả cần cho slice 01: `docs/01-prd.md` R1, R3–R12; `docs/02-architecture.md` D3, D4 (thuật toán kế hoạch chuyển),
+   D6 (VietQR); `docs/04-contracts.md` §2 (kiểu `TransferLine`, `MyBreakdown`, `ExpenseChangesBanner`) và §4 (danh sách
+   hàm thuần); `docs/05-test-plan.md` §2 (U-*, P-*) và §7 (fixture Vũng Tàu).
+3. Chạy `/slice 01` trên branch `slice/01-domain` (đã có; `git switch slice/01-domain`). Supabase local không cần cho slice này.
+4. Kết quả kiểm tay đã có (script tạm, không trong repo): kế hoạch mẫu ra đúng 6 dòng Nam→Hùng 870k, Khoa→Hùng 870k,
+   Mai→Linh 750k, Thảo→Linh 750k, Tuấn→Hùng 190k, Tuấn→Linh 80k; ca P11 (Bia chia 6 → 5, Mai đã chuyển Hùng 850k) ra
+   "Hùng hoàn lại Mai 100k"; 600k chia 7 Tuấn trả → 6×86k + Tuấn 84k; 15k chia 7 → 6×2k + 3k.
 
 ## Đã xong
 - Bước 1: môi trường (Git, Node 22, VS Code, tài khoản GitHub/Vercel/Supabase). Repo nhánh `main`.
@@ -104,13 +113,16 @@ vì `main` được bảo vệ.
   (tác giả email noreply, không dòng ghi công). Nhánh `chore/repo-setup` vẫn còn trên GitHub (chưa xóa).
 - PLAYBOOK: Bước 10 liệt kê biến môi trường (thêm `IP_HASH_SECRET`); Bước 19 bỏ "bật auth ẩn danh" (Q12).
 
-## Đang chờ chủ dự án — GATE Bước 10
-- [x] CI `check` xanh trên PR #2; merge (merge commit, email noreply, không dòng ghi công).
-- [x] Vercel production deploy cfd1e45: success.
-- [x] `BASE_URL=https://gopkeo.vercel.app npm run test:smoke` 3/3 xanh: `/api/health` → `{"ok":true,"version":"cfd1e45","db":"ok"}`
-      (nối DB dev cloud `tjzlluomausmjgzlsmjs`); trang chủ có `lang="vi"`, "Góp Kèo", header bảo mật; link sai → 404 tiếng Việt.
-- [ ] Chủ dự án mở https://gopkeo.vercel.app trên điện thoại (trong Zalo nếu được): chữ Nunito, nền kem, nút "Tạo kèo" mờ.
-Gõ `/next duyệt` hoặc `/next sửa: ...`. Sau duyệt: cập nhật Bài học, sang **slice 01** (lõi tính tiền, hàm thuần).
+## Đang chờ chủ dự án
+- Mở **session mới** và gõ `/next` để làm slice 01 (AUTO tới GATE test tay; slice 01 không có UI nên GATE là đọc báo cáo test).
+
+## GATE Bước 10 — đã duyệt (2026-12-04)
+- CI `check` xanh trên PR #2, merge cfd1e45; Vercel production success; smoke 3/3 xanh trên https://gopkeo.vercel.app,
+  `/api/health` → `{"ok":true,"version":"cfd1e45","db":"ok"}` (DB dev `tjzlluomausmjgzlsmjs`).
+- Theo yêu cầu khi duyệt: bật "Automatically delete head branches" (`delete_branch_on_merge=true`); xóa nhánh đã merge
+  `chore/repo-setup` (PR #1) và `slice/00-skeleton` (PR #2) trên GitHub và ở máy. GitHub chỉ còn `main`.
+- Bài học slice 00 đã ghi vào CLAUDE.md (7 dòng).
+- Chưa kiểm: trang trên điện thoại thật / trong Zalo (chủ dự án duyệt không ghi kết quả mục này).
 
 ## Slice 00 — đã làm (2026-10-25, branch `slice/00-skeleton`)
 - `supabase init`; local rút gọn: tắt realtime, storage, studio, edge runtime, analytics, smtp, GraphQL; giữ db + REST +

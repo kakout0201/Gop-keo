@@ -62,3 +62,13 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
 
 ## Bài học (cập nhật sau mỗi bước/slice)
 - Đặt attribution trong settings từ đầu dự án, trước commit đầu tiên.
+- (Slice 00) Lệnh Supabase CLI đọc stdin khi không có terminal (`migration new` treo): luôn thêm `< /dev/null`.
+- (Slice 00) `supabase status` chỉ in khóa local khi `[auth]` bật; test lấy URL/khóa local qua `tests/local-supabase.ts`,
+  không ghi khóa vào file.
+- (Slice 00) Luật deny `Read(./**/.env.*)` chặn cả công cụ ghi `.env.example` và grep nó: file `.env*` để chủ dự án tạo.
+- (Slice 00) Next 16 + `cacheComponents`: route handler đọc DB phải `await connection()` để chạy theo request;
+  `LayoutProps` cần `next typegen` trước `tsc` (script `typecheck` đã làm).
+- (Slice 00) Playwright không có cờ `--base-url`: chạy vào link thật bằng `BASE_URL=<link> npm run test:smoke`.
+- (Slice 00) Xóa kèo không tự xóa dây chuyền từ `members` sang expenses/payments/trip_events: test tự dọn theo thứ tự
+  (`tests/integration/helpers/db.ts`).
+- (Slice 00) `main` được bảo vệ: cập nhật STATUS/Bài học trên branch của slice kế tiếp, đi cùng PR đó.

@@ -1,7 +1,7 @@
 # STATUS — Góp Kèo
 
-Bước hiện tại: **Bước 11 — Slice 02a (hạ tầng)**: code xong trên `slice/02a-infra`, PR + merge khi CI (`check`, `integration`) xanh.
-Slice 01 đã merge (PR #3, 0d5be6b). Tiếp theo: **slice 02b** (tạo kèo, vote, "Bạn là ai?").
+Bước hiện tại: **Bước 11 — Slice 02b (tạo kèo, vote, "Bạn là ai?")**: code xong trên `slice/02b-trip-vote`, PR + merge khi CI xanh.
+Slice 02a đã merge (PR #4, 4cd0fce); `main` bắt buộc 2 check `check` + `integration`. Tiếp theo: **slice 03 ∥ 04**.
 Chủ dự án giao **toàn quyền** (2026-12-05): không dừng hỏi trước push/PR/merge/GATE; vẫn báo cáo rõ cái chưa kiểm chứng.
 
 ## Đã xong
@@ -105,9 +105,25 @@ Chủ dự án giao **toàn quyền** (2026-12-05): không dừng hỏi trước
 - PLAYBOOK: Bước 10 liệt kê biến môi trường (thêm `IP_HASH_SECRET`); Bước 19 bỏ "bật auth ẩn danh" (Q12).
 
 ## Đang chờ chủ dự án
-- **USER (không chặn 02a):** đưa migration mới lên DB dev trước khi slice 02b lên Vercel (Claude bị luật deny chặn `db push`):
-  `npx supabase db push` (áp `20261205154328_infra_functions.sql`).
-- Việc chỉ chủ dự án làm được (điện thoại/Zalo, app ngân hàng) gom ở GATE slice 02b và 05.
+- **USER — cần ngay sau khi 02b merge** (Claude bị luật deny chặn `db push`): đưa 2 migration lên DB dev, nếu không
+  https://gopkeo.vercel.app sẽ báo lỗi khi tạo kèo / chọn tên / vote: `npx supabase db push`
+  (áp `20261205154328_infra_functions.sql` và `20261205155846_trip_vote_functions.sql`).
+- **GATE tay slice 02b (khi rảnh):** trên điện thoại thật, mở https://gopkeo.vercel.app → Tạo kèo → gửi link vào Zalo →
+  máy thứ hai mở link trong Zalo, chạm vote, chọn tên. Ghi lại kết quả vào STATUS.
+
+## Slice 02b — đã làm (2026-12-05, branch `slice/02b-trip-vote`)
+- Migration `20261205155846_trip_vote_functions.sql`: `app_create_trip` (20 kèo/thiết bị/24h + `create_trip:ip`),
+  `app_join_member` (trùng `name_key` → NAME_TAKEN, tối đa 20 người, `join_member:ip`), `app_claim_member` (tên có máy
+  khác cần xác nhận, ghi `claimed`, sự kiện `member_new_device`), `app_release_claim`, `app_set_vote`. Áp local; chưa lên DB dev.
+- Server Action `createTrip`, `claimMember`, `joinAsNewMember`, `releaseClaim`, `setVote`; Zod tạo kèo (ngày đã qua, chồng
+  nhau, ≤ 14 ngày, link https); slug 16 ký tự base62; TripView phần votes (★ Đang dẫn, tóm tắt, chấm đỏ tab Kèo).
+- Giao diện S1 tạo kèo, S2 chia sẻ, S3 vote (lạc quan, mất mạng quay lại, nhắc khéo, đổi tên), S4 "Bạn là ai?" (2 bước xác
+  nhận: "Bạn là X này à?" rồi "Đây là bạn trên máy mới?"); thanh tab có icon, ẩn ở màn đẩy lên; Open Graph "{người rủ} rủ đi {kèo}".
+- Test: integration 58 (I-1..I-5, I-11 cho 2 action, I-20 action, I-25, 11 dòng ma trận quyền); E2E 8/8 ở 360 và 390
+  (tạo kèo → vote từ máy khác → chấm đỏ → bỏ phiếu; tên trùng; mất mạng; link sai) có axe (không lỗi serious/critical).
+- Ma trận quyền: với action tạo cookie, "DB không đổi" chỉ xét dữ liệu kèo (máy mới có thể đã được cấp thiết bị); ghi vào test plan.
+- Chưa kiểm: điện thoại thật / trình duyệt Zalo; chọn ngày bằng tay trên lịch (G12 qua tháng mới kiểm bằng unit `summarizeRanges`?
+  — chưa có unit test cho `toRanges`/`summarizeRanges`); job CI không chạy E2E (chỉ check + integration).
 
 ## Slice 02a — đã làm (2026-12-05, branch `slice/02a-infra`)
 - Migration `20261205154328_infra_functions.sql`: `app_rate_limit_hit`, `app_create_device` (D10: security invoker,

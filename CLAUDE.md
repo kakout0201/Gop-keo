@@ -82,3 +82,8 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
 - (Slice 02a) Next 16 + cacheComponents: trang đọc cookie/params phải nằm trong `<Suspense>`; dùng `cache()` của React để
   layout và page chỉ đọc DB một lần mỗi request.
 - (Slice 02a) Migration mới ở local: `npx supabase migration up < /dev/null` (start không áp migration mới khi DB đã có).
+- (Slice 02b) Next 16 prerender báo lỗi khi component client gọi `new Date()` lúc render: tính ở server sau `connection()`
+  trong `<Suspense>` rồi truyền xuống bằng props.
+- (Slice 02b) eslint react-hooks cấm `setState` trong `useEffect` và tên hàm bắt đầu bằng `use…` ngoài hook: đồng bộ state
+  theo props bằng mẫu "so props cũ trong render"; helper test đặt tên `putCookie`.
+- (Slice 02b) Hai bước xác nhận danh tính phải giữ riêng: "Bạn là X này à?" không được bỏ qua "Đây là bạn trên máy mới?" (Q5, R12).

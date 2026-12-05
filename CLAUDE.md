@@ -76,3 +76,9 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
 - (Slice 01) fast-check bản đang dùng không có `fc.Infer`: lấy kiểu bằng `typeof arb extends fc.Arbitrary<infer T> ? T : never`.
 - (Slice 01) Kiểm ví dụ trong đặc tả bằng code (thứ trong tuần, phép chia) trước khi viết test theo nó: test plan có 2 ví dụ sai.
 - (Slice 01) Chủ dự án hay dừng subagent: chỉ gọi reviewer khi cần, và đừng để slice phụ thuộc vào kết quả của nó.
+- (Slice 02a) Postgres cấp EXECUTE cho PUBLIC trên mọi hàm mới: phải `revoke ... from public` chứ không chỉ anon/authenticated.
+- (Slice 02a) Công cụ Write có thể biến chuỗi ` ` trong regex thành ký tự thật làm hỏng file: viết ký tự ẩn bằng
+  `new RegExp("…\u2028…")` và kiểm file không chứa ký tự ẩn.
+- (Slice 02a) Next 16 + cacheComponents: trang đọc cookie/params phải nằm trong `<Suspense>`; dùng `cache()` của React để
+  layout và page chỉ đọc DB một lần mỗi request.
+- (Slice 02a) Migration mới ở local: `npx supabase migration up < /dev/null` (start không áp migration mới khi DB đã có).

@@ -1,0 +1,203 @@
+import "server-only";
+import { db } from "@/lib/db/client";
+
+// Đọc mọi bảng của một kèo (các truy vấn chạy song song, luôn lọc trip_id). Chỉ dùng ở server: có device id
+// và số TK; lib/view/* quyết định phần nào được đưa xuống client.
+
+export type TripRow = {
+  id: string;
+  slug: string;
+  title: string;
+  status: "voting" | "closed";
+  creator_member_id: string;
+  closed_date_option_id: string | null;
+  closed_place_option_id: string | null;
+  closed_at: string | null;
+  money_version: number;
+  created_at: string;
+};
+export type MemberRow = {
+  id: string;
+  display_name: string;
+  join_order: number;
+  created_at: string;
+};
+export type MemberDeviceRow = {
+  member_id: string;
+  device_id: string;
+  claimed_via: "created" | "claimed";
+  created_at: string;
+};
+export type DateOptionRow = { id: string; start_date: string; end_date: string };
+export type PlaceOptionRow = {
+  id: string;
+  name: string;
+  price_per_night_vnd: number | null;
+  url: string | null;
+  position: number;
+};
+export type VoteRow = { option_id: string; member_id: string };
+export type ExpenseRow = {
+  id: string;
+  title: string;
+  amount_vnd: number;
+  payer_member_id: string;
+  created_by_member_id: string;
+  version: number;
+  created_at: string;
+  updated_at: string;
+};
+export type ShareRow = { expense_id: string; member_id: string; amount_vnd: number };
+export type PaymentRow = {
+  id: string;
+  from_member_id: string;
+  to_member_id: string;
+  amount_vnd: number;
+  method: "sent" | "received";
+  recorded_by_member_id: string;
+  created_at: string;
+  voided_at: string | null;
+  voided_by_member_id: string | null;
+  void_reason: "undo" | "disputed" | null;
+};
+export type PayoutAccountRow = {
+  member_id: string;
+  bank_bin: string;
+  account_number: string;
+  account_name: string;
+  updated_at: string;
+  changed_at: string | null;
+  saved_from_claimed_device: boolean;
+};
+export type EventRow = {
+  id: number;
+  kind: string;
+  actor_member_id: string | null;
+  expense_id: string | null;
+  payload: Record<string, unknown>;
+  created_at: string;
+};
+
+export type TripBundle = {
+  trip: TripRow;
+  members: MemberRow[];
+  memberDevices: MemberDeviceRow[];
+  dateOptions: DateOptionRow[];
+  placeOptions: PlaceOptionRow[];
+  dateVotes: VoteRow[];
+  placeVotes: VoteRow[];
+  expenses: ExpenseRow[];
+  shares: ShareRow[];
+  payments: PaymentRow[];
+  payoutAccounts: PayoutAccountRow[];
+  events: EventRow[];
+  reads: { member_id: string; expense_events_seen_id: number }[];
+};
+
+const EVENT_LIMIT = 200;
+
+export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
+  const client = db();
+  const { data: trip, error } = await client
+    .from("trips")
+    .select(
+      "id, slug, title, status, creator_member_id, closed_date_option_id, closed_place_option_id, closed_at, money_version, created_at",
+    )
+    .eq("slug", slug)
+    .maybeSingle<TripRow>();
+  if (error) throw error;
+  if (!trip) return null;
+
+  const byTrip = <T>(table: string, columns: string, order?: [string, boolean]) => {
+    let query = client.from(table).select(columns).eq("trip_id", trip.id);
+    if (order) query = query.order(order[0], { ascending: order[1] });
+    return query.returns<T[]>();
+  };
+
+  const results = await Promise.all([
+    byTrip<MemberRow>("members", "id, display_name, join_order, created_at", ["join_order", true]),
+    byTrip<MemberDeviceRow>("member_devices", "member_id, device_id, claimed_via, created_at"),
+    byTrip<DateOptionRow>("date_options", "id, start_date, end_date", ["start_date", true]),
+    byTrip<PlaceOptionRow>("place_options", "id, name, price_per_night_vnd, url, position", [
+      "position",
+      true,
+    ]),
+    byTrip<{ date_option_id: string; member_id: string }>(
+      "date_votes",
+      "date_option_id, member_id",
+    ),
+    byTrip<{ place_option_id: string; member_id: string }>(
+      "place_votes",
+      "place_option_id, member_id",
+    ),
+    client
+      .from("expenses")
+      .select(
+        "id, title, amount_vnd, payer_member_id, created_by_member_id, version, created_at, updated_at",
+      )
+      .eq("trip_id", trip.id)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: true })
+      .returns<ExpenseRow[]>(),
+    byTrip<ShareRow>("expense_shares", "expense_id, member_id, amount_vnd"),
+    byTrip<PaymentRow>(
+      "payments",
+      "id, from_member_id, to_member_id, amount_vnd, method, recorded_by_member_id, created_at, voided_at, voided_by_member_id, void_reason",
+      ["created_at", true],
+    ),
+    byTrip<PayoutAccountRow>(
+      "payout_accounts",
+      "member_id, bank_bin, account_number, account_name, updated_at, changed_at, saved_from_claimed_device",
+    ),
+    client
+      .from("trip_events")
+      .select("id, kind, actor_member_id, expense_id, payload, created_at")
+      .eq("trip_id", trip.id)
+      .order("id", { ascending: false })
+      .limit(EVENT_LIMIT)
+      .returns<EventRow[]>(),
+    byTrip<{ member_id: string; expense_events_seen_id: number }>(
+      "member_reads",
+      "member_id, expense_events_seen_id",
+    ),
+  ]);
+  for (const result of results) if (result.error) throw result.error;
+  const [
+    members,
+    memberDevices,
+    dateOptions,
+    placeOptions,
+    dateVotes,
+    placeVotes,
+    expenses,
+    shares,
+    payments,
+    payoutAccounts,
+    events,
+    reads,
+  ] = results.map((r) => r.data ?? []);
+
+  // Bỏ phần chia của khoản đã xóa (expense_shares không có cột deleted_at).
+  const liveExpenseIds = new Set((expenses as ExpenseRow[]).map((e) => e.id));
+  return {
+    trip,
+    members: members as MemberRow[],
+    memberDevices: memberDevices as MemberDeviceRow[],
+    dateOptions: dateOptions as DateOptionRow[],
+    placeOptions: placeOptions as PlaceOptionRow[],
+    dateVotes: (dateVotes as { date_option_id: string; member_id: string }[]).map((v) => ({
+      option_id: v.date_option_id,
+      member_id: v.member_id,
+    })),
+    placeVotes: (placeVotes as { place_option_id: string; member_id: string }[]).map((v) => ({
+      option_id: v.place_option_id,
+      member_id: v.member_id,
+    })),
+    expenses: expenses as ExpenseRow[],
+    shares: (shares as ShareRow[]).filter((s) => liveExpenseIds.has(s.expense_id)),
+    payments: payments as PaymentRow[],
+    payoutAccounts: payoutAccounts as PayoutAccountRow[],
+    events: events as EventRow[],
+    reads: reads as { member_id: string; expense_events_seen_id: number }[],
+  };
+}

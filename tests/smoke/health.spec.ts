@@ -28,4 +28,13 @@ test.describe("@smoke", () => {
     expect(res.status()).toBe(404);
     expect(await res.text()).toContain("Không tìm thấy kèo này");
   });
+
+  test("link kèo sai → trang không tìm thấy, không đặt cookie (AC-03.3, AC-03.1)", async ({
+    request,
+  }) => {
+    const res = await request.get("/k/AAAAAAAAAAAAAAAA");
+    expect(res.status()).toBeLessThan(500);
+    expect(await res.text()).toContain("Không tìm thấy kèo này");
+    expect(res.headers()["set-cookie"] ?? "").not.toContain("gk_device");
+  });
 });

@@ -1,7 +1,7 @@
 # STATUS — Góp Kèo
 
-Bước hiện tại: **Bước 11 — Slice 01 (lõi tính tiền)**: code xong trên `slice/01-domain`, đẩy PR và merge khi CI xanh.
-Tiếp theo: **slice 02a** (hạ tầng: cookie thiết bị, IP + giới hạn tần suất, khung TripView, hàm SQL hạ tầng, job CI integration).
+Bước hiện tại: **Bước 11 — Slice 02a (hạ tầng)**: code xong trên `slice/02a-infra`, PR + merge khi CI (`check`, `integration`) xanh.
+Slice 01 đã merge (PR #3, 0d5be6b). Tiếp theo: **slice 02b** (tạo kèo, vote, "Bạn là ai?").
 Chủ dự án giao **toàn quyền** (2026-12-05): không dừng hỏi trước push/PR/merge/GATE; vẫn báo cáo rõ cái chưa kiểm chứng.
 
 ## Đã xong
@@ -105,7 +105,27 @@ Chủ dự án giao **toàn quyền** (2026-12-05): không dừng hỏi trước
 - PLAYBOOK: Bước 10 liệt kê biến môi trường (thêm `IP_HASH_SECRET`); Bước 19 bỏ "bật auth ẩn danh" (Q12).
 
 ## Đang chờ chủ dự án
-- Không có việc chờ. Việc chỉ chủ dự án làm được (thử trên điện thoại/Zalo, quét QR bằng app ngân hàng) sẽ gom lại ở slice 05.
+- **USER (không chặn 02a):** đưa migration mới lên DB dev trước khi slice 02b lên Vercel (Claude bị luật deny chặn `db push`):
+  `npx supabase db push` (áp `20261205154328_infra_functions.sql`).
+- Việc chỉ chủ dự án làm được (điện thoại/Zalo, app ngân hàng) gom ở GATE slice 02b và 05.
+
+## Slice 02a — đã làm (2026-12-05, branch `slice/02a-infra`)
+- Migration `20261205154328_infra_functions.sql`: `app_rate_limit_hit`, `app_create_device` (D10: security invoker,
+  chỉ service_role EXECUTE, khóa advisory); gỡ EXECUTE của PUBLIC trên mọi hàm public (trigger của init cũng bị gọi được qua
+  PUBLIC trước đó) và đặt mặc định cho hàm sau. Đã áp DB local; **chưa** lên DB dev.
+- `lib/ip.ts` (x-real-ip → x-forwarded-for → "local", IPv6 /64, HMAC theo bucket), `lib/rate-limit.ts` (mức PRD §6),
+  `lib/device.ts` (cookie `gk_device` HttpOnly, Lax, 400 ngày; Secure khi `APP_URL` https — dev qua LAN http vẫn đặt được),
+  `lib/actions/{result,context}.ts`, `lib/schemas.ts` (Zod; bỏ ký tự ẩn/điều khiển), `lib/db/{rpc,load-trip}.ts`,
+  `lib/view/*` (TripView, core + 4 phần khung rỗng cho 02b/03/04/05).
+- `/k/[slug]`: layout trong Suspense, TabBar (chấm đỏ chỉ tab khác), tự tải lại; 3 trang tạm; slug sai → "Không tìm thấy kèo này".
+- Test: unit `ip`, `device`; integration I-29 (mọi hàm public: anon/authenticated không EXECUTE, RPC anon bị từ chối), I-20/I-21
+  phần hạ tầng (10 lệnh song song → đúng 10 qua), I-26 phần ensureDevice, TripView khung (không lộ device id/số TK), khung ma trận
+  quyền (dấu vân DB). Helper request giả (cookie + IP) ở `tests/integration/helpers/request.ts` + `setup.ts`.
+  `npm run check` 106 test, `npm run test:int` 36 test, smoke 4/4 trên bản build ở máy.
+- CI: thêm job `integration` (supabase start + test:int). Sau khi merge 02a: thêm `integration` vào required checks của `main`.
+- Ghi nhận: `notFound()` trong layout chạy trong Suspense → trang vẫn hiện "Không tìm thấy kèo này" nhưng mã HTTP có thể là 200
+  (streaming); chấp nhận ở v1.
+- Chưa kiểm: job `integration` trên GitHub (lần đầu chạy); trang `/k/...` trên Vercel (cần db push + chưa có kèo thật để mở).
 
 ## Slice 01 — đã làm (2026-12-05, branch `slice/01-domain`)
 - `lib/domain`: `money` (formatVnd NBSP), `split` (R3, 4 quy tắc, câu S7), `balances`, `transfers` (D4: kế hoạch gốc → giữ

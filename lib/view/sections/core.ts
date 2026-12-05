@@ -1,0 +1,139 @@
+import type { ActivityEvent } from "@/lib/domain/activity";
+import { activityText } from "@/lib/domain/activity";
+import { initials } from "@/lib/domain/text";
+import { isNewMember } from "@/lib/domain/warnings";
+import type { EventRow, TripBundle } from "@/lib/db/load-trip";
+import type { ViewContext } from "@/lib/view/context";
+import type { TripView } from "@/lib/view/types";
+
+const AVATAR_COLORS = 7;
+
+// Phần chung: kèo, người xem, thành viên, hoạt động. Các phần còn lại để mặc định cho sections khác điền.
+export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
+  const { trip } = bundle;
+  const marks = initials(
+    bundle.members.map((m) => ({ id: m.id, name: m.display_name, joinOrder: m.join_order })),
+  );
+  const nameOf = (id: string) => bundle.members.find((m) => m.id === id)?.display_name ?? "Ai đó";
+
+  return {
+    trip: {
+      slug: trip.slug,
+      title: trip.title,
+      status: trip.status,
+      createdAt: trip.created_at,
+      ...(trip.status === "closed" && trip.closed_date_option_id && trip.closed_at
+        ? {
+            closed: {
+              dateOptionId: trip.closed_date_option_id,
+              placeOptionId: trip.closed_place_option_id,
+              closedAt: trip.closed_at,
+            },
+          }
+        : {}),
+    },
+    viewer: {
+      memberId: ctx.viewerMemberId,
+      isCreator: ctx.viewerMemberId !== null && ctx.viewerMemberId === trip.creator_member_id,
+    },
+    moneyVersion: trip.money_version,
+    creatorMemberId: trip.creator_member_id,
+    members: bundle.members.map((m) => ({
+      id: m.id,
+      name: m.display_name,
+      joinOrder: m.join_order,
+      initials: marks.get(m.id) ?? "?",
+      colorIndex: (m.join_order - 1) % AVATAR_COLORS,
+      hasVoted: false,
+      hasPayoutAccount: false,
+      isNew: isNewMember(
+        { joinedAt: m.created_at, isCreator: m.id === trip.creator_member_id },
+        ctx.now,
+      ),
+    })),
+    dateOptions: [],
+    placeOptions: [],
+    voteSummary: { votedCount: 0, memberCount: bundle.members.length, notVotedIds: [] },
+    expenses: [],
+    totals: { expenseCount: 0, expenseSumVnd: 0 },
+    balances: [],
+    transfers: [],
+    progress: { doneLines: 0, totalLines: 0, paidVnd: 0, totalVnd: 0 },
+    me: ctx.viewerMemberId
+      ? {
+          toPay: [],
+          toReceive: [],
+          receivingTotalVnd: 0,
+          receivedVnd: 0,
+          payoutAccount: null,
+          breakdown: null,
+          canEditPayoutAccount: { ok: true },
+          unseenChanges: null,
+          dots: { keo: false, chiTieu: false, traTien: false },
+        }
+      : null,
+    accounts: {},
+    activity: bundle.events
+      .map((e) => {
+        const event = toActivityEvent(e);
+        return event
+          ? {
+              id: e.id,
+              kind: e.kind,
+              actorId: e.actor_member_id,
+              text: activityText(event, nameOf),
+              createdAt: e.created_at,
+            }
+          : null;
+      })
+      .filter((x) => x !== null)
+      .slice(0, 30),
+  };
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+
+// Đổi một dòng trip_events thành sự kiện có kiểu; payload lạ hoặc thiếu → bỏ qua dòng đó.
+function toActivityEvent(e: EventRow): ActivityEvent | null {
+  const actorId = e.actor_member_id;
+  if (!actorId) return null;
+  const p = e.payload;
+  switch (e.kind) {
+    case "trip_created":
+    case "trip_updated":
+    case "trip_closed":
+    case "trip_reopened":
+    case "member_joined":
+    case "member_new_device":
+    case "account_deleted":
+      return { kind: e.kind, actorId };
+    case "expense_created":
+    case "expense_updated":
+    case "expense_deleted": {
+      const snap = isRecord(p.after) ? p.after : isRecord(p.before) ? p.before : null;
+      if (!snap || typeof snap.title !== "string" || typeof snap.amountVnd !== "number")
+        return null;
+      return { kind: e.kind, actorId, payload: { title: snap.title, amountVnd: snap.amountVnd } };
+    }
+    case "payment_recorded":
+    case "payment_voided":
+    case "payment_disputed": {
+      const { fromId, toId, amountVnd, method } = p;
+      if (
+        typeof fromId !== "string" ||
+        typeof toId !== "string" ||
+        typeof amountVnd !== "number" ||
+        (method !== "sent" && method !== "received")
+      ) {
+        return null;
+      }
+      return { kind: e.kind, actorId, payload: { fromId, toId, amountVnd, method } };
+    }
+    case "account_saved":
+      return typeof p.bankName === "string"
+        ? { kind: e.kind, actorId, payload: { bankName: p.bankName } }
+        : null;
+    default:
+      return null;
+  }
+}

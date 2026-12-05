@@ -31,3 +31,20 @@ jobs:
           if grep -rqE "service_role|SUPABASE_SERVICE_ROLE_KEY|IP_HASH_SECRET|sb_secret_" .next/static; then
             echo "Tìm thấy chuỗi khóa server trong bundle client"; exit 1
           fi
+
+  integration:
+    name: integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Supabase local trên runner (Docker có sẵn), dùng config rút gọn của repo; không cần secret.
+      - run: npx supabase start < /dev/null
+      - run: npm run test:int
+      - if: always()
+        run: npx supabase stop --no-backup < /dev/null

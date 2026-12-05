@@ -124,8 +124,8 @@ type MyBreakdown = {
 type TransferLine = {
   fromId: string; toId: string;
   kind: "pay" | "refund";        // refund: hoàn lại sau khi sửa chi tiêu
-  planVnd: number;               // L[d→c] (với refund: 0)
-  paidVnd: number;               // đã chuyển ròng
+  planVnd: number;               // pay: L[d→c]; refund: số đã chuyển thừa cần hoàn (để R7 tính cả dòng hoàn lại)
+  paidVnd: number;               // phần của dòng đã chuyển (0..planVnd)
   remainingVnd: number;          // > 0: còn phải chuyển; 0: xong
   lastPayment?: { id: string; at: string; method: "sent" | "received"; recordedById: string };
   // lần chuyển còn hiệu lực gần nhất trên dòng; người nhận dùng id này cho disputePayment / voidPayment

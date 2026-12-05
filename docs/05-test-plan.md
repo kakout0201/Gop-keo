@@ -27,7 +27,7 @@ Lệnh `npm run check` = lint + typecheck + unit (+ integration nếu có DB). P
 | U-S4 | 100.000 chia 3, người trả không nằm trong danh sách | 33.333 làm tròn 33.000; người vào kèo sớm nhất trong danh sách chịu chênh: 34.000, hai người còn lại 33.000 |
 | U-S5 | 15.000 chia 7, Hùng trả và có trong danh sách | 2.142 làm tròn 2.000 → 6 × 2.000, Hùng 3.000 |
 | U-S6 | 10.000 chia 20 (mỗi phần dưới 1.000 ₫) | chia đến từng đồng: 20 × 500 |
-| U-S6b | 30.000 chia 20 (1.500 làm tròn lên 2.000 → người chịu chênh âm) | dùng làm tròn xuống: 19 × 1.000, người chịu chênh 11.000 |
+| U-S6b | 30.010 chia 20 (1.500,5 làm tròn lên 2.000 → người chịu chênh âm) | dùng làm tròn xuống: 19 × 1.000, người chịu chênh 11.010 (sửa 2026-12-05: ví dụ cũ "30.000 chia 20" chia hết nên rơi vào quy tắc 1) |
 | U-S7 | 1 người | người đó = toàn bộ |
 | U-S8 | 7.500 chia 3 (chia hết, không phải bội 1.000) | 3 × 2.500, không ghi chú làm tròn |
 | P-S1 | property: mọi amount ∈ [1.000; 5·10^8], n ∈ [1; 20] | tổng = amount; mọi phần ≥ 0; mọi phần trừ người chịu chênh bằng nhau; chênh lệch người chịu chênh − phần chuẩn có \|x\| < 1.000 × n |
@@ -57,7 +57,7 @@ Lệnh `npm run check` = lint + typecheck + unit (+ integration nếu có DB). P
 - `diffForMember`: ca P11 → trước 850.000, sau 750.000, đã chuyển 850.000, được hoàn 100.000;
   "Hùng, Linh, Tuấn, Nam, Khoa: mỗi người trả thêm 20.000 ₫"; Thảo không đổi.
 - `formatVnd`: 0 → "0 ₫", 870000 → "870.000 ₫" có NBSP; số âm không bao giờ hiện (dùng chữ "nợ").
-- `formatDateRange`: 2026-11-21..22 → "T7–CN 21–22/11"; khoảng qua tháng 30/11–1/12 → "CN–T2 30/11–1/12".
+- `formatDateRange`: 2026-11-21..22 → "T7–CN 21–22/11"; khoảng qua tháng 30/11–1/12 → "T2–T3 30/11–1/12" (30/11/2026 là thứ Hai).
 - `nameKey`: "Tuấn", "tuan", " TUẤN ", "Tuấn.", "T.u.a.n 😀", "tu an", "Tu\u200Bấn" (có ký tự ẩn zero-width) cùng
   khóa "tuan"; "Đạt" → "dat"; "Nam2" → "nam2"; "😀", "...", "   " → rỗng → `MemberName` báo "Tên cần có chữ hoặc số".
   Property: `nameKey` chỉ ra `[a-z0-9]*`, độ dài ≤ độ dài tên.

@@ -10,7 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run --project unit",
+    "test": "vitest run --project unit --coverage",
     "check": "npm run lint && npm run typecheck && npm run format:check && npm run test",
     "test:int": "vitest run --project integration",
     "test:e2e": "playwright test --project=mobile-360 --project=mobile-390 --pass-with-no-tests",

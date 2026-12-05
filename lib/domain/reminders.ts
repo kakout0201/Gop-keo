@@ -1,0 +1,48 @@
+import { formatVnd } from "./money";
+
+// Tin soạn sẵn (PRD R11). Tin đòi tiền là màn tiền: không dùng "nè/nha".
+
+export type DebtReminder = {
+  tripTitle: string;
+  senderName: string; // {tôi}: người được nhận tiền
+  link: string; // link kèo, mở thẳng tab Trả tiền
+  kind: "pay" | "refund"; // refund: "hoàn lại cho" thay cho "chuyển cho"
+  style: "gentle" | "short";
+  debtors: readonly { name: string; amountVnd: number }[];
+};
+
+const verb = (kind: DebtReminder["kind"]) => (kind === "refund" ? "hoàn lại cho" : "chuyển cho");
+
+export function groupReminder(r: DebtReminder): string {
+  if (r.debtors.length === 0) throw new RangeError("Cần ít nhất 1 người để nhắc");
+  if (r.style === "gentle") {
+    const owed = r.debtors.map((d) => `${d.name} còn ${formatVnd(d.amountVnd)}`).join(", ");
+    return `Nhắc nhẹ kèo ${r.tripTitle}: ${owed}, ${verb(r.kind)} ${r.senderName} giúp mình nhé. Mở link để quét mã QR, số tiền đã điền sẵn: ${r.link}`;
+  }
+  const owed = r.debtors.map((d) => `${d.name} ${formatVnd(d.amountVnd)}`).join(", ");
+  return `Kèo ${r.tripTitle}, còn chờ ${verb(r.kind)} ${r.senderName}: ${owed}. Mã QR có sẵn số tiền: ${r.link}`;
+}
+
+export function individualReminders(r: DebtReminder): { name: string; text: string }[] {
+  return r.debtors.map((d) => ({
+    name: d.name,
+    text:
+      r.style === "gentle"
+        ? `${d.name} ơi, kèo ${r.tripTitle} bạn còn ${formatVnd(d.amountVnd)} ${verb(r.kind)} ${r.senderName} giúp mình nhé. Mở link để quét mã QR: ${r.link}`
+        : `${d.name}: kèo ${r.tripTitle}, bạn còn ${formatVnd(d.amountVnd)} ${verb(r.kind)} ${r.senderName}. Mã QR có sẵn số tiền: ${r.link}`,
+  }));
+}
+
+// Màn S2, S3 (không phải màn tiền): giọng bạn bè.
+export function inviteText(senderName: string, tripTitle: string, link: string): string {
+  return `${senderName} rủ đi ${tripTitle} nè! Chạm link chọn ngày với chỗ, không cần đăng ký: ${link}`;
+}
+
+export function voteReminder(
+  notVotedNames: readonly string[],
+  tripTitle: string,
+  link: string,
+): string {
+  if (notVotedNames.length === 0) throw new RangeError("Cần ít nhất 1 người chưa vote");
+  return `Còn ${notVotedNames.join(", ")} chưa vote kèo ${tripTitle} nè! Chạm link chọn ngày với chỗ, 1 phút thôi: ${link}`;
+}

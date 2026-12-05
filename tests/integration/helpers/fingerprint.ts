@@ -18,7 +18,13 @@ const TRIP_TABLES = [
   "member_reads",
 ] as const;
 
-export async function fingerprint(sql: Sql, tripId: string): Promise<string> {
+// tripOnly: chỉ dữ liệu của kèo — dùng cho action tạo cookie (createTrip, claimMember, joinAsNewMember): máy mới có thể
+// được cấp thiết bị (devices + rate_limit_hits create_device:ip) dù action sau đó bị từ chối; dữ liệu kèo vẫn phải giữ nguyên.
+export async function fingerprint(
+  sql: Sql,
+  tripId: string,
+  opts: { tripOnly?: boolean } = {},
+): Promise<string> {
   const parts: string[] = [];
   for (const table of TRIP_TABLES) {
     const column = table === "trips" ? "id" : "trip_id";
@@ -27,6 +33,7 @@ export async function fingerprint(sql: Sql, tripId: string): Promise<string> {
       from ${sql(table)} t where ${sql(column)} = ${tripId}`;
     parts.push(`${table}:${row.h}`);
   }
+  if (opts.tripOnly) return parts.join(";");
   const [devices] = await sql<{ n: number }[]>`select count(*)::int as n from devices`;
   const [hits] = await sql<{ n: number }[]>`select count(*)::int as n from rate_limit_hits`;
   parts.push(`devices:${devices.n}`, `rate_limit_hits:${hits.n}`);

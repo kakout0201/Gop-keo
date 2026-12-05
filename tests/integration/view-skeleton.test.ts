@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { DEVICE_COOKIE, hashToken } from "@/lib/device";
 import { getTripView } from "@/lib/view/get-trip-view";
 import { connectLocalDb, createTrip, deleteTrip, type Sql, type TripFixture } from "./helpers/db";
-import { newDevice, useCookie } from "./helpers/request";
+import { newDevice, putCookie } from "./helpers/request";
 
 let sql: Sql;
 let trip: TripFixture;
@@ -54,12 +54,13 @@ describe("TripView khung (slice 02a)", () => {
   });
 
   it("máy của người tạo: viewer là Hùng, có me với giá trị mặc định", async () => {
-    useCookie(DEVICE_COOKIE, creatorToken);
+    putCookie(DEVICE_COOKIE, creatorToken);
     const view = await getTripView(slug);
     expect(view!.viewer).toEqual({ memberId: trip.memberIds[0], isCreator: true });
+    // Chưa vote (kèo trống) → chấm đỏ tab Kèo (slice 02b).
     expect(view!.me).toMatchObject({
       toPay: [],
-      dots: { keo: false, chiTieu: false, traTien: false },
+      dots: { keo: true, chiTieu: false, traTien: false },
     });
     expect(JSON.stringify(view)).not.toContain(trip.deviceId);
   });

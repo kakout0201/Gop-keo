@@ -1,0 +1,214 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { createTrip } from "@/lib/actions/trip";
+import { Calendar, summarizeRanges, toRanges } from "@/components/Calendar";
+import { ErrorBanner } from "@/components/ErrorBanner";
+
+type PlaceDraft = { name: string; price: string; url: string };
+const emptyPlace = (): PlaceDraft => ({ name: "", price: "", url: "" });
+const input =
+  "h-12 w-full rounded-input border-[1.5px] border-border-strong bg-surface px-4 text-body outline-none focus:border-primary";
+const label = "text-caption font-extrabold";
+
+// S1 Tạo kèo (US-01): tên kèo, tên mình, ngày (lịch nhiều ngày), 0–6 chỗ. Lỗi giữ nguyên dữ liệu đã nhập.
+export function CreateTripForm({ minDate }: { minDate: string }) {
+  const router = useRouter();
+  const [title, setTitle] = useState("");
+  const [name, setName] = useState("");
+  const [days, setDays] = useState<Set<string>>(new Set());
+  const [places, setPlaces] = useState<PlaceDraft[]>([]);
+  const [editingPlaces, setEditingPlaces] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [pending, startTransition] = useTransition();
+  const ranges = toRanges(days);
+
+  const toggle = (day: string) =>
+    setDays((prev) => {
+      const next = new Set(prev);
+      if (next.has(day)) next.delete(day);
+      else next.add(day);
+      return next;
+    });
+
+  const submit = () => {
+    setError(null);
+    setFieldErrors({});
+    const filled = places.filter((p) => p.name.trim());
+    startTransition(async () => {
+      const result = await createTrip({
+        title,
+        creatorName: name,
+        dateRanges: ranges,
+        places: filled.map((p) => ({
+          name: p.name,
+          pricePerNightVnd: p.price.trim() ? Number(p.price.replace(/\D/g, "")) : null,
+          url: p.url.trim() ? p.url.trim() : null,
+        })),
+      }).catch(() => null);
+      if (!result) {
+        setError("Mất kết nối, chưa tạo được kèo. Bạn thử lại nhé.");
+        return;
+      }
+      if (result.ok) {
+        router.push(`/k/${result.data.slug}/chia-se`);
+        return;
+      }
+      const fields = (result.error.details?.fieldErrors ?? {}) as Record<string, string[]>;
+      setFieldErrors(fields);
+      setError(
+        result.error.code === "VALIDATION"
+          ? "Kiểm tra lại các ô được đánh dấu nhé."
+          : result.error.message,
+      );
+    });
+  };
+
+  const fieldError = (key: string) =>
+    fieldErrors[key]?.length ? (
+      <p className="text-caption text-danger">{fieldErrors[key][0]}</p>
+    ) : null;
+
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+    >
+      <label className="flex flex-col gap-1.5">
+        <span className={label}>Tên kèo</span>
+        <input
+          className={input}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Ví dụ Vũng Tàu 2N1Đ"
+          maxLength={60}
+        />
+        {fieldError("title")}
+      </label>
+      <label className="flex flex-col gap-1.5">
+        <span className={label}>Tên của bạn</span>
+        <input
+          className={input}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Ví dụ Hùng"
+          maxLength={30}
+          autoComplete="given-name"
+        />
+        {fieldError("creatorName")}
+      </label>
+      <div className="flex flex-col gap-1.5">
+        <span className={label}>Ngày đề xuất · chạm để chọn, chọn nhiều cũng được</span>
+        <Calendar selected={days} onToggle={toggle} minDate={minDate} />
+        <p className="text-body">
+          {ranges.length ? (
+            <>
+              Đã chọn: <b>{summarizeRanges(ranges)}</b>
+            </>
+          ) : (
+            <span className="text-text-muted">Chưa chọn ngày nào</span>
+          )}
+        </p>
+        {fieldError("dateRanges")}
+      </div>
+
+      {editingPlaces ? (
+        <fieldset className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3">
+          <legend className={`${label} px-1`}>Chỗ đề xuất (không bắt buộc)</legend>
+          {places.map((place, i) => (
+            <div
+              key={i}
+              className="flex flex-col gap-2 border-b border-border pb-3 last:border-b-0"
+            >
+              <input
+                className={input}
+                aria-label={`Tên chỗ ${i + 1}`}
+                placeholder="Tên chỗ, ví dụ Homestay Biển Xanh"
+                value={place.name}
+                maxLength={80}
+                onChange={(e) =>
+                  setPlaces((ps) =>
+                    ps.map((p, j) => (j === i ? { ...p, name: e.target.value } : p)),
+                  )
+                }
+              />
+              <input
+                className={input}
+                aria-label={`Giá mỗi đêm chỗ ${i + 1}`}
+                placeholder="Giá/đêm (không bắt buộc), ví dụ 2800000"
+                inputMode="numeric"
+                value={place.price}
+                onChange={(e) =>
+                  setPlaces((ps) =>
+                    ps.map((p, j) => (j === i ? { ...p, price: e.target.value } : p)),
+                  )
+                }
+              />
+              <input
+                className={input}
+                aria-label={`Link chỗ ${i + 1}`}
+                placeholder="Link https:// (không bắt buộc)"
+                inputMode="url"
+                value={place.url}
+                onChange={(e) =>
+                  setPlaces((ps) => ps.map((p, j) => (j === i ? { ...p, url: e.target.value } : p)))
+                }
+              />
+              <button
+                type="button"
+                className="min-h-11 self-start font-bold text-primary-text underline"
+                onClick={() => setPlaces((ps) => ps.filter((_, j) => j !== i))}
+              >
+                Bỏ chỗ này
+              </button>
+            </div>
+          ))}
+          {places.length < 6 ? (
+            <button
+              type="button"
+              className="min-h-11 rounded-full border-[1.5px] border-border-strong font-bold"
+              onClick={() => setPlaces((ps) => [...ps, emptyPlace()])}
+            >
+              + Thêm chỗ
+            </button>
+          ) : null}
+          {fieldError("places")}
+        </fieldset>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setEditingPlaces(true);
+            if (places.length === 0) setPlaces([emptyPlace()]);
+          }}
+          className="flex min-h-14 items-center justify-between rounded-card border border-dashed border-border-strong px-4 text-left"
+        >
+          {places.length ? (
+            <>
+              <span>
+                <b>Chỗ đề xuất:</b> {places.length} chỗ
+              </span>
+              <span className="font-extrabold text-primary-text">Sửa</span>
+            </>
+          ) : (
+            <span className="font-bold">+ Thêm chỗ (không bắt buộc)</span>
+          )}
+        </button>
+      )}
+
+      {error ? <ErrorBanner message={error} /> : null}
+      <button
+        type="submit"
+        disabled={pending}
+        className="flex h-14 w-full items-center justify-center rounded-full bg-primary text-[18px] font-extrabold text-on-primary disabled:opacity-70"
+      >
+        {pending ? "Đang tạo…" : "Tạo kèo"}
+      </button>
+    </form>
+  );
+}

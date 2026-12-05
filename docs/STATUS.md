@@ -1,8 +1,16 @@
 # STATUS — Góp Kèo
 
-Bước hiện tại: **Bước 11 — Slice 02b (tạo kèo, vote, "Bạn là ai?")**: code xong trên `slice/02b-trip-vote`, PR + merge khi CI xanh.
-Slice 02a đã merge (PR #4, 4cd0fce); `main` bắt buộc 2 check `check` + `integration`. Tiếp theo: **slice 03 ∥ 04**.
+Bước hiện tại: **Bước 11 — slice 03 ∥ 04** (chưa bắt đầu). Slice 00, 01, 02a, 02b đã merge (PR #2–#5; 02b = f68d62d).
+Branch `slice/03-closing` đã tạo từ `main` (chỉ có commit STATUS này, chưa push). Slice 04 làm trên `slice/04-expenses`
+(song song được: xem docs/plans/README.md, mục 03 ∥ 04).
 Chủ dự án giao **toàn quyền** (2026-12-05): không dừng hỏi trước push/PR/merge/GATE; vẫn báo cáo rõ cái chưa kiểm chứng.
+
+### Cách làm tiếp ở session mới
+1. Đọc CLAUDE.md (luật + Bài học), file này, docs/plans/README.md, docs/plans/slice-03.md (và slice-04.md).
+2. Bật Docker Desktop, `npx supabase start < /dev/null`, `npx supabase migration up < /dev/null`.
+3. Làm slice 03 trên `slice/03-closing`; slice 04 trên `slice/04-expenses` (tạo từ `main`). Mỗi slice: test trước, migration
+   hàm SQL riêng, dòng ma trận quyền nối cuối `tests/integration/permissions.matrix.test.ts`, E2E tag `@slice03`/`@slice04`.
+4. PR → chờ `check` + `integration` xanh → merge (toàn quyền) → nhắc chủ dự án `npx supabase db push` cho migration mới.
 
 ## Đã xong
 - Bước 1: môi trường (Git, Node 22, VS Code, tài khoản GitHub/Vercel/Supabase). Repo nhánh `main`.

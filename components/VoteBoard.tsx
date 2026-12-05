@@ -1,0 +1,301 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { releaseClaim } from "@/lib/actions/members";
+import { setVote } from "@/lib/actions/votes";
+import { formatVnd } from "@/lib/domain/money";
+import { voteReminder } from "@/lib/domain/reminders";
+import type { TripView } from "@/lib/view/types";
+import { AvatarStack } from "@/components/MemberAvatar";
+import { copyText } from "@/components/CopyButton";
+import { Toast } from "@/components/Toast";
+import { WhoAreYouSheet } from "@/components/WhoAreYouSheet";
+
+type Kind = "date" | "place";
+type Pending = { kind: Kind; optionId: string } | null;
+
+// S3 Tab Kèo đang vote (US-03, US-04, US-05). Chạm là lưu; lần đầu hỏi "Bạn là ai?"; cập nhật lạc quan, lỗi thì quay lại.
+export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
+  const router = useRouter();
+  // Lựa chọn của mình = dữ liệu server + thay đổi lạc quan chưa được server xác nhận.
+  const [overrides, setOverrides] = useState<Map<string, boolean>>(new Map());
+  const [seenView, setSeenView] = useState(view);
+  if (seenView !== view) {
+    // Dữ liệu server mới (sau refresh) → bỏ thay đổi lạc quan (mẫu "điều chỉnh state theo props" của React).
+    setSeenView(view);
+    setOverrides(new Map());
+  }
+  const mine = withOverrides(myVotes(view), overrides);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [pendingVote, setPendingVote] = useState<Pending>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+  const viewerId = view.viewer.memberId;
+  const me = view.members.find((m) => m.id === viewerId);
+
+  const closeToast = () => setToast(null);
+
+  const vote = (kind: Kind, optionId: string, on: boolean, name = me?.name) =>
+    startTransition(async () => {
+      setOverrides((prev) => new Map(prev).set(optionId, on));
+      let result: Awaited<ReturnType<typeof setVote>>;
+      try {
+        result = await setVote({ slug, kind, optionId, on });
+      } catch {
+        // Mất mạng: quay lại lựa chọn cũ và báo (AC-04.5).
+        setOverrides((prev) => new Map(prev).set(optionId, !on));
+        setToast("Mất kết nối, chưa lưu được. Bạn thử lại nhé.");
+        return;
+      }
+      if (!result.ok) {
+        setOverrides((prev) => new Map(prev).set(optionId, !on));
+        if (result.error.code === "NOT_MEMBER") {
+          setPendingVote({ kind, optionId });
+          setSheetOpen(true);
+          return;
+        }
+        setToast(result.error.message);
+        return;
+      }
+      if (on && name) setToast(`Đã lưu vote của ${name}!`);
+      router.refresh();
+    });
+
+  const tap = (kind: Kind, optionId: string) => {
+    if (view.trip.status !== "voting") return;
+    if (!viewerId) {
+      setPendingVote({ kind, optionId });
+      setSheetOpen(true);
+      return;
+    }
+    vote(kind, optionId, !mine.has(optionId));
+  };
+
+  const voted = viewerId
+    ? view.members.find((m) => m.id === viewerId)?.hasVoted || mine.size > 0
+    : false;
+  const notVotedNames = view.voteSummary.notVotedIds
+    .filter((id) => id !== viewerId)
+    .map((id) => view.members.find((m) => m.id === id)?.name ?? "");
+  const creator = view.members.find((m) => m.id === view.creatorMemberId);
+  const { votedCount, memberCount } = view.voteSummary;
+  const subline = view.viewer.isCreator
+    ? `Bạn rủ · ${votedCount}/${memberCount} đã vote${notVotedNames.length && notVotedNames.length <= 2 ? ` · còn ${notVotedNames.join(", ")}` : ""}`
+    : viewerId
+      ? `${votedCount}/${memberCount} người đã vote · `
+      : `${creator?.name ?? ""} rủ · ${votedCount}/${memberCount} người đã vote`;
+
+  return (
+    <>
+      <header className="flex flex-col gap-0.5">
+        <h1 className="text-title font-extrabold">{view.trip.title}</h1>
+        <p className="text-caption text-text-muted">
+          {subline}
+          {viewerId && !view.viewer.isCreator ? (
+            <b className="text-primary-text">{voted ? "bạn đã vote" : "bạn chưa vote"}</b>
+          ) : null}
+        </p>
+      </header>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-heading font-extrabold">Bạn đi được hôm nào nè?</h2>
+        {me ? (
+          <p className="text-caption text-text-muted">
+            Bạn đang vote với tên <b className="text-text">{me.name}</b> ·{" "}
+            <button
+              type="button"
+              className="underline"
+              onClick={() =>
+                startTransition(async () => {
+                  await releaseClaim({ slug });
+                  router.refresh();
+                })
+              }
+            >
+              đổi
+            </button>
+          </p>
+        ) : (
+          <p className="text-caption text-text-muted">Chọn nhiều cũng được, chạm là lưu</p>
+        )}
+        {view.dateOptions.map((o) => (
+          <OptionCard
+            key={o.id}
+            title={o.label}
+            voters={o.voterIds}
+            leading={o.leading}
+            selected={mine.has(o.id)}
+            view={view}
+            onTap={() => tap("date", o.id)}
+          />
+        ))}
+      </section>
+
+      {view.placeOptions.length ? (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-heading font-extrabold">Ở đâu đây?</h2>
+          {view.placeOptions.map((o) => (
+            <OptionCard
+              key={o.id}
+              title={o.name}
+              detail={
+                o.pricePerNightVnd !== null ? `${formatVnd(o.pricePerNightVnd)}/đêm` : undefined
+              }
+              url={o.url}
+              voters={o.voterIds}
+              leading={o.leading}
+              selected={mine.has(o.id)}
+              view={view}
+              onTap={() => tap("place", o.id)}
+            />
+          ))}
+        </section>
+      ) : null}
+
+      {!viewerId ? (
+        <p className="text-center text-caption text-text-muted">
+          Lần đầu chạm sẽ hỏi tên bạn. Không cần mật khẩu.
+        </p>
+      ) : notVotedNames.length ? (
+        <button
+          type="button"
+          onClick={async () => {
+            const link = `${window.location.origin}/k/${slug}`;
+            if (await copyText(voteReminder(notVotedNames, view.trip.title, link))) {
+              setToast("Đã copy tin nhắc. Dán vào nhóm Zalo nhé.");
+            }
+          }}
+          className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-border-strong bg-surface font-bold"
+        >
+          Nhắc khéo người chưa vote
+        </button>
+      ) : null}
+
+      <WhoAreYouSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        slug={slug}
+        members={view.members}
+        purpose="vote"
+        onDone={(name) => {
+          setSheetOpen(false);
+          if (pendingVote) vote(pendingVote.kind, pendingVote.optionId, true, name);
+          else router.refresh();
+          setPendingVote(null);
+        }}
+      />
+      <Toast message={toast} onDone={closeToast} />
+    </>
+  );
+}
+
+function myVotes(view: TripView): Set<string> {
+  const id = view.viewer.memberId;
+  if (!id) return new Set();
+  return new Set(
+    [...view.dateOptions, ...view.placeOptions]
+      .filter((o) => o.voterIds.includes(id))
+      .map((o) => o.id),
+  );
+}
+
+function withOverrides(base: Set<string>, overrides: Map<string, boolean>): Set<string> {
+  const next = new Set(base);
+  for (const [id, on] of overrides) {
+    if (on) next.add(id);
+    else next.delete(id);
+  }
+  return next;
+}
+
+function OptionCard({
+  title,
+  detail,
+  url,
+  voters,
+  leading,
+  selected,
+  view,
+  onTap,
+}: {
+  title: string;
+  detail?: string;
+  url?: string | null;
+  voters: string[];
+  leading: boolean;
+  selected: boolean;
+  view: TripView;
+  onTap: () => void;
+}) {
+  const voterMembers = voters
+    .map((id) => view.members.find((m) => m.id === id))
+    .filter((m) => m !== undefined);
+  return (
+    <div
+      className={`flex flex-col gap-1.5 rounded-card border px-3 py-3 ${
+        selected ? "border-primary-line bg-primary-soft" : "border-border bg-surface"
+      }`}
+    >
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={selected}
+        onClick={onTap}
+        disabled={view.trip.status !== "voting"}
+        className="flex min-h-11 w-full items-center gap-3 text-left"
+      >
+        <span
+          aria-hidden="true"
+          className={`flex size-6 shrink-0 items-center justify-center rounded-lg border-[1.5px] ${
+            selected
+              ? "border-primary bg-primary text-on-primary"
+              : "border-border-strong bg-surface"
+          }`}
+        >
+          {selected ? (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+            >
+              <path d="M5 12l5 5L20 7" />
+            </svg>
+          ) : null}
+        </span>
+        <span className={`flex-1 ${selected ? "font-extrabold" : ""}`}>{title}</span>
+        <span className="shrink-0 text-caption text-text-muted">{voters.length} phiếu</span>
+      </button>
+      {detail ? <span className="pl-9 text-caption text-text-muted">{detail}</span> : null}
+      {url ? (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          className="min-h-6 pl-9 text-caption font-bold text-primary-text underline"
+        >
+          Xem chỗ ({safeHost(url)})
+        </a>
+      ) : null}
+      {leading ? (
+        <span className="pl-9 text-caption font-extrabold text-primary-text">★ Đang dẫn</span>
+      ) : null}
+      {voterMembers.length ? (
+        <span className="pl-9">
+          <AvatarStack members={voterMembers} size={26} />
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function safeHost(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
+}

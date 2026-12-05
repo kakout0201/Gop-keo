@@ -1,9 +1,20 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { TripSkeleton } from "@/components/Skeleton";
 import { TabBar } from "@/components/TabBar";
+import { tripMeta } from "@/lib/trip-meta";
 import { getTripView } from "@/lib/view/get-trip-view";
+
+export async function generateMetadata({ params }: LayoutProps<"/k/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const meta = await tripMeta(slug);
+  if (!meta) return { title: "Góp Kèo" };
+  const title = `${meta.creatorName} rủ đi ${meta.title}`;
+  const description = "Chạm link chọn ngày với chỗ, không cần đăng ký.";
+  return { title, description, openGraph: { title, description, siteName: "Góp Kèo" } };
+}
 
 // Trang kèo: đọc dữ liệu theo từng request (cookie thiết bị), nên đặt trong Suspense (Next 16 + cacheComponents).
 export default function TripLayout({ children, params }: LayoutProps<"/k/[slug]">) {

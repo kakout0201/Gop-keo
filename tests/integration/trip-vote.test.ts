@@ -5,7 +5,7 @@ import { setVote } from "@/lib/actions/votes";
 import { DEVICE_COOKIE } from "@/lib/device";
 import { getTripView } from "@/lib/view/get-trip-view";
 import { connectLocalDb, type Sql } from "./helpers/db";
-import { cookieValue, newDevice, randomIp, useCookie } from "./helpers/request";
+import { cookieValue, newDevice, randomIp, putCookie } from "./helpers/request";
 import { asCreator, cleanupTrip, futureDate, tripByAction, type TestTrip } from "./helpers/trips";
 
 let sql: Sql;
@@ -84,7 +84,7 @@ describe("createTrip (US-01)", () => {
     trips.forEach((t) => created.push(t.id));
     for (let i = 0; i < 19; i += 1) {
       newDevice(randomIp());
-      useCookie(DEVICE_COOKIE, token);
+      putCookie(DEVICE_COOKIE, token);
       const r = await createTrip(validTrip());
       expect(r.ok).toBe(true);
       if (r.ok) {
@@ -93,7 +93,7 @@ describe("createTrip (US-01)", () => {
       }
     }
     newDevice(randomIp());
-    useCookie(DEVICE_COOKIE, token);
+    putCookie(DEVICE_COOKIE, token);
     const over = await createTrip(validTrip());
     expect(over.ok ? "ok" : over.error.code).toBe("LIMIT_REACHED");
   });

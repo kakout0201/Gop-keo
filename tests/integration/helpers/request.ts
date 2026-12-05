@@ -49,7 +49,7 @@ export function cookieOptions(name: string): CookieOptions | undefined {
 }
 
 // Đặt cookie thủ công (vd chuyển cookie của máy A sang để giả lập cùng máy).
-export function useCookie(name: string, value: string): void {
+export function putCookie(name: string, value: string): void {
   state.cookies.set(name, { value });
 }
 

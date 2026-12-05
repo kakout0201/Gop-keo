@@ -7,7 +7,7 @@ import {
   newDevice,
   randomIp,
   setIp,
-  useCookie,
+  putCookie,
 } from "./helpers/request";
 
 let sql: Sql;
@@ -46,9 +46,9 @@ describe("cookie thiết bị (kiến trúc D1) + helper request giả", () => {
   });
 
   it("cookie sai định dạng hoặc không có trong DB → coi như chưa có thiết bị", async () => {
-    useCookie(DEVICE_COOKIE, "khong-hop-le");
+    putCookie(DEVICE_COOKIE, "khong-hop-le");
     expect(await getDevice()).toBeNull();
-    useCookie(DEVICE_COOKIE, "A".repeat(43));
+    putCookie(DEVICE_COOKIE, "A".repeat(43));
     expect(await getDevice()).toBeNull();
   });
 
@@ -66,10 +66,10 @@ describe("cookie thiết bị (kiến trúc D1) + helper request giả", () => {
     const [after] = await sql<{ n: number }[]>`select count(*)::int as n from devices`;
     expect(after.n).toBe(before.n);
     newDevice(ip);
-    useCookie(DEVICE_COOKIE, lastToken);
+    putCookie(DEVICE_COOKIE, lastToken);
     expect(await ensureDevice()).toMatchObject({ ok: true, created: false });
     setIp(randomIp());
-    useCookie(DEVICE_COOKIE, "");
+    putCookie(DEVICE_COOKIE, "");
     expect(await ensureDevice()).toMatchObject({ ok: true, created: true });
   });
 });

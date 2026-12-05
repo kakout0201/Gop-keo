@@ -1,7 +1,7 @@
 import { createTrip } from "@/lib/actions/trip";
 import { DEVICE_COOKIE } from "@/lib/device";
 import type { Sql } from "./db";
-import { cookieValue, newDevice, useCookie } from "./request";
+import { cookieValue, newDevice, putCookie } from "./request";
 
 // Ngày tương lai theo giờ VN, để form tạo kèo không bị "ngày đã qua".
 export function futureDate(daysAhead: number): string {
@@ -57,7 +57,7 @@ export async function tripByAction(
 
 export function asCreator(trip: TestTrip): void {
   newDevice();
-  useCookie(DEVICE_COOKIE, trip.creatorToken);
+  putCookie(DEVICE_COOKIE, trip.creatorToken);
 }
 
 export async function cleanupTrip(sql: Sql, tripId: string): Promise<void> {

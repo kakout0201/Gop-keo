@@ -122,8 +122,8 @@ Chủ dự án giao **toàn quyền** (2026-12-05): không dừng hỏi trước
 - Test: integration 58 (I-1..I-5, I-11 cho 2 action, I-20 action, I-25, 11 dòng ma trận quyền); E2E 8/8 ở 360 và 390
   (tạo kèo → vote từ máy khác → chấm đỏ → bỏ phiếu; tên trùng; mất mạng; link sai) có axe (không lỗi serious/critical).
 - Ma trận quyền: với action tạo cookie, "DB không đổi" chỉ xét dữ liệu kèo (máy mới có thể đã được cấp thiết bị); ghi vào test plan.
-- Chưa kiểm: điện thoại thật / trình duyệt Zalo; chọn ngày bằng tay trên lịch (G12 qua tháng mới kiểm bằng unit `summarizeRanges`?
-  — chưa có unit test cho `toRanges`/`summarizeRanges`); job CI không chạy E2E (chỉ check + integration).
+- Unit `toRanges`/`summarizeRanges` (gộp ngày, qua tháng G12, tách khoảng > 14 ngày, dòng "Đã chọn").
+- Chưa kiểm: điện thoại thật / trình duyệt Zalo; job CI không chạy E2E (chỉ check + integration; E2E chạy ở máy).
 
 ## Slice 02a — đã làm (2026-12-05, branch `slice/02a-infra`)
 - Migration `20261205154328_infra_functions.sql`: `app_rate_limit_hit`, `app_create_device` (D10: security invoker,

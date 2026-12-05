@@ -38,6 +38,9 @@ export default defineConfig({
           name: "integration",
           include: ["tests/integration/**/*.test.ts"],
           globalSetup: ["tests/integration/global-setup.ts"],
+          setupFiles: ["tests/integration/setup.ts"],
+          // Test dùng chung một DB local: chạy tuần tự từng file để giới hạn tần suất không lẫn nhau.
+          fileParallelism: false,
           testTimeout: 30_000,
           hookTimeout: 60_000,
         },

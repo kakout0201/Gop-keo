@@ -1,7 +1,8 @@
 # STATUS — Góp Kèo
 
-Bước hiện tại: **Bước 10 — Slice 00**, code xong ở máy trên branch `slice/00-skeleton` (chưa push).
-Đang chờ chủ dự án: (1) tự chạy `supabase link` + `db push` lên DB dev; (2) cho phép push branch + tạo PR; (3) quyết 2 điểm lệch kế hoạch.
+Bước hiện tại: **Bước 11 — Slice 01 (lõi tính tiền)**: code xong trên `slice/01-domain`, đẩy PR và merge khi CI xanh.
+Tiếp theo: **slice 02a** (hạ tầng: cookie thiết bị, IP + giới hạn tần suất, khung TripView, hàm SQL hạ tầng, job CI integration).
+Chủ dự án giao **toàn quyền** (2026-12-05): không dừng hỏi trước push/PR/merge/GATE; vẫn báo cáo rõ cái chưa kiểm chứng.
 
 ## Đã xong
 - Bước 1: môi trường (Git, Node 22, VS Code, tài khoản GitHub/Vercel/Supabase). Repo nhánh `main`.
@@ -103,13 +104,31 @@ Bước hiện tại: **Bước 10 — Slice 00**, code xong ở máy trên bran
   (tác giả email noreply, không dòng ghi công). Nhánh `chore/repo-setup` vẫn còn trên GitHub (chưa xóa).
 - PLAYBOOK: Bước 10 liệt kê biến môi trường (thêm `IP_HASH_SECRET`); Bước 19 bỏ "bật auth ẩn danh" (Q12).
 
-## Đang chờ chủ dự án — Bước 10
-- Chủ dự án đã `db push` lên DB dev (chỉ `20261024173758_init.sql`), đã tạo `.env.example` (Claude commit không đọc nội dung;
-  gitleaks quét: không rò rỉ), đồng ý dời helper gọi Server Action sang slice 02a, cho phép push `slice/00-skeleton` + tạo PR.
-- Đang chờ: CI `check` xanh trên PR slice 00 → **hỏi chủ dự án trước khi merge** → sau merge chạy
-  `BASE_URL=https://gopkeo.vercel.app npm run test:smoke` → **GATE Bước 10**.
-- Đã ghi vào slice-02a: helper `action.ts`; job CI `integration` (`supabase start` + `npm run test:int` trên GitHub Actions);
-  sau khi 02a merge, thêm `integration` vào required status checks của `main` (hỏi trước).
+## Đang chờ chủ dự án
+- Không có việc chờ. Việc chỉ chủ dự án làm được (thử trên điện thoại/Zalo, quét QR bằng app ngân hàng) sẽ gom lại ở slice 05.
+
+## Slice 01 — đã làm (2026-12-05, branch `slice/01-domain`)
+- `lib/domain`: `money` (formatVnd NBSP), `split` (R3, 4 quy tắc, câu S7), `balances`, `transfers` (D4: kế hoạch gốc → giữ
+  cặp đã trả → theo kế hoạch gốc → phần dư; dòng `pay` + `refund`), `progress` (R7), `explain` (US-22), `changes` (banner R10,
+  cả khoản mới), `text` (nameKey, toBankName, initials, formatDateRange, formatTime UTC+7, transferNote), `vietqr` (EMVCo +
+  CRC16), `banks` (48 ngân hàng hỗ trợ chuyển, nguồn api.vietqr.io 2026-12-05), `reminders` (R11), `permissions` (R9, R12),
+  `warnings` (cảnh báo 48 giờ, nhãn "mới"), `activity`, `types`.
+- Test: 101 ca (unit + property fast-check 1.000 ca/tính chất): kế hoạch mẫu đúng 6 dòng, ca P11 "Hùng hoàn lại Mai 100.000",
+  tiến độ "2/6 · 1.620.000 / 3.510.000", VietQR vẽ PNG rồi đọc lại bằng jsQR, `lib/domain` không import Next/Supabase.
+  `npm run test` đo độ phủ và chặn khi tụt: 100% nhánh toàn `lib/domain` (ngưỡng 100% cho split/balances/transfers, 90% phần còn lại).
+- Next nâng 16.4.3 → **16.5.0** (npm audit: 7 cảnh báo mức trung bình, nay 0).
+- Sửa tài liệu theo lỗi tìm thấy khi test: U-S6b đổi ví dụ thành 30.010 chia 20; 30/11/2026 là thứ Hai → "T2–T3 30/11–1/12"
+  (test plan, AC-01.3); `planVnd` của dòng hoàn lại = số đã chuyển thừa (contracts §2) để R7 tính cả dòng hoàn lại.
+- Subagent reviewer bị dừng giữa chừng (lần thứ 4 trong dự án) → không có review độc lập cho slice 01.
+- Chưa kiểm: mã VietQR quét bằng app ngân hàng thật (slice 05, M-3); chưa có mẫu VietQR chính thức để so từng byte.
+
+## GATE Bước 10 — đã duyệt (2026-12-04)
+- CI `check` xanh trên PR #2, merge cfd1e45; Vercel production success; smoke 3/3 xanh trên https://gopkeo.vercel.app,
+  `/api/health` → `{"ok":true,"version":"cfd1e45","db":"ok"}` (DB dev `tjzlluomausmjgzlsmjs`).
+- Theo yêu cầu khi duyệt: bật "Automatically delete head branches" (`delete_branch_on_merge=true`); xóa nhánh đã merge
+  `chore/repo-setup` (PR #1) và `slice/00-skeleton` (PR #2) trên GitHub và ở máy. GitHub chỉ còn `main`.
+- Bài học slice 00 đã ghi vào CLAUDE.md (7 dòng).
+- Chưa kiểm: trang trên điện thoại thật / trong Zalo (chủ dự án duyệt không ghi kết quả mục này).
 
 ## Slice 00 — đã làm (2026-10-25, branch `slice/00-skeleton`)
 - `supabase init`; local rút gọn: tắt realtime, storage, studio, edge runtime, analytics, smtp, GraphQL; giữ db + REST +

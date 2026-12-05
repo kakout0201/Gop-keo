@@ -12,7 +12,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   "T7–CN 14–15/11", "T7–CN 21–22/11", "T7–CN 28–29/11", và tôi là thành viên "Hùng" (người tạo).
 - **AC-01.2** Given lịch ở S1, When tôi chạm ngày đã qua, Then ngày đó không chọn được.
 - **AC-01.3** Given tôi chọn 30/11 và 1/12, When tôi chuyển sang tháng 12, Then dòng "Đã chọn" gộp được
-  ngày của cả hai tháng thành một lựa chọn "CN–T2 30/11–1/12" (G12).
+  ngày của cả hai tháng thành một lựa chọn "T2–T3 30/11–1/12" (G12).
 - **AC-01.4** Given tôi thêm chỗ "Homestay Biển Xanh" giá 2.800.000, When tạo kèo, Then S3 hiện
   "Homestay Biển Xanh · 2.800.000 ₫/đêm". Link chỗ bắt đầu bằng `http://` hoặc `javascript:` bị từ chối.
 - **AC-01.5** Given tên kèo để trống hoặc chưa chọn ngày nào, When bấm "Tạo kèo", Then nút báo lỗi ngay

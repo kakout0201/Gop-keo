@@ -12,6 +12,21 @@ export default defineConfig({
     },
   },
   test: {
+    coverage: {
+      provider: "v8",
+      include: ["lib/domain/**/*.ts"],
+      exclude: ["lib/domain/types.ts", "lib/domain/banks.ts"],
+      // Slice 01: logic tiền phủ 100% nhánh, phần còn lại của lib/domain ≥ 90%.
+      thresholds: {
+        "lib/domain/{split,balances,transfers}.ts": {
+          branches: 100,
+          functions: 100,
+          lines: 100,
+          statements: 100,
+        },
+        "lib/domain/**/*.ts": { branches: 90, functions: 90, lines: 90, statements: 90 },
+      },
+    },
     projects: [
       {
         extends: true,

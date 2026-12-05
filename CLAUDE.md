@@ -62,3 +62,17 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
 
 ## Bài học (cập nhật sau mỗi bước/slice)
 - Đặt attribution trong settings từ đầu dự án, trước commit đầu tiên.
+- (Slice 00) Lệnh Supabase CLI đọc stdin khi không có terminal (`migration new` treo): luôn thêm `< /dev/null`.
+- (Slice 00) `supabase status` chỉ in khóa local khi `[auth]` bật; test lấy URL/khóa local qua `tests/local-supabase.ts`,
+  không ghi khóa vào file.
+- (Slice 00) Luật deny `Read(./**/.env.*)` chặn cả công cụ ghi `.env.example` và grep nó: file `.env*` để chủ dự án tạo.
+- (Slice 00) Next 16 + `cacheComponents`: route handler đọc DB phải `await connection()` để chạy theo request;
+  `LayoutProps` cần `next typegen` trước `tsc` (script `typecheck` đã làm).
+- (Slice 00) Playwright không có cờ `--base-url`: chạy vào link thật bằng `BASE_URL=<link> npm run test:smoke`.
+- (Slice 00) Xóa kèo không tự xóa dây chuyền từ `members` sang expenses/payments/trip_events: test tự dọn theo thứ tự
+  (`tests/integration/helpers/db.ts`).
+- (Slice 00) `main` được bảo vệ: cập nhật STATUS/Bài học trên branch của slice kế tiếp, đi cùng PR đó.
+- (Slice 01) Độ phủ v8 tính mỗi `?? 0` là một nhánh: dùng `!` khi chắc chắn có giá trị, gom mặc định vào một helper.
+- (Slice 01) fast-check bản đang dùng không có `fc.Infer`: lấy kiểu bằng `typeof arb extends fc.Arbitrary<infer T> ? T : never`.
+- (Slice 01) Kiểm ví dụ trong đặc tả bằng code (thứ trong tuần, phép chia) trước khi viết test theo nó: test plan có 2 ví dụ sai.
+- (Slice 01) Chủ dự án hay dừng subagent: chỉ gọi reviewer khi cần, và đừng để slice phụ thuộc vào kết quả của nó.

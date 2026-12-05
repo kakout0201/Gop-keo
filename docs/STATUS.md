@@ -5,6 +5,16 @@ Branch `slice/03-closing` đã tạo từ `main` (chỉ có commit STATUS này, 
 (song song được: xem docs/plans/README.md, mục 03 ∥ 04).
 Chủ dự án giao **toàn quyền** (2026-12-05): không dừng hỏi trước push/PR/merge/GATE; vẫn báo cáo rõ cái chưa kiểm chứng.
 
+### Kiểm trên production (2026-12-05, sau khi chủ dự án `db push --linked`)
+- Project Supabase dev đã bị **tạm dừng** do 1 tuần không truy cập (gói Free) → chủ dự án restore rồi `npx supabase db push --linked`:
+  áp `..._infra_functions.sql` và `..._trip_vote_functions.sql`. `/api/health` → `{"ok":true,"version":"f68d62d","db":"ok"}`.
+- Smoke vào https://gopkeo.vercel.app: 4/4 xanh.
+- E2E `@slice02b` vào production: lần 1 có 4 ca đỏ (axe báo 3 vi phạm serious/critical ở ca tạo kèo; ca tên trùng không thấy
+  phần tử trong 5 giây); chạy lại riêng ca "Hùng tạo kèo…" ở 390px thì **xanh**. Nghi lỗi chập chờn do mạng chậm (kiểm a11y khi
+  trang còn đang tải, timeout 5 giây). **Việc đầu tiên ngày mai:** chạy lại `BASE_URL=https://gopkeo.vercel.app npm run test:e2e
+  -- --grep @slice02b`, nếu còn đỏ thì đọc báo cáo axe (id vi phạm) và tăng timeout / đợi trang tải xong trước khi kiểm axe.
+- Đề xuất (chưa làm): Vercel Cron gọi `/api/health` mỗi ngày để project Supabase Free không bị tạm dừng.
+
 ### Cách làm tiếp ở session mới
 1. Đọc CLAUDE.md (luật + Bài học), file này, docs/plans/README.md, docs/plans/slice-03.md (và slice-04.md).
 2. Bật Docker Desktop, `npx supabase start < /dev/null`, `npx supabase migration up < /dev/null`.

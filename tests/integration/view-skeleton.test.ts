@@ -57,9 +57,10 @@ describe("TripView khung (slice 02a)", () => {
     useCookie(DEVICE_COOKIE, creatorToken);
     const view = await getTripView(slug);
     expect(view!.viewer).toEqual({ memberId: trip.memberIds[0], isCreator: true });
+    // Chưa vote (kèo trống) → chấm đỏ tab Kèo (slice 02b).
     expect(view!.me).toMatchObject({
       toPay: [],
-      dots: { keo: false, chiTieu: false, traTien: false },
+      dots: { keo: true, chiTieu: false, traTien: false },
     });
     expect(JSON.stringify(view)).not.toContain(trip.deviceId);
   });

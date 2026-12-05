@@ -1,45 +1,167 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { connectLocalDb, createTrip, deleteTrip, type Sql, type TripFixture } from "./helpers/db";
+import { claimMember, joinAsNewMember, releaseClaim } from "@/lib/actions/members";
+import { createTrip } from "@/lib/actions/trip";
+import { setVote } from "@/lib/actions/votes";
+import { connectLocalDb, createTrip as createTripSql, deleteTrip, type Sql } from "./helpers/db";
 import { fingerprint } from "./helpers/fingerprint";
+import { newDevice } from "./helpers/request";
+import { asCreator, cleanupTrip, futureDate, tripByAction, type TestTrip } from "./helpers/trips";
 
-// Ma trận quyền (05-test-plan §3b): mỗi action × vai N (ngoài/chưa chọn tên) / K (không đủ quyền) / Đ (đủ quyền).
-// Slice 02a dựng khung; mỗi slice sau NỐI dòng của action mình vào cuối MATRIX. Slice 06 bật kiểm đủ 18 action.
-export type Role = "N" | "K" | "Đ";
-export type MatrixRow = {
+// Ma trận quyền (05-test-plan §3b): mỗi action × vai N (ngoài / chưa chọn tên) / K (không đủ quyền) / Đ (đủ quyền).
+// Mỗi dòng: setup dựng trạng thái, rồi act gọi đúng Server Action với "máy" của vai đó. Lỗi → dấu vân DB không đổi.
+// Mỗi slice NỐI dòng của action mình vào cuối MATRIX. Slice 06 bật kiểm đủ 18 action.
+type Role = "N" | "K" | "Đ";
+type Result = { ok: boolean; error?: { code: string } };
+type Row = {
   action: string;
   role: Role;
   expect: string; // "ok" hoặc mã lỗi
-  run: (ctx: { sql: Sql; trip: TripFixture }) => Promise<{ ok: boolean; error?: { code: string } }>;
+  act: (trip: TestTrip) => Promise<Result>;
+  setup?: (trip: TestTrip) => Promise<void> | void;
 };
 
-export const MATRIX: MatrixRow[] = [];
+// Action tạo cookie: máy mới được cấp thiết bị trước khi biết action có thành công không (xem fingerprint).
+const COOKIE_ACTIONS = new Set(["createTrip", "claimMember", "joinAsNewMember"]);
 
 let sql: Sql;
-let trip: TripFixture;
-beforeAll(async () => {
+const trips: string[] = [];
+
+const MATRIX: Row[] = [
+  // createTrip: ai cũng tạo được (không cần là thành viên).
+  {
+    action: "createTrip",
+    role: "N",
+    expect: "ok",
+    setup: () => newDevice(),
+    act: () =>
+      createTrip({
+        title: "Kèo mới",
+        creatorName: "An",
+        dateRanges: [{ start: futureDate(20), end: futureDate(21) }],
+        places: [],
+      }),
+  },
+  // claimMember: tên chưa có máy → ok; tên đã có máy, chưa xác nhận → NAME_IN_USE_ELSEWHERE; xác nhận → ok.
+  {
+    action: "claimMember",
+    role: "N",
+    expect: "ok",
+    setup: async (t) => {
+      await sql`insert into members (trip_id, display_name, name_key, join_order) values (${t.tripId}, 'Linh', 'linh', 2)`;
+      newDevice();
+    },
+    act: async (t) => {
+      const [linh] = await sql<
+        { id: string }[]
+      >`select id from members where trip_id = ${t.tripId} and name_key = 'linh'`;
+      return claimMember({ slug: t.slug, memberId: linh.id });
+    },
+  },
+  {
+    action: "claimMember",
+    role: "N",
+    expect: "NAME_IN_USE_ELSEWHERE",
+    setup: () => newDevice(),
+    act: (t) => claimMember({ slug: t.slug, memberId: t.creatorId }),
+  },
+  {
+    action: "claimMember",
+    role: "Đ",
+    expect: "ok",
+    setup: () => newDevice(),
+    act: (t) => claimMember({ slug: t.slug, memberId: t.creatorId, confirmOtherDevice: true }),
+  },
+  // joinAsNewMember: ai có link cũng vào được; tên trùng → NAME_TAKEN.
+  {
+    action: "joinAsNewMember",
+    role: "N",
+    expect: "ok",
+    setup: () => newDevice(),
+    act: (t) => joinAsNewMember({ slug: t.slug, displayName: "Mai" }),
+  },
+  {
+    action: "joinAsNewMember",
+    role: "N",
+    expect: "NAME_TAKEN",
+    setup: () => newDevice(),
+    act: (t) => joinAsNewMember({ slug: t.slug, displayName: "hùng" }),
+  },
+  // releaseClaim: chưa chọn tên → NOT_MEMBER; đã chọn → ok.
+  {
+    action: "releaseClaim",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: () => newDevice(),
+    act: (t) => releaseClaim({ slug: t.slug }),
+  },
+  {
+    action: "releaseClaim",
+    role: "Đ",
+    expect: "ok",
+    setup: (t) => asCreator(t),
+    act: (t) => releaseClaim({ slug: t.slug }),
+  },
+  // setVote: chưa chọn tên → NOT_MEMBER; kèo đã chốt → TRIP_CLOSED; thành viên khi đang vote → ok.
+  {
+    action: "setVote",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: () => newDevice(),
+    act: (t) => setVote({ slug: t.slug, kind: "date", optionId: t.dateOptionIds[0], on: true }),
+  },
+  {
+    action: "setVote",
+    role: "K",
+    expect: "TRIP_CLOSED",
+    setup: async (t) => {
+      await sql`update trips set status = 'closed', closed_date_option_id = ${t.dateOptionIds[0]}, closed_at = now() where id = ${t.tripId}`;
+      asCreator(t);
+    },
+    act: (t) => setVote({ slug: t.slug, kind: "place", optionId: t.placeOptionIds[0], on: true }),
+  },
+  {
+    action: "setVote",
+    role: "Đ",
+    expect: "ok",
+    setup: (t) => asCreator(t),
+    act: (t) => setVote({ slug: t.slug, kind: "date", optionId: t.dateOptionIds[0], on: true }),
+  },
+];
+
+beforeAll(() => {
   sql = connectLocalDb();
-  trip = await createTrip(sql, ["Hùng", "Linh"]);
 });
 afterAll(async () => {
-  await deleteTrip(sql, trip);
+  for (const id of trips) await cleanupTrip(sql, id);
   await sql.end();
 });
 
 describe("khung ma trận quyền", () => {
   it("dấu vân DB ổn định khi không có gì đổi, đổi khi có dòng mới", async () => {
-    const a = await fingerprint(sql, trip.tripId);
-    expect(await fingerprint(sql, trip.tripId)).toBe(a);
-    await sql`insert into trip_events (trip_id, actor_member_id, kind) values (${trip.tripId}, ${trip.memberIds[0]}, 'trip_updated')`;
-    expect(await fingerprint(sql, trip.tripId)).not.toBe(a);
+    const trip = await createTripSql(sql, ["Hùng", "Linh"]);
+    try {
+      const a = await fingerprint(sql, trip.tripId);
+      expect(await fingerprint(sql, trip.tripId)).toBe(a);
+      await sql`insert into trip_events (trip_id, actor_member_id, kind) values (${trip.tripId}, ${trip.memberIds[0]}, 'trip_updated')`;
+      expect(await fingerprint(sql, trip.tripId)).not.toBe(a);
+    } finally {
+      await deleteTrip(sql, trip);
+    }
   });
+});
 
+describe("ma trận quyền (05-test-plan §3b)", () => {
   it.each(MATRIX.map((r) => [`${r.action} · ${r.role} → ${r.expect}`, r] as const))(
     "%s",
     async (_, row) => {
-      const before = await fingerprint(sql, trip.tripId);
-      const result = await row.run({ sql, trip });
+      const trip = await tripByAction(sql);
+      trips.push(trip.tripId);
+      await row.setup?.(trip);
+      const opts = { tripOnly: COOKIE_ACTIONS.has(row.action) };
+      const before = await fingerprint(sql, trip.tripId, opts);
+      const result = await row.act(trip);
       expect(result.ok ? "ok" : result.error?.code).toBe(row.expect);
-      if (!result.ok) expect(await fingerprint(sql, trip.tripId)).toBe(before);
+      if (!result.ok) expect(await fingerprint(sql, trip.tripId, opts)).toBe(before);
     },
   );
 });

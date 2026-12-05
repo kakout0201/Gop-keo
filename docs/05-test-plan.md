@@ -146,6 +146,8 @@ Vai: **N** = người ngoài (không cookie, **và** cookie của thành viên k
 | `voidPayment` | `NOT_MEMBER` | `FORBIDDEN` (không phải người đã ghi, kể cả người nhận) | ok (người đã ghi) |
 | `disputePayment` | `NOT_MEMBER` | `FORBIDDEN` (người trả; người ngoài cặp; lần `received`) | ok (người nhận, lần `sent`) |
 Ghi chú: "ok" nghĩa là `{ ok: true }` và DB đổi đúng phần mong đợi. Ô "—" là không có vai đó.
+Với action tạo cookie (`createTrip`, `claimMember`, `joinAsNewMember`), "DB không đổi" chỉ xét dữ liệu của kèo: máy mới
+có thể đã được cấp thiết bị (`devices`, `rate_limit_hits` bucket `create_device:ip`) trước khi action bị từ chối (ghi 2026-12-05).
 
 ## 4. E2E (Playwright) — theo kịch bản Given/When/Then ở 06-acceptance.md
 Hai trình duyệt độc lập (2 context = 2 thiết bị) để thử nhiều người. Ở 360px và 390px:

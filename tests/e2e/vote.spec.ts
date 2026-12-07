@@ -97,6 +97,30 @@ test.describe("@slice02b tạo kèo và vote", () => {
     await other.close();
   });
 
+  test("chọn tên xong chạm ngay lựa chọn thứ hai → lưu luôn, không hỏi lại tên", async ({
+    browser,
+  }) => {
+    const hung = await newDevice(browser);
+    const slug = await createTripAsHung(await hung.newPage());
+    const tuan = await newDevice(browser);
+    const page = await tuan.newPage();
+    await page.goto(`/k/${slug}`);
+    await page.getByRole("checkbox").first().click();
+    await page.getByLabel("Tên của bạn").fill("Tuấn");
+    await page.getByRole("button", { name: "Vào kèo" }).click();
+    await expect(page.getByText("Đã lưu vote của Tuấn!")).toBeVisible();
+    // Chạm ngay, không đợi trang tải lại xong. Chờ Server Action lưu xong (POST) trước khi tải lại trang.
+    const saved = page.waitForResponse((r) => r.request().method() === "POST");
+    await page.getByRole("checkbox").first().click();
+    await expect(page.getByRole("dialog", { name: "Bạn là ai trong nhóm?" })).toHaveCount(0);
+    await expect(page.getByRole("checkbox").first()).toHaveAttribute("aria-checked", "false");
+    expect((await saved).ok()).toBe(true);
+    await page.reload();
+    await expect(page.getByRole("checkbox").first()).toHaveAttribute("aria-checked", "false");
+    await hung.close();
+    await tuan.close();
+  });
+
   test("mất mạng khi vote → lựa chọn quay lại và báo lỗi", async ({ browser }) => {
     const hung = await newDevice(browser);
     const page = await hung.newPage();

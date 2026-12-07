@@ -1,0 +1,398 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { createExpense, deleteExpense, updateExpense } from "@/lib/actions/expenses";
+import { formatVnd } from "@/lib/domain/money";
+import { splitEqual } from "@/lib/domain/split";
+import { joinNames } from "@/lib/view/expense-text";
+import { BottomSheet } from "@/components/BottomSheet";
+import { ErrorBanner } from "@/components/ErrorBanner";
+import { setFlashToast } from "@/components/FlashToast";
+import type { AvatarMember } from "@/components/MemberAvatar";
+
+type Member = AvatarMember & { id: string };
+export type ExpenseDraft = {
+  id: string;
+  title: string;
+  amountVnd: number;
+  payerId: string;
+  splitMemberIds: string[];
+  version: number;
+};
+type FieldErrors = { amount?: string; title?: string; split?: string };
+
+const MIN_VND = 1_000;
+const MAX_VND = 500_000_000;
+
+// "600000" → "600.000" (chấm nghìn, giống formatVnd nhưng không có ₫).
+const groupDigits = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+// Ô số tiền: chỉ chữ số và dấu chấm nghìn. Có dấu phẩy hoặc nhóm sau dấu chấm không đủ 3 số → số lẻ.
+function parseAmount(text: string): { value: number | null; error?: string } {
+  const trimmed = text.replace(/\s/g, "");
+  if (trimmed === "") return { value: null, error: "Nhập số tiền" };
+  if (/[,]/.test(trimmed) || !/^\d{1,3}(\.\d{3})*$|^\d+$/.test(trimmed)) {
+    return { value: null, error: "Số tiền là số nguyên đồng, không có số lẻ" };
+  }
+  const value = Number(trimmed.replace(/\./g, ""));
+  if (!Number.isSafeInteger(value)) return { value: null, error: "Số tiền không hợp lệ" };
+  if (value < MIN_VND) return { value, error: `Số tiền tối thiểu ${formatVnd(MIN_VND)}` };
+  if (value > MAX_VND) return { value, error: `Số tiền tối đa ${formatVnd(MAX_VND)}` };
+  return { value };
+}
+
+// S7 Thêm / sửa khoản chi (US-09, US-11). Xem trước phần chia bằng CÙNG splitEqual với server (R3).
+export function ExpenseForm({
+  slug,
+  members,
+  viewerId,
+  initial,
+}: {
+  slug: string;
+  members: Member[];
+  viewerId: string;
+  initial: ExpenseDraft | null; // null = thêm mới
+}) {
+  const router = useRouter();
+  const [amountText, setAmountText] = useState(
+    initial ? groupDigits(String(initial.amountVnd)) : "",
+  );
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [payerId, setPayerId] = useState(initial?.payerId ?? viewerId);
+  const [chosen, setChosen] = useState<Set<string>>(
+    new Set(initial?.splitMemberIds ?? members.map((m) => m.id)),
+  );
+  const [version, setVersion] = useState(initial?.version ?? 1);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [banner, setBanner] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  const amount = parseAmount(amountText);
+  const split = members.filter((m) => chosen.has(m.id));
+  const excluded = members.filter((m) => !chosen.has(m.id));
+  const preview =
+    amount.value !== null && !amount.error && split.length > 0
+      ? splitEqual(amount.value, split, payerId)
+      : null;
+  const toS8 = `/k/${slug}/chi-tieu`;
+
+  const onAmount = (text: string) => {
+    setErrors((e) => ({ ...e, amount: undefined }));
+    // Chỉ chữ số/dấu chấm → định dạng lại chấm nghìn; có ký tự khác giữ nguyên để báo lỗi.
+    if (/^[\d.\s]*$/.test(text)) {
+      const digits = text.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+      setAmountText(digits ? groupDigits(digits) : "");
+    } else {
+      setAmountText(text);
+    }
+  };
+
+  const toggle = (id: string) => {
+    setErrors((e) => ({ ...e, split: undefined }));
+    setChosen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const loadCurrent = (current: unknown) => {
+    if (typeof current !== "object" || current === null) return;
+    const c = current as Partial<ExpenseDraft>;
+    if (typeof c.amountVnd === "number") setAmountText(groupDigits(String(c.amountVnd)));
+    if (typeof c.title === "string") setTitle(c.title);
+    if (typeof c.payerId === "string") setPayerId(c.payerId);
+    if (Array.isArray(c.splitMemberIds)) setChosen(new Set(c.splitMemberIds));
+    if (typeof c.version === "number") setVersion(c.version);
+  };
+
+  const save = () => {
+    const next: FieldErrors = {};
+    if (amount.error) next.amount = amount.error;
+    if (title.trim() === "") next.title = "Nhập khoản này cho việc gì";
+    if (split.length === 0) next.split = "Chọn ít nhất 1 người để chia";
+    setErrors(next);
+    setBanner(null);
+    if (Object.keys(next).length > 0 || amount.value === null) return;
+    const input = {
+      slug,
+      title,
+      amountVnd: amount.value,
+      payerId,
+      splitMemberIds: split.map((m) => m.id),
+    };
+    startTransition(async () => {
+      let result;
+      try {
+        result = initial
+          ? await updateExpense({ ...input, expenseId: initial.id, expectedVersion: version })
+          : await createExpense(input);
+      } catch {
+        setBanner("Mất kết nối, chưa lưu được. Bạn thử lại nhé.");
+        return;
+      }
+      if (!result.ok) {
+        if (result.error.code === "STALE") loadCurrent(result.error.details?.current);
+        const fields = result.error.details?.fieldErrors as Record<string, string[]> | undefined;
+        if (fields) {
+          setErrors({
+            amount: fields.amountVnd?.[0],
+            title: fields.title?.[0],
+            split: fields.splitMemberIds?.[0],
+          });
+        }
+        setBanner(result.error.message);
+        if (result.error.code === "STALE" || result.error.code === "TRIP_NOT_FOUND")
+          router.refresh();
+        return;
+      }
+      setFlashToast(`Đã lưu khoản ${title.trim()}. Số dư đã được tính lại.`);
+      router.push(toS8);
+    });
+  };
+
+  const remove = () => {
+    if (!initial) return;
+    startTransition(async () => {
+      let result;
+      try {
+        result = await deleteExpense({ slug, expenseId: initial.id, expectedVersion: version });
+      } catch {
+        setConfirmDelete(false);
+        setBanner("Mất kết nối, chưa xóa được. Bạn thử lại nhé.");
+        return;
+      }
+      setConfirmDelete(false);
+      if (!result.ok) {
+        if (result.error.code === "STALE") loadCurrent(result.error.details?.current);
+        setBanner(result.error.message);
+        router.refresh();
+        return;
+      }
+      setFlashToast(`Đã xóa khoản ${initial.title}. Số dư đã được tính lại.`);
+      router.push(toS8);
+    });
+  };
+
+  const inputClass = (error?: string) =>
+    `w-full rounded-input border-[1.5px] bg-surface px-4 ${error ? "border-danger" : "border-border-strong"}`;
+
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        save();
+      }}
+      className="flex flex-1 flex-col gap-4"
+    >
+      {banner ? <ErrorBanner message={banner} /> : null}
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="expense-amount" className="font-extrabold">
+          Số tiền
+        </label>
+        <div className="relative">
+          <input
+            id="expense-amount"
+            inputMode="numeric"
+            autoComplete="off"
+            value={amountText}
+            onChange={(e) => onAmount(e.target.value)}
+            aria-invalid={errors.amount ? true : undefined}
+            aria-describedby={errors.amount ? "expense-amount-error" : undefined}
+            placeholder="0"
+            className={`${inputClass(errors.amount)} h-16 pr-12 text-[30px] font-extrabold tabular-nums`}
+          />
+          <span
+            aria-hidden="true"
+            className="absolute top-1/2 right-4 -translate-y-1/2 text-[30px] font-extrabold underline"
+          >
+            ₫
+          </span>
+        </div>
+        {errors.amount ? (
+          <p id="expense-amount-error" className="text-caption font-bold text-danger">
+            {errors.amount}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="expense-title" className="font-extrabold">
+          Cho việc gì
+        </label>
+        <input
+          id="expense-title"
+          value={title}
+          maxLength={60}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            setErrors((x) => ({ ...x, title: undefined }));
+          }}
+          aria-invalid={errors.title ? true : undefined}
+          aria-describedby={errors.title ? "expense-title-error" : undefined}
+          placeholder="Ví dụ: Bia, Homestay"
+          className={`${inputClass(errors.title)} h-[52px]`}
+        />
+        {errors.title ? (
+          <p id="expense-title-error" className="text-caption font-bold text-danger">
+            {errors.title}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="expense-payer" className="font-extrabold">
+          Ai đã trả?
+        </label>
+        <select
+          id="expense-payer"
+          value={payerId}
+          onChange={(e) => setPayerId(e.target.value)}
+          className={`${inputClass()} h-[52px] font-bold`}
+        >
+          {members.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <fieldset
+        className="flex flex-col gap-2"
+        aria-labelledby="expense-split-label"
+        aria-describedby={errors.split ? "expense-split-error" : undefined}
+      >
+        <div className="flex items-center justify-between">
+          <span id="expense-split-label" className="font-extrabold">
+            Chia cho ai?
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setChosen(new Set(members.map((m) => m.id)));
+              setErrors((x) => ({ ...x, split: undefined }));
+            }}
+            className="min-h-11 font-extrabold text-primary-text underline"
+          >
+            Chọn cả nhóm
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {members.map((m) => {
+            const on = chosen.has(m.id);
+            return (
+              <button
+                key={m.id}
+                type="button"
+                role="checkbox"
+                aria-checked={on}
+                onClick={() => toggle(m.id)}
+                className={`flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 font-extrabold ${
+                  on ? "border-primary bg-primary-soft" : "border-border-strong bg-surface"
+                }`}
+              >
+                {on ? (
+                  <svg
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                ) : null}
+                {m.name}
+              </button>
+            );
+          })}
+        </div>
+        {errors.split ? (
+          <p id="expense-split-error" className="text-caption font-bold text-danger">
+            {errors.split}
+          </p>
+        ) : null}
+      </fieldset>
+
+      {preview ? (
+        <div
+          className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-3"
+          aria-live="polite"
+        >
+          {preview.roundingNote ? (
+            <p>{preview.roundingNote}</p>
+          ) : (
+            <p>
+              Chia đều cho {split.length} người:{" "}
+              <strong className="tabular-nums">{formatVnd(preview.shares[0].amountVnd)}</strong> mỗi
+              người
+            </p>
+          )}
+          {excluded.length > 0 ? (
+            <p className="text-caption text-text-muted">
+              {joinNames(excluded.map((m) => m.name))} không bị tính khoản này.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className="mt-auto flex flex-col gap-3 pt-2">
+        <button
+          type="submit"
+          disabled={pending}
+          className="flex h-14 items-center justify-center rounded-full bg-primary text-body font-extrabold text-on-primary disabled:opacity-60"
+        >
+          {pending ? "Đang lưu…" : "Lưu khoản chi"}
+        </button>
+        {initial ? (
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(true)}
+            className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-border-strong font-bold text-danger"
+          >
+            Xóa khoản chi
+          </button>
+        ) : null}
+      </div>
+
+      {initial ? (
+        <BottomSheet
+          open={confirmDelete}
+          onClose={() => setConfirmDelete(false)}
+          labelledBy="delete-title"
+        >
+          <h2 id="delete-title" className="text-heading font-extrabold">
+            Xóa khoản {initial.title}?
+          </h2>
+          <p className="text-text-muted">
+            Khoản {initial.title} {formatVnd(initial.amountVnd)} sẽ không còn tính vào số dư của ai.
+            Cả nhóm vẫn thấy lần xóa này trong hoạt động.
+          </p>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={remove}
+            className="flex h-14 items-center justify-center rounded-full bg-danger text-body font-extrabold text-on-primary disabled:opacity-60"
+          >
+            Xóa khoản này
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(false)}
+            className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-border-strong font-bold"
+          >
+            Không xóa
+          </button>
+        </BottomSheet>
+      ) : null}
+    </form>
+  );
+}

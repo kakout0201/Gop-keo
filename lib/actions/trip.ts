@@ -1,15 +1,18 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { nameKey } from "@/lib/domain/text";
 import { fail, ok, type ActionResult } from "@/lib/actions/result";
-import { runAction } from "@/lib/actions/context";
+import { loadTripContext, runAction, type TripContext } from "@/lib/actions/context";
 import { callRpc } from "@/lib/db/rpc";
 import { ensureDevice } from "@/lib/device";
 import { currentIpKey, RATE_LIMITS, toBytea } from "@/lib/rate-limit";
 import { randomSlug } from "@/lib/slug";
-import { CreateTripInput } from "@/lib/trip-input";
+import { Id, Slug } from "@/lib/schemas";
+import { CreateTripInput, UpdateTripInput } from "@/lib/trip-input";
 
-// US-01 (04-contracts §3.1). Tạo cookie nếu chưa có. Slice 02b chỉ có createTrip; slice 03 thêm sửa/chốt.
+// US-01 (04-contracts §3.1). Tạo cookie nếu chưa có.
 export async function createTrip(input: unknown): Promise<ActionResult<{ slug: string }>> {
   return runAction("createTrip", CreateTripInput, input, async (data) => {
     const device = await ensureDevice();
@@ -34,5 +37,84 @@ export async function createTrip(input: unknown): Promise<ActionResult<{ slug: s
       return fail(result.code);
     }
     return ok({ slug });
+  });
+}
+
+// Sửa / chốt / mở lại: chỉ người tạo (PRD R9). Thứ tự lỗi theo ma trận quyền 05-test-plan §3b:
+// chưa chọn tên → NOT_MEMBER; không phải người tạo → FORBIDDEN; người tạo mà kèo sai trạng thái → TRIP_CLOSED.
+// Hàm SQL kiểm lại cả ba điều kiện trong khóa theo kèo.
+type CreatorCtx = TripContext & { deviceId: string; memberId: string };
+function creatorGate(
+  ctx: TripContext | null,
+  needVoting: boolean,
+): ActionResult<never> | CreatorCtx {
+  if (!ctx) return fail("TRIP_NOT_FOUND");
+  if (!ctx.deviceId || !ctx.memberId) return fail("NOT_MEMBER");
+  if (ctx.memberId !== ctx.trip.creatorMemberId) {
+    return fail("FORBIDDEN", "Chỉ người tạo kèo mới làm được việc này.");
+  }
+  if (needVoting && ctx.trip.status !== "voting") return fail("TRIP_CLOSED", "Kèo đã chốt rồi.");
+  return ctx as CreatorCtx;
+}
+const isFail = (v: ActionResult<never> | CreatorCtx): v is ActionResult<never> => "ok" in v;
+
+// US-08 (04-contracts §3.1 updateTrip). Lựa chọn bị bỏ thì xóa cùng phiếu.
+export async function updateTrip(input: unknown): Promise<ActionResult<{ ok: true }>> {
+  return runAction("updateTrip", UpdateTripInput, input, async (data) => {
+    const ctx = creatorGate(await loadTripContext(data.slug), true);
+    if (isFail(ctx)) return ctx;
+    const result = await callRpc("app_update_trip", {
+      p_trip_id: ctx.trip.id,
+      p_device_id: ctx.deviceId,
+      p_title: data.title,
+      p_date_ranges: data.dateRanges,
+      p_places: data.places.map((p) => ({ ...p, id: p.id ?? null })),
+    });
+    if (!result.ok) {
+      if (result.code === "VALIDATION") {
+        return fail("VALIDATION", "Không thêm được ngày đã qua.", {
+          fieldErrors: { dateRanges: ["Không chọn được ngày đã qua"] },
+        });
+      }
+      return fail(result.code);
+    }
+    revalidatePath(`/k/${data.slug}`, "layout");
+    return ok({ ok: true as const });
+  });
+}
+
+// US-06 (04-contracts §3.1 closeTrip). Chỗ bắt buộc nếu kèo có chỗ (hàm SQL kiểm → VALIDATION).
+export async function closeTrip(input: unknown): Promise<ActionResult<{ ok: true }>> {
+  const Input = z.object({ slug: Slug, dateOptionId: Id, placeOptionId: Id.nullable() });
+  return runAction("closeTrip", Input, input, async (data) => {
+    const ctx = creatorGate(await loadTripContext(data.slug), true);
+    if (isFail(ctx)) return ctx;
+    const result = await callRpc("app_close_trip", {
+      p_trip_id: ctx.trip.id,
+      p_device_id: ctx.deviceId,
+      p_date_option_id: data.dateOptionId,
+      p_place_option_id: data.placeOptionId,
+    });
+    if (!result.ok) {
+      if (result.code === "VALIDATION") return fail("VALIDATION", "Chọn một chỗ để chốt nhé.");
+      return fail(result.code);
+    }
+    revalidatePath(`/k/${data.slug}`, "layout");
+    return ok({ ok: true as const });
+  });
+}
+
+// US-07 [Q7] (04-contracts §3.1 reopenVoting). Phiếu cũ giữ nguyên; kèo đang vote → ok, không đổi gì.
+export async function reopenVoting(input: unknown): Promise<ActionResult<{ ok: true }>> {
+  return runAction("reopenVoting", z.object({ slug: Slug }), input, async (data) => {
+    const ctx = creatorGate(await loadTripContext(data.slug), false);
+    if (isFail(ctx)) return ctx;
+    const result = await callRpc("app_reopen_voting", {
+      p_trip_id: ctx.trip.id,
+      p_device_id: ctx.deviceId,
+    });
+    if (!result.ok) return fail(result.code);
+    revalidatePath(`/k/${data.slug}`, "layout");
+    return ok({ ok: true as const });
   });
 }

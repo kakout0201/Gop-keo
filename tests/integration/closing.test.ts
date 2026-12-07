@@ -343,6 +343,24 @@ describe("updateTrip (US-08, AC-08.1)", () => {
   });
 });
 
+describe("app_update_trip kiểm lại trong SQL (không qua Zod)", () => {
+  it("khoảng ngày chồng nhau gửi thẳng vào hàm → VALIDATION, DB không đổi", async () => {
+    const t = track(await tripByAction(sql));
+    const [{ device_id }] = await sql<
+      { device_id: string }[]
+    >`select device_id from member_devices where member_id = ${t.creatorId}`;
+    const before = await fingerprint(sql, t.tripId);
+    const ranges = [
+      { start: futureDate(10), end: futureDate(12) },
+      { start: futureDate(11), end: futureDate(11) },
+    ];
+    const [{ r }] = await sql<{ r: { ok: boolean; code?: string } }[]>`
+      select app_update_trip(${t.tripId}, ${device_id}, 'x', ${sql.json(ranges)}, ${sql.json([])}) as r`;
+    expect(r).toEqual({ ok: false, code: "VALIDATION", reason: "OVERLAP" });
+    expect(await fingerprint(sql, t.tripId)).toBe(before);
+  });
+});
+
 describe("I-11 IDOR — id của kèo khác (slice 03)", () => {
   it("closeTrip/updateTrip với id lựa chọn thuộc kèo B trên slug kèo A → TRIP_NOT_FOUND, DB không đổi", async () => {
     const b = track(await tripByAction(sql, { creatorName: "Bình" }));

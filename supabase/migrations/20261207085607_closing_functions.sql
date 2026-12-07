@@ -55,7 +55,18 @@ begin
   end if;
 
   if jsonb_array_length(p_date_ranges) not between 1 and 10 or jsonb_array_length(p_places) > 6 then
-    return jsonb_build_object('ok', false, 'code', 'VALIDATION');
+    return jsonb_build_object('ok', false, 'code', 'VALIDATION', 'reason', 'COUNT');
+  end if;
+
+  -- Các khoảng ngày không chồng nhau (Zod đã kiểm; kiểm lại ở đây vì phiếu theo lựa chọn sẽ sai nếu chồng).
+  if exists (
+    select 1
+      from jsonb_array_elements(p_date_ranges) with ordinality a(r, i)
+      join jsonb_array_elements(p_date_ranges) with ordinality b(r, i) on a.i < b.i
+     where daterange((a.r->>'start')::date, (a.r->>'end')::date, '[]')
+        && daterange((b.r->>'start')::date, (b.r->>'end')::date, '[]')
+  ) then
+    return jsonb_build_object('ok', false, 'code', 'VALIDATION', 'reason', 'OVERLAP');
   end if;
 
   -- Id chỗ phải thuộc kèo này (IDOR → TRIP_NOT_FOUND) và không lặp.
@@ -68,7 +79,7 @@ begin
     return jsonb_build_object('ok', false, 'code', 'TRIP_NOT_FOUND');
   end if;
   if cardinality(v_keep_ids) <> (select count(distinct k) from unnest(v_keep_ids) k) then
-    return jsonb_build_object('ok', false, 'code', 'VALIDATION');
+    return jsonb_build_object('ok', false, 'code', 'VALIDATION', 'reason', 'DUP_PLACE');
   end if;
 
   -- Lựa chọn ngày mới (start chưa có) không được ở quá khứ.
@@ -78,7 +89,7 @@ begin
        and not exists (
          select 1 from date_options where trip_id = p_trip_id and start_date = (r->>'start')::date)
   ) then
-    return jsonb_build_object('ok', false, 'code', 'VALIDATION');
+    return jsonb_build_object('ok', false, 'code', 'VALIDATION', 'reason', 'PAST_DATE');
   end if;
 
   update trips set title = p_title, updated_at = now() where id = p_trip_id;

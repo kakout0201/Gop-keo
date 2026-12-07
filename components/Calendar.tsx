@@ -6,7 +6,7 @@ const WEEK = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 const pad = (n: number) => String(n).padStart(2, "0");
 export const isoDay = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
 
-// Lịch tháng chọn nhiều ngày (S1, G12: sang được tháng sau). Ngày trước `minDate` không chọn được.
+// Lịch tháng chọn nhiều ngày (S1, G12: sang được tháng sau). Ngày trước `minDate` không chọn mới được.
 export function Calendar({
   selected,
   onToggle,
@@ -16,8 +16,12 @@ export function Calendar({
   onToggle: (day: string) => void;
   minDate: string;
 }) {
-  const [minY, minM] = minDate.split("-").map(Number);
-  const [view, setView] = useState({ y: minY, m: minM });
+  // Mở ở tháng của ngày đã chọn sớm nhất (chế độ sửa kèo), không thì tháng của minDate. Lùi được tới tháng sớm hơn trong hai.
+  const firstSelected = [...selected].sort()[0];
+  const floor = firstSelected && firstSelected < minDate ? firstSelected : minDate;
+  const [minY, minM] = floor.split("-").map(Number);
+  const [startY, startM] = (firstSelected ?? minDate).split("-").map(Number);
+  const [view, setView] = useState({ y: startY, m: startM });
   const first = new Date(Date.UTC(view.y, view.m - 1, 1));
   const daysInMonth = new Date(Date.UTC(view.y, view.m, 0)).getUTCDate();
   const offset = (first.getUTCDay() + 6) % 7; // T2 là cột đầu
@@ -93,7 +97,8 @@ export function Calendar({
             <button
               key={iso}
               type="button"
-              disabled={past}
+              // Ngày đã qua không chọn mới được, nhưng ngày đã chọn (kèo cũ) vẫn bỏ được (US-08).
+              disabled={past && !on}
               aria-pressed={on}
               aria-label={`Ngày ${day}/${view.m}`}
               onClick={() => onToggle(iso)}

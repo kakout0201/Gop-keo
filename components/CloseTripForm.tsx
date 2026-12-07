@@ -110,7 +110,8 @@ export function CloseTripForm({
 
       <div className="mt-auto flex flex-col gap-3 pt-2">
         <p className="text-center font-extrabold">
-          {[chosenDate?.title, chosenPlace?.title].filter(Boolean).join(" · ")}
+          {/* P07: dòng tóm tắt không có thứ ("21–22/11 · Homestay Biển Xanh"). */}
+          {[chosenDate?.title.split(" ").pop(), chosenPlace?.title].filter(Boolean).join(" · ")}
         </p>
         <button
           type="submit"

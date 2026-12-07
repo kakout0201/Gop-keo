@@ -53,10 +53,18 @@ function creatorGate(
   if (ctx.memberId !== ctx.trip.creatorMemberId) {
     return fail("FORBIDDEN", "Chỉ người tạo kèo mới làm được việc này.");
   }
-  if (needVoting && ctx.trip.status !== "voting") return fail("TRIP_CLOSED", "Kèo đã chốt rồi.");
+  if (needVoting && ctx.trip.status !== "voting") return fail("TRIP_CLOSED");
   return ctx as CreatorCtx;
 }
 const isFail = (v: ActionResult<never> | CreatorCtx): v is ActionResult<never> => "ok" in v;
+
+// Lý do VALIDATION do app_update_trip trả về (kiểm lại trong SQL) → câu hiện cho người dùng.
+const UPDATE_REASONS: Record<string, { field: "dateRanges" | "places"; message: string }> = {
+  PAST_DATE: { field: "dateRanges", message: "Không thêm được ngày đã qua" },
+  OVERLAP: { field: "dateRanges", message: "Các khoảng ngày bị chồng nhau" },
+  DUP_PLACE: { field: "places", message: "Một chỗ bị lặp lại, bạn tải lại trang rồi sửa nhé" },
+  COUNT: { field: "dateRanges", message: "Tối đa 10 lựa chọn ngày và 6 chỗ" },
+};
 
 // US-08 (04-contracts §3.1 updateTrip). Lựa chọn bị bỏ thì xóa cùng phiếu.
 export async function updateTrip(input: unknown): Promise<ActionResult<{ ok: true }>> {
@@ -72,8 +80,9 @@ export async function updateTrip(input: unknown): Promise<ActionResult<{ ok: tru
     });
     if (!result.ok) {
       if (result.code === "VALIDATION") {
-        return fail("VALIDATION", "Không thêm được ngày đã qua.", {
-          fieldErrors: { dateRanges: ["Không chọn được ngày đã qua"] },
+        const reason = UPDATE_REASONS[String(result.reason)] ?? UPDATE_REASONS.COUNT;
+        return fail("VALIDATION", reason.message, {
+          fieldErrors: { [reason.field]: [reason.message] },
         });
       }
       return fail(result.code);

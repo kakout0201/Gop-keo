@@ -70,6 +70,9 @@ test.describe("@slice03 chốt kèo, mở lại vote, sửa kèo", () => {
       "href",
       `/k/${slug}/chi-tieu/them`,
     );
+    // Sau khi hiện toast, địa chỉ bỏ "?da-chot=1"; chờ xong điều hướng đó (tiêu đề trang có lại) rồi mới quét axe.
+    await expect(hungPage).toHaveURL(new RegExp(`/k/${slug}$`));
+    await expect(hungPage).toHaveTitle("Hùng rủ đi Vũng Tàu 2N1Đ");
     await expectNoSeriousA11y(hungPage, pinned);
 
     // Máy Tuấn: thấy thẻ ghim, không vote được nữa, không có nút mở lại.
@@ -93,7 +96,7 @@ test.describe("@slice03 chốt kèo, mở lại vote, sửa kèo", () => {
     await hungPage.waitForURL(`**/k/${slug}/sua`);
     await expect(hungPage.getByLabel("Tên kèo")).toHaveValue("Vũng Tàu 2N1Đ");
     await expectNoSeriousA11y(hungPage, hungPage.getByRole("button", { name: "Lưu thay đổi" }));
-    await hungPage.getByRole("button", { name: "Tháng sau" }).click();
+    // Lịch mở sẵn ở tháng của ngày đã chọn sớm nhất.
     await hungPage.getByRole("button", { name: /^Ngày 21\// }).click();
     await hungPage.getByRole("button", { name: /^Ngày 22\// }).click();
     await hungPage.getByRole("button", { name: "Lưu thay đổi" }).click();

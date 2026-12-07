@@ -1,10 +1,19 @@
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import {
+  expect as baseExpect,
+  test,
+  type Browser,
+  type BrowserContext,
+  type Page,
+} from "@playwright/test";
 import { expectNoSeriousA11y, newDevice } from "./helpers";
 
 // Slice 04 — chi tiêu (05-test-plan §4 mục 2 và phần chi tiêu của mục 5; 06-acceptance AC-09..AC-11).
 // Mỗi máy là một browser context với IP riêng (newDevice). Dữ liệu dựng qua giao diện như người dùng thật:
 // Hùng tạo kèo, từng người mở link → chạm vote → gõ tên; mỗi khoản chi do chính người trả ghi ở S7.
 // Playwright chuẩn hóa khoảng trắng khi so chữ, nên "870.000 ₫" khớp cả khi app dùng NBSP trước ₫.
+
+// Mỗi test mở 3–7 máy (browser context); chạy song song nhiều worker thì server ở máy trả lời chậm hơn 5 giây mặc định.
+const expect = baseExpect.configure({ timeout: 15_000 });
 
 type Device = { context: BrowserContext; page: Page };
 
@@ -31,7 +40,8 @@ async function joinAs(browser: Browser, slug: string, name: string): Promise<Dev
   await page.getByRole("checkbox").first().click();
   await page.getByLabel("Tên của bạn").fill(name);
   await page.getByRole("button", { name: "Vào kèo" }).click();
-  await expect(page.getByText(`Đã lưu vote của ${name}!`)).toBeVisible();
+  // Chờ dòng "Bạn đang vote với tên …" (không tự ẩn) thay vì toast 2,5 giây: máy chậm có thể lỡ toast.
+  await expect(page.getByText(new RegExp(`Bạn đang vote với tên\\s*${name}`))).toBeVisible();
   return { context, page };
 }
 

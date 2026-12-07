@@ -12,7 +12,7 @@ Chủ dự án giao **toàn quyền** (2026-12-05), nhưng lần này (2026-12-0
    khớp cùng nguyên nhân (đã chạy E2E nhiều lần vào prod cùng IP; join/thiết bị cũng có giới hạn 30/giờ).
    Sửa test: `tests/e2e/helpers.ts` — `newDevice()` cho mỗi máy một IP riêng (header `x-real-ip`, Vercel ghi đè nên chỉ có tác
    dụng ở máy); `expectNoSeriousA11y(page, ready)` chờ phần tử cụ thể + hết khung xương rồi mới quét axe (trước đây quét `/tao`
-   khi form còn là khung xương Suspense). Sau sửa: **40/40 xanh**, chạy lại lần 2: xem PR.
+   khi form còn là khung xương Suspense). Sau sửa: **40/40 xanh**, chạy lại lần 2 cũng **40/40** (tổng 80/80).
    Không sửa code app.
 2. Quy tắc mới: production chỉ chạy `@smoke`; E2E đầy đủ ở máy hoặc preview; smoke ghi dữ liệu phải tự dọn —
    05-test-plan §1 + §1.1, CLAUDE.md.

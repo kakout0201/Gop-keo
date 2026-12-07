@@ -1,0 +1,45 @@
+import { AvatarStack } from "@/components/MemberAvatar";
+import { formatVnd } from "@/lib/domain/money";
+import { pinnedSummary } from "@/lib/view/sections/closing";
+import type { TripView } from "@/lib/view/types";
+
+// S6 thẻ ghim (P08, AC-06.2): "Đã chốt", ngày, chỗ · giá, avatar mọi thành viên, "N người đi".
+export function PinnedSummary({ view }: { view: TripView }) {
+  const pinned = pinnedSummary(view);
+  if (!pinned) return null;
+  const goers = view.members.filter((m) => pinned.memberIds.includes(m.id));
+  return (
+    <section
+      aria-label="Kèo đã chốt"
+      className="flex flex-col gap-2 rounded-card border-2 border-primary-line bg-surface p-4"
+    >
+      <span className="flex w-fit items-center gap-1 rounded-full bg-primary-soft px-2.5 py-0.5 text-caption font-extrabold text-primary-text">
+        <svg
+          aria-hidden="true"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+        >
+          <path d="M5 12l5 5L20 7" />
+        </svg>
+        Đã chốt
+      </span>
+      <p className="text-title font-extrabold">{pinned.dateLabel}</p>
+      {pinned.place ? (
+        <p className="text-body">
+          {pinned.place.name}
+          {pinned.place.pricePerNightVnd !== null
+            ? ` · ${formatVnd(pinned.place.pricePerNightVnd)}/đêm`
+            : ""}
+        </p>
+      ) : null}
+      <div className="flex items-center gap-2">
+        <AvatarStack members={goers} size={30} />
+        <span className="text-caption text-text-muted">{goers.length} người đi</span>
+      </div>
+    </section>
+  );
+}

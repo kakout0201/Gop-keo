@@ -1,9 +1,45 @@
 # STATUS — Góp Kèo
 
-Bước hiện tại: **Bước 11 — slice 03 ∥ 04** (chưa bắt đầu). Slice 00, 01, 02a, 02b đã merge (PR #2–#5; 02b = f68d62d).
-Chủ dự án giao **toàn quyền** (2026-12-05), nhưng lần này (2026-12-07) dặn: PR việc "trước slice 03" phải **hỏi trước khi merge**.
+Bước hiện tại: **Bước 11 — slice 03 ∥ 04.** Slice 03 (branch `slice/03-closing`): code + test xong, **đang ở GATE test tay**.
+Slice 04 chạy ở session riêng (worktree `.claude/worktrees/04-expenses-*`, branch `slice/04-expenses`), mở PR, **không tự merge**.
+Slice 00–02b đã merge (PR #2–#5), PR #6 (việc trước slice 03) đã merge = 040945a.
+Chủ dự án giao **toàn quyền** (2026-12-05), nhưng từ 2026-12-07 dặn: **hỏi trước khi merge** PR.
 
-### Việc trước slice 03 (2026-12-07, branch `chore/e2e-stability`, PR riêng) — **đang chờ chủ dự án duyệt merge**
+### Slice 03 — chốt kèo, mở lại vote, sửa kèo (2026-12-07)
+- Migration `20261207085607_closing_functions.sql`: `app_update_trip`, `app_close_trip`, `app_reopen_voting` (+ hàm phụ
+  `app_member_of_device`), theo D10. **Cần `npx supabase db push` lên project dev sau khi merge.**
+  Ở máy: Supabase local dùng chung với session slice 04 (mỗi bên áp migration của mình). Sau khi cả hai merge:
+  `npx supabase db reset < /dev/null` ở máy để có đủ hàm của cả hai.
+- Action `updateTrip`, `closeTrip`, `reopenVoting` (lib/actions/trip.ts): chưa chọn tên → NOT_MEMBER, không phải người tạo →
+  FORBIDDEN, người tạo khi kèo sai trạng thái → TRIP_CLOSED; SQL kiểm lại cả ba trong khóa theo kèo. `reopenVoting` khi kèo đang
+  vote → ok, không ghi gì (bấm hai lần). `updateTrip` từ chối ngày quá khứ chỉ với lựa chọn MỚI (kiểm trong SQL).
+- Giao diện: S5 `/k/[slug]/chot` (chọn sẵn nhiều phiếu nhất, câu "Còn … chưa vote"), S6 thẻ ghim + "Chưa có khoản chi nào" +
+  nút "Thêm khoản chi" (trỏ `/k/[slug]/chi-tieu/them` của slice 04) + "Mở lại vote" có hộp xác nhận, toast "Chốt kèo rồi!",
+  S1 chế độ sửa `/k/[slug]/sua` (dùng lại `CreateTripForm` với prop `edit`). Người tạo thấy "Chốt kèo"/"Sửa kèo" dưới bảng vote.
+- Lệch kế hoạch: thêm `components/ReopenVoting.tsx` (nút client); sửa `components/VoteBoard.tsx` (lỗi thật, xem dưới);
+  `eslint.config.mjs`/`tsconfig.json`/`.gitignore` bỏ qua `.claude/worktrees/` (worktree slice 04 làm lint đỏ);
+  `playwright.config.ts` đọc cổng `E2E_PORT` (mặc định 3100) để 2 session chạy E2E song song.
+- **Lỗi thật tìm được khi chạy E2E (đã sửa, có test `@slice02b` "chọn tên xong chạm ngay lựa chọn thứ hai…"):** chọn tên xong
+  chạm ngay lựa chọn khác → hỏi tên lần nữa; chạm lại lựa chọn vừa vote → gửi "bật" thay vì "tắt". Nguyên nhân: lựa chọn tạm
+  (optimistic) đặt trong `startTransition(async)` chỉ hiện khi cả action + `router.refresh()` xong. Trước sửa: đỏ 2/6 và 6/6.
+- Kiểm lần 1 (trước review): `npm run check` xanh; `npm run test:int` 80/80; E2E toàn bộ (`--repeat-each=2 --workers=2`) 24/24.
+  Ca "tên trùng" đỏ 1/24 khi chạy cùng lúc với test của session slice 04: trace cho thấy Server Action mất 1–3 giây, lần lưu vote
+  > 5 giây (giới hạn chờ); máy rảnh: 60–100 ms/action, chạy riêng 10/10 xanh → do tải máy, không phải lỗi app.
+- Review (subagent reviewer + security-auditor): không BLOCKER. Đã sửa: MAJOR sửa kèo không bỏ được lựa chọn ngày đã qua
+  (lịch cho bỏ ngày đã chọn dù đã qua, mở ở tháng của ngày chọn sớm nhất); SQL kiểm lại khoảng ngày chồng nhau; lỗi VALIDATION
+  của `app_update_trip` có `reason` → câu đúng; câu TRIP_CLOSED theo bảng 04-contracts; dòng tóm tắt S5 bỏ thứ (P07); bỏ
+  `?da-chot=1` khỏi địa chỉ sau toast. Bỏ qua (ghi lý do): đổi ngày kết thúc của lựa chọn đã bắt đầu (cho phép, người tạo tự
+  quyết); SQL không kiểm kiểu jsonb (Zod chặn trước, lỗi lạ → INTERNAL); tên in đậm trong câu "Còn Khoa chưa vote" (chỉ là
+  hình thức). **Hỏi ở GATE:** (a) `reopenVoting` khi kèo đang vote trả ok (contract ghi "chỉ khi closed"); (b) action kiểm quyền
+  trước, kiểm id lựa chọn thuộc kèo sau (trong SQL) — người ngoài gửi id kèo khác nhận NOT_MEMBER thay vì TRIP_NOT_FOUND, không lộ
+  gì (giống `setVote` của 02b).
+- Đã `supabase db reset` ở máy: 4 migration áp sạch từ đầu; sau đó check xanh, integration 81/81, E2E toàn bộ 24/24
+  (`--repeat-each=2`). DB local hiện KHÔNG có hàm của slice 04 (session 04 cần `migration up`/`db reset` trên branch của nó).
+- Tiêu chí: AC-06.1..06.3, AC-07.1, AC-08.1, AC-10.3 có test E2E/integration xanh; ma trận quyền 10 dòng mới xanh;
+  sau chốt `setVote` → TRIP_CLOSED, mở lại → vote được, phiếu còn. **Chưa kiểm chứng:** GATE test tay trên điện thoại thật;
+  E2E trên bản preview; `db push` lên dev.
+
+### Việc trước slice 03 (2026-12-07, PR #6, đã merge 040945a)
 1. **E2E chập chờn — nguyên nhân là giới hạn tần suất, không phải lỗi app.** `npm run test:e2e -- --repeat-each=5` ở máy
    (Supabase local), trước khi sửa: **20/40 đỏ** — ca "Hùng tạo kèo…" 6 lần (360: 1, 390: 5), ca "tên trùng" 7 lần (360: 2,
    390: 5), ca "mất mạng" 7 lần (360: 2, 390: 5), "link sai" 0. Cả 20 ca đỏ cùng một chỗ: `createTripAsHung` chờ link kèo hết
@@ -30,10 +66,10 @@ Chủ dự án giao **toàn quyền** (2026-12-05), nhưng lần này (2026-12-0
 ### Cách làm tiếp ở session mới
 1. Đọc CLAUDE.md (luật + Bài học), file này, docs/plans/README.md, docs/plans/slice-03.md (và slice-04.md).
 2. Bật Docker Desktop, `npx supabase start < /dev/null`, `npx supabase migration up < /dev/null`.
-3. Sau khi PR `chore/e2e-stability` merge: tạo lại `slice/03-closing` từ `main` mới (branch cũ chỉ có commit STATUS, đã đi
-   cùng PR này). Làm slice 03 trên `slice/03-closing`; slice 04 trên `slice/04-expenses` (tạo từ `main`). Mỗi slice: test trước, migration
-   hàm SQL riêng, dòng ma trận quyền nối cuối `tests/integration/permissions.matrix.test.ts`, E2E tag `@slice03`/`@slice04`.
-4. PR → chờ `check` + `integration` xanh → merge (toàn quyền) → nhắc chủ dự án `npx supabase db push` cho migration mới.
+3. Slice 03 trên `slice/03-closing` (đã có code, chờ GATE); slice 04 trên `slice/04-expenses` (session riêng). Mỗi slice: test
+   trước, migration hàm SQL riêng, dòng ma trận quyền nối cuối `tests/integration/permissions.matrix.test.ts`, E2E tag
+   `@slice03`/`@slice04`. Hai session chạy E2E cùng lúc: dùng `E2E_PORT=3101` cho một bên; kết quả có thể chậm/đỏ do tải.
+4. PR → chờ `check` + `integration` xanh → **hỏi chủ dự án** → merge → nhắc chủ dự án `npx supabase db push` cho migration mới.
 
 ## Đã xong
 - Bước 1: môi trường (Git, Node 22, VS Code, tài khoản GitHub/Vercel/Supabase). Repo nhánh `main`.

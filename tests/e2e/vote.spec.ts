@@ -1,21 +1,13 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { expectNoSeriousA11y, newDevice } from "./helpers";
 
 // E2E 1 (05-test-plan §4) tới bước vote: Hùng tạo kèo → link → Tuấn (máy khác) vote → "Bạn là ai?" → đã lưu.
-// Mỗi máy là một browser context riêng.
-
-async function expectNoSeriousA11y(page: Page) {
-  const result = await new AxeBuilder({ page }).analyze();
-  const serious = result.violations.filter(
-    (v) => v.impact === "serious" || v.impact === "critical",
-  );
-  expect(serious.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
-}
+// Mỗi máy là một browser context riêng, IP riêng (newDevice).
 
 async function createTripAsHung(page: Page): Promise<string> {
   await page.goto("/tao");
   await expect(page.getByRole("heading", { name: "Rủ cả nhóm đi chơi nè!" })).toBeVisible();
-  await expectNoSeriousA11y(page);
+  await expectNoSeriousA11y(page, page.getByRole("button", { name: "Tạo kèo" }));
   await page.getByLabel("Tên kèo").fill("Vũng Tàu 2N1Đ");
   await page.getByLabel("Tên của bạn").fill("Hùng");
   // Sang tháng sau để chắc chắn là ngày tương lai, chọn 14 và 15.
@@ -32,7 +24,7 @@ async function createTripAsHung(page: Page): Promise<string> {
   ).toBeVisible();
   await expect(page.getByText("Chưa ai vào kèo. Gửi link vào nhóm nhé!")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Trang kèo" })).toHaveCount(0); // S2 không có thanh tab
-  await expectNoSeriousA11y(page);
+  await expectNoSeriousA11y(page, page.getByText("Chưa ai vào kèo. Gửi link vào nhóm nhé!"));
   return slug;
 }
 
@@ -40,11 +32,11 @@ test.describe("@slice02b tạo kèo và vote", () => {
   test("Hùng tạo kèo, Tuấn mở link không cần nhập gì, chạm vote, chọn tên, thấy đã lưu", async ({
     browser,
   }) => {
-    const hung = await browser.newContext();
+    const hung = await newDevice(browser);
     const hungPage = await hung.newPage();
     const slug = await createTripAsHung(hungPage);
 
-    const tuan = await browser.newContext();
+    const tuan = await newDevice(browser);
     const page = await tuan.newPage();
     await page.goto(`/k/${slug}`);
     await expect(page.getByRole("heading", { name: "Vũng Tàu 2N1Đ" })).toBeVisible();
@@ -52,11 +44,11 @@ test.describe("@slice02b tạo kèo và vote", () => {
     await expect(page).toHaveTitle("Hùng rủ đi Vũng Tàu 2N1Đ"); // thẻ xem trước khi dán vào Zalo (D2)
     await expect(page.getByText("Lần đầu chạm sẽ hỏi tên bạn. Không cần mật khẩu.")).toBeVisible();
     expect((await tuan.cookies()).some((c) => c.name === "gk_device")).toBe(false); // AC-03.1
-    await expectNoSeriousA11y(page);
+    await expectNoSeriousA11y(page, page.getByRole("checkbox").first());
 
     await page.getByRole("checkbox").first().click();
-    await expect(page.getByRole("dialog", { name: "Bạn là ai trong nhóm?" })).toBeVisible();
-    await expectNoSeriousA11y(page);
+    const sheet = page.getByRole("dialog", { name: "Bạn là ai trong nhóm?" });
+    await expectNoSeriousA11y(page, sheet.getByRole("button", { name: "Vào kèo" }));
     await page.getByLabel("Tên của bạn").fill("Tuấn");
     await page.getByRole("button", { name: "Vào kèo" }).click();
     await expect(page.getByText("Đã lưu vote của Tuấn!")).toBeVisible();
@@ -86,9 +78,9 @@ test.describe("@slice02b tạo kèo và vote", () => {
   });
 
   test("gõ tên trùng (bỏ dấu) → hỏi 'Bạn là … này à?'", async ({ browser }) => {
-    const hung = await browser.newContext();
+    const hung = await newDevice(browser);
     const slug = await createTripAsHung(await hung.newPage());
-    const other = await browser.newContext();
+    const other = await newDevice(browser);
     const page = await other.newPage();
     await page.goto(`/k/${slug}`);
     await page.getByRole("checkbox").first().click();
@@ -106,7 +98,7 @@ test.describe("@slice02b tạo kèo và vote", () => {
   });
 
   test("mất mạng khi vote → lựa chọn quay lại và báo lỗi", async ({ browser }) => {
-    const hung = await browser.newContext();
+    const hung = await newDevice(browser);
     const page = await hung.newPage();
     const slug = await createTripAsHung(page);
     await page.goto(`/k/${slug}`);

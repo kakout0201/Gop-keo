@@ -58,6 +58,8 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
   ≥ 44px; màn tiền S7–S11 không dùng "nè/nha"; chấm đỏ chỉ ở tab khác tab đang mở.
 - **Kiểm tra trước khi commit:** `npm run check` (lint + typecheck + format + unit). Slice có DB: thêm `npm run test:int`.
   Có UI: `npm run test:e2e -- --grep @sliceXX`.
+- **Production chỉ chạy `@smoke`** (`BASE_URL=<prod> npm run test:smoke`); E2E đầy đủ chạy ở máy (Supabase local) hoặc
+  bản preview. Smoke có ghi dữ liệu phải tự dọn. Chi tiết: 05-test-plan §1.1.
 - **Next.js 16** khác kiến thức cũ: đọc `node_modules/next/dist/docs/` khi dùng API lạ (xem AGENTS.md).
 
 ## Bài học (cập nhật sau mỗi bước/slice)
@@ -87,3 +89,5 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
 - (Slice 02b) eslint react-hooks cấm `setState` trong `useEffect` và tên hàm bắt đầu bằng `use…` ngoài hook: đồng bộ state
   theo props bằng mẫu "so props cũ trong render"; helper test đặt tên `putCookie`.
 - (Slice 02b) Hai bước xác nhận danh tính phải giữ riêng: "Bạn là X này à?" không được bỏ qua "Đây là bạn trên máy mới?" (Q5, R12).
+- (Trước 03) E2E "chập chờn" thực ra là giới hạn 10 kèo/giờ/IP: mọi context chung IP máy test. Mỗi máy trong E2E dùng
+  `newDevice()` (IP riêng qua `x-real-ip`); axe quét sau khi chờ phần tử cụ thể, không chờ theo thời gian.

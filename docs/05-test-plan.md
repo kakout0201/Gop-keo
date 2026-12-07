@@ -8,13 +8,26 @@ Nguyên tắc: **test trước, code sau** cho mọi logic tiền và quyền; m
 |---|---|---|---|
 | Unit | Vitest + fast-check | `lib/domain/*` (tiền, kế hoạch chuyển, VietQR, chữ, tin nhắn, quyền) | mỗi lần lưu (`npm test`), CI |
 | Integration | Vitest + Supabase (local hoặc dev, chốt ở Bước 9) | Server Actions + `getTripView` với DB thật, schema/ràng buộc | `npm run test:int`, CI |
-| E2E | Playwright (Chromium, viewport 360×780 và 390×844, Android UA) | luồng người dùng theo [06-acceptance.md](06-acceptance.md) | trước mỗi `/ship`, Bước 17 |
-| Smoke | Playwright, tag `@smoke` | trang chủ, `/api/health`, tạo kèo → mở link | sau deploy (Bước 10, 19) |
+| E2E | Playwright (Chromium, viewport 360×780 và 390×844, Android UA) | luồng người dùng theo [06-acceptance.md](06-acceptance.md) | trước mỗi `/ship`, Bước 17 — **chỉ ở máy (Supabase local) hoặc bản preview** |
+| Smoke | Playwright, tag `@smoke` | trang chủ, `/api/health`, tạo kèo → mở link | sau deploy (Bước 10, 19) — **tầng duy nhất được chạy vào production** |
 | A11y | @axe-core/playwright | mọi màn trong E2E, không lỗi `serious`/`critical` | cùng E2E |
 | Hiệu năng | Lighthouse CI (mobile, 4G chậm) | trang kèo có dữ liệu mẫu: LCP ≤ 3 s, JS client ≤ 150 KB gzip | Bước 17, trước release |
 | Thủ công | điện thoại thật, trình duyệt Zalo | lưu ảnh QR, quét bằng app ngân hàng, copy/dán Zalo | Bước 11–16 (GATE từng slice), Bước 18 |
 
 Lệnh `npm run check` = lint + typecheck + unit (+ integration nếu có DB). Phải xanh trước khi commit slice.
+
+### 1.1 Chạy vào đâu (chủ dự án chốt 2026-12-07)
+- **Production** (https://gopkeo.vercel.app): chỉ `BASE_URL=<link prod> npm run test:smoke` (tag `@smoke`). Không chạy E2E đầy đủ
+  vào production: E2E tạo kèo/thành viên thật trong DB prod và chạm giới hạn tần suất theo IP (10 kèo/giờ), làm ca đỏ giả.
+- Smoke có **ghi** dữ liệu (vd tạo kèo → mở link) thì phải **tự dọn** dữ liệu mình tạo ở cuối test (kể cả khi đỏ: `afterAll`/`finally`),
+  hoặc không được gắn `@smoke`. Smoke hiện tại (4 ca) chỉ đọc.
+- **E2E đầy đủ:** ở máy (`npm run test:e2e`, tự build + chạy app trỏ Supabase local) hoặc vào bản **preview** của PR
+  (`BASE_URL=<link preview>`). Trên preview giới hạn IP là thật: chạy ít lần, không `--repeat-each`.
+- Mỗi "máy" trong E2E là một browser context tạo bằng `newDevice()` (tests/e2e/helpers.ts): có IP riêng qua header `x-real-ip`
+  để chạy lặp ở máy không chạm giới hạn tần suất (trên Vercel nền tảng ghi đè header này).
+- A11y: `expectNoSeriousA11y(page, ready)` chờ một phần tử cụ thể của màn và hết khung xương "Đang tải kèo" rồi mới quét axe.
+  Không dùng `waitForTimeout`/`networkidle`.
+- Nghi chập chờn: chạy `npm run test:e2e -- --repeat-each=5` ở máy trước khi kết luận.
 
 ## 2. Unit — logic tiền (bắt buộc 100% nhánh cho `split`, `balances`, `transfers`)
 

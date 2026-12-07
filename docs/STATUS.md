@@ -1,8 +1,39 @@
 # STATUS — Góp Kèo
 
-Bước hiện tại: **Bước 11 — Slice 02b (tạo kèo, vote, "Bạn là ai?")**: code xong trên `slice/02b-trip-vote`, PR + merge khi CI xanh.
-Slice 02a đã merge (PR #4, 4cd0fce); `main` bắt buộc 2 check `check` + `integration`. Tiếp theo: **slice 03 ∥ 04**.
-Chủ dự án giao **toàn quyền** (2026-12-05): không dừng hỏi trước push/PR/merge/GATE; vẫn báo cáo rõ cái chưa kiểm chứng.
+Bước hiện tại: **Bước 11 — slice 03 ∥ 04** (chưa bắt đầu). Slice 00, 01, 02a, 02b đã merge (PR #2–#5; 02b = f68d62d).
+Chủ dự án giao **toàn quyền** (2026-12-05), nhưng lần này (2026-12-07) dặn: PR việc "trước slice 03" phải **hỏi trước khi merge**.
+
+### Việc trước slice 03 (2026-12-07, branch `chore/e2e-stability`, PR riêng) — **đang chờ chủ dự án duyệt merge**
+1. **E2E chập chờn — nguyên nhân là giới hạn tần suất, không phải lỗi app.** `npm run test:e2e -- --repeat-each=5` ở máy
+   (Supabase local), trước khi sửa: **20/40 đỏ** — ca "Hùng tạo kèo…" 6 lần (360: 1, 390: 5), ca "tên trùng" 7 lần (360: 2,
+   390: 5), ca "mất mạng" 7 lần (360: 2, 390: 5), "link sai" 0. Cả 20 ca đỏ cùng một chỗ: `createTripAsHung` chờ link kèo hết
+   30 giây, trang hiện "Bạn thao tác hơi nhanh, đợi chút nhé." = giới hạn **10 kèo/giờ/IP** (đúng 10 lần tạo kèo thành công rồi
+   chặn). Ca "tên trùng" không đỏ ở bước xác nhận danh tính lần nào → không phải lỗi app. Lần đỏ trên production hôm 05/12
+   khớp cùng nguyên nhân (đã chạy E2E nhiều lần vào prod cùng IP; join/thiết bị cũng có giới hạn 30/giờ).
+   Sửa test: `tests/e2e/helpers.ts` — `newDevice()` cho mỗi máy một IP riêng (header `x-real-ip`, Vercel ghi đè nên chỉ có tác
+   dụng ở máy); `expectNoSeriousA11y(page, ready)` chờ phần tử cụ thể + hết khung xương rồi mới quét axe (trước đây quét `/tao`
+   khi form còn là khung xương Suspense). Sau sửa: **40/40 xanh**, chạy lại lần 2 cũng **40/40** (tổng 80/80).
+   Không sửa code app.
+2. Quy tắc mới: production chỉ chạy `@smoke`; E2E đầy đủ ở máy hoặc preview; smoke ghi dữ liệu phải tự dọn —
+   05-test-plan §1 + §1.1, CLAUDE.md.
+3. `vercel.json`: Vercel Cron gọi `GET /api/health` mỗi ngày 01:00 UTC (8:00 VN), gói Hobby chỉ 1 lần/ngày, giờ chạy lệch trong
+   khoảng 1 tiếng. Cron chỉ gọi bản production. **Sau Bước 19 (production dùng DB prod), cron giữ DB prod không bị tạm dừng;
+   DB dev (gop-keo-dev) khi đó không còn ai gọi nên có thể bị tạm dừng lại — cần dùng thì restore trên dashboard Supabase.**
+   Chưa kiểm chứng: cron chạy thật (xem tab Cron Jobs của project trên Vercel sau khi merge + deploy).
+- CI chỉ chạy `check` + `integration`, không chạy E2E. E2E kiểm ở máy.
+
+### Kiểm trên production (2026-12-05, sau khi chủ dự án `db push --linked`)
+- Project Supabase dev đã bị **tạm dừng** do 1 tuần không truy cập (gói Free) → chủ dự án restore rồi `npx supabase db push --linked`:
+  áp `..._infra_functions.sql` và `..._trip_vote_functions.sql`. `/api/health` → `{"ok":true,"version":"f68d62d","db":"ok"}`.
+- Smoke vào https://gopkeo.vercel.app: 4/4 xanh. E2E vào prod có ca đỏ → đã giải thích ở mục trên.
+
+### Cách làm tiếp ở session mới
+1. Đọc CLAUDE.md (luật + Bài học), file này, docs/plans/README.md, docs/plans/slice-03.md (và slice-04.md).
+2. Bật Docker Desktop, `npx supabase start < /dev/null`, `npx supabase migration up < /dev/null`.
+3. Sau khi PR `chore/e2e-stability` merge: tạo lại `slice/03-closing` từ `main` mới (branch cũ chỉ có commit STATUS, đã đi
+   cùng PR này). Làm slice 03 trên `slice/03-closing`; slice 04 trên `slice/04-expenses` (tạo từ `main`). Mỗi slice: test trước, migration
+   hàm SQL riêng, dòng ma trận quyền nối cuối `tests/integration/permissions.matrix.test.ts`, E2E tag `@slice03`/`@slice04`.
+4. PR → chờ `check` + `integration` xanh → merge (toàn quyền) → nhắc chủ dự án `npx supabase db push` cho migration mới.
 
 ## Đã xong
 - Bước 1: môi trường (Git, Node 22, VS Code, tài khoản GitHub/Vercel/Supabase). Repo nhánh `main`.

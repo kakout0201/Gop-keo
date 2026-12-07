@@ -51,11 +51,14 @@ export default async function ExpensesPage({ params }: PageProps<"/k/[slug]/chi-
           {viewerId ? (
             <p className="flex items-center justify-between gap-3 rounded-card border-2 border-primary-line bg-surface px-4 py-3">
               <span>
-                Bạn ({nameOf(viewerId)}) {myBalance >= 0 ? "được nhận" : "phải trả"}
+                Bạn ({nameOf(viewerId)}){" "}
+                {myBalance > 0 ? "được nhận" : myBalance < 0 ? "phải trả" : "không nợ ai"}
               </span>
-              <span className="text-heading font-extrabold whitespace-nowrap tabular-nums">
-                {formatVnd(Math.abs(myBalance))}
-              </span>
+              {myBalance !== 0 ? (
+                <span className="text-heading font-extrabold whitespace-nowrap tabular-nums">
+                  {formatVnd(Math.abs(myBalance))}
+                </span>
+              ) : null}
             </p>
           ) : null}
           <section aria-label="Các khoản chi">

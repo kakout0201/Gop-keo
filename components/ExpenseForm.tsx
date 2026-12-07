@@ -80,8 +80,14 @@ export function ExpenseForm({
 
   const onAmount = (text: string) => {
     setErrors((e) => ({ ...e, amount: undefined }));
-    // Chỉ chữ số/dấu chấm → định dạng lại chấm nghìn; có ký tự khác giữ nguyên để báo lỗi.
-    if (/^[\d.\s]*$/.test(text)) {
+    // Chỉ chữ số/dấu chấm → định dạng lại chấm nghìn. Giữ nguyên để báo lỗi "số lẻ" khi có ký tự khác, hoặc khi
+    // vừa gõ thêm mà sau dấu chấm chỉ có 1–2 số ("1.5"). Xóa bớt ký tự thì luôn định dạng lại.
+    const deleting = text.length < amountText.length;
+    const shortGroup = text
+      .split(".")
+      .slice(1)
+      .some((g) => g.length < 3);
+    if (/^[\d.\s]*$/.test(text) && (deleting || !shortGroup)) {
       const digits = text.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
       setAmountText(digits ? groupDigits(digits) : "");
     } else {
@@ -172,7 +178,7 @@ export function ExpenseForm({
         router.refresh();
         return;
       }
-      setFlashToast(`Đã xóa khoản ${initial.title}. Số dư đã được tính lại.`);
+      setFlashToast(`Đã xóa khoản ${title.trim() || initial.title}. Số dư đã được tính lại.`);
       router.push(toS8);
     });
   };
@@ -370,11 +376,11 @@ export function ExpenseForm({
           labelledBy="delete-title"
         >
           <h2 id="delete-title" className="text-heading font-extrabold">
-            Xóa khoản {initial.title}?
+            Xóa khoản {title.trim() || initial.title}?
           </h2>
           <p className="text-text-muted">
-            Khoản {initial.title} {formatVnd(initial.amountVnd)} sẽ không còn tính vào số dư của ai.
-            Cả nhóm vẫn thấy lần xóa này trong hoạt động.
+            Khoản {title.trim() || initial.title} {formatVnd(amount.value ?? initial.amountVnd)} sẽ
+            không còn tính vào số dư của ai. Cả nhóm vẫn thấy lần xóa này trong hoạt động.
           </p>
           <button
             type="button"

@@ -4,7 +4,8 @@ import { readLocalSupabase } from "./tests/local-supabase";
 
 // BASE_URL có giá trị (vd link Vercel) → test chạy vào đó. Không có → tự build + start app ở máy, trỏ Supabase local.
 const remoteBaseUrl = process.env.BASE_URL;
-const localPort = 3100;
+// Hai session chạy song song (03 ∥ 04) thì mỗi bên một cổng: E2E_PORT=3101 npm run test:e2e.
+const localPort = Number(process.env.E2E_PORT ?? 3100);
 
 if (process.argv.some((arg) => arg.startsWith("--base-url"))) {
   throw new Error(

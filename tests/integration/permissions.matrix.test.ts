@@ -2,7 +2,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { claimMember, joinAsNewMember, releaseClaim } from "@/lib/actions/members";
 import { createTrip } from "@/lib/actions/trip";
 import { setVote } from "@/lib/actions/votes";
+import {
+  createExpense,
+  deleteExpense,
+  markChangesSeen,
+  updateExpense,
+} from "@/lib/actions/expenses";
 import { connectLocalDb, createTrip as createTripSql, deleteTrip, type Sql } from "./helpers/db";
+import { actAs, matrixExpense, prepareMatrixExpense } from "./helpers/expenses";
 import { fingerprint } from "./helpers/fingerprint";
 import { newDevice } from "./helpers/request";
 import { asCreator, cleanupTrip, futureDate, tripByAction, type TestTrip } from "./helpers/trips";
@@ -125,6 +132,117 @@ const MATRIX: Row[] = [
     expect: "ok",
     setup: (t) => asCreator(t),
     act: (t) => setVote({ slug: t.slug, kind: "date", optionId: t.dateOptionIds[0], on: true }),
+  },
+  // --- slice 04: chi tiêu ---
+  // createExpense: chưa chọn tên / thành viên kèo khác → NOT_MEMBER; mọi thành viên → ok.
+  {
+    action: "createExpense",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: () => newDevice(),
+    act: (t) =>
+      createExpense({
+        slug: t.slug,
+        title: "Bia",
+        amountVnd: 600_000,
+        payerId: t.creatorId,
+        splitMemberIds: [t.creatorId],
+      }),
+  },
+  {
+    action: "createExpense",
+    role: "N",
+    expect: "NOT_MEMBER",
+    // Cookie của người tạo một kèo khác (tripByAction để request giả ở máy người tạo kèo mới).
+    setup: async () => {
+      const other = await tripByAction(sql, { creatorName: "Khoa" });
+      trips.push(other.tripId);
+    },
+    act: (t) =>
+      createExpense({
+        slug: t.slug,
+        title: "Bia",
+        amountVnd: 600_000,
+        payerId: t.creatorId,
+        splitMemberIds: [t.creatorId],
+      }),
+  },
+  {
+    action: "createExpense",
+    role: "Đ",
+    expect: "ok",
+    setup: async (t) => {
+      const crew = await prepareMatrixExpense(t);
+      actAs(crew, "Khoa");
+    },
+    act: (t) => {
+      const { crew } = matrixExpense(t);
+      return createExpense({
+        slug: t.slug,
+        title: "Cà phê",
+        amountVnd: 140_000,
+        payerId: crew.id["Khoa"],
+        splitMemberIds: [crew.id["Hùng"], crew.id["Khoa"]],
+      });
+    },
+  },
+  // updateExpense: khoản "Bia" do Linh ghi, Tuấn trả; Hùng là người tạo kèo; Khoa là thành viên khác (R9, Q3).
+  ...(["Linh", "Tuấn", "Hùng", "Khoa", null] as const).map((who): Row => ({
+    action: "updateExpense",
+    role: who === null ? "N" : who === "Khoa" ? "K" : "Đ",
+    expect: who === null ? "NOT_MEMBER" : who === "Khoa" ? "FORBIDDEN" : "ok",
+    setup: async (t) => {
+      const crew = await prepareMatrixExpense(t);
+      if (who === null) newDevice();
+      else actAs(crew, who);
+    },
+    act: (t) => {
+      const { crew, expenseId } = matrixExpense(t);
+      return updateExpense({
+        slug: t.slug,
+        expenseId,
+        expectedVersion: 1,
+        title: "Bia",
+        amountVnd: 600_000,
+        payerId: crew.id["Tuấn"],
+        splitMemberIds: [crew.id["Linh"], crew.id["Tuấn"]],
+      });
+    },
+  })),
+  // deleteExpense: như updateExpense.
+  ...(["Linh", "Tuấn", "Hùng", "Khoa", null] as const).map((who): Row => ({
+    action: "deleteExpense",
+    role: who === null ? "N" : who === "Khoa" ? "K" : "Đ",
+    expect: who === null ? "NOT_MEMBER" : who === "Khoa" ? "FORBIDDEN" : "ok",
+    setup: async (t) => {
+      const crew = await prepareMatrixExpense(t);
+      if (who === null) newDevice();
+      else actAs(crew, who);
+    },
+    act: (t) =>
+      deleteExpense({ slug: t.slug, expenseId: matrixExpense(t).expenseId, expectedVersion: 1 }),
+  })),
+  // markChangesSeen: chưa chọn tên → NOT_MEMBER; thành viên → ok.
+  {
+    action: "markChangesSeen",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: () => newDevice(),
+    act: (t) => markChangesSeen({ slug: t.slug, upToEventId: 0 }),
+  },
+  {
+    action: "markChangesSeen",
+    role: "Đ",
+    expect: "ok",
+    setup: async (t) => {
+      const crew = await prepareMatrixExpense(t);
+      actAs(crew, "Khoa");
+    },
+    act: async (t) => {
+      const [last] = await sql<{ id: number }[]>`
+        select max(id)::int as id from trip_events where trip_id = ${t.tripId}`;
+      return markChangesSeen({ slug: t.slug, upToEventId: last.id });
+    },
   },
 ];
 

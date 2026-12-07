@@ -58,7 +58,7 @@ test.describe("@slice03 chốt kèo, mở lại vote, sửa kèo", () => {
     await hungPage.getByRole("button", { name: "Chốt kèo" }).click();
 
     // S6 (AC-06.2, AC-10.3): thẻ ghim, trạng thái trống chi tiêu, toast.
-    await hungPage.waitForURL(new RegExp(`/k/${slug}$`));
+    await hungPage.waitForURL(new RegExp(`/k/${slug}(?:[?].*)?$`));
     const pinned = hungPage.getByRole("region", { name: "Kèo đã chốt" });
     await expect(pinned.getByText("Đã chốt")).toBeVisible();
     await expect(pinned.getByText(/21–22\//)).toBeVisible();
@@ -97,7 +97,7 @@ test.describe("@slice03 chốt kèo, mở lại vote, sửa kèo", () => {
     await hungPage.getByRole("button", { name: /^Ngày 21\// }).click();
     await hungPage.getByRole("button", { name: /^Ngày 22\// }).click();
     await hungPage.getByRole("button", { name: "Lưu thay đổi" }).click();
-    await hungPage.waitForURL(new RegExp(`/k/${slug}$`));
+    await hungPage.waitForURL(new RegExp(`/k/${slug}(?:[?].*)?$`));
     await expect(hungPage.getByRole("checkbox", { name: /14–15\// })).toBeVisible();
     await expect(hungPage.getByRole("checkbox", { name: /21–22\// })).toHaveCount(0);
     await expect(

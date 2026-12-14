@@ -21,7 +21,8 @@ export function applyPayments(view: TripView, bundle: TripBundle, ctx: ViewConte
   const me = ctx.viewerMemberId;
   if (!me || !view.me) return;
 
-  const toPay = money.lines.filter((l) => l.fromId === me);
+  // me.toPay: chỉ dòng còn phải chuyển (04-contracts §2); dòng đã xong đọc từ view.transfers.
+  const toPay = money.lines.filter((l) => l.fromId === me && l.remainingVnd > 0);
   const toReceive = money.lines.filter((l) => l.toId === me);
   view.me.toPay = toPay;
   view.me.toReceive = toReceive;
@@ -45,7 +46,7 @@ export function applyPayments(view: TripView, bundle: TripBundle, ctx: ViewConte
   }
 
   // R10 Q9: còn dòng phải chuyển, hoặc được nợ mà chưa nhập tài khoản.
-  const stillToPay = toPay.some((l) => l.remainingVnd > 0);
+  const stillToPay = toPay.length > 0;
   const owedWithoutAccount = !mine && toReceive.some((l) => l.remainingVnd > 0);
   view.me.dots.traTien = stillToPay || owedWithoutAccount;
 }

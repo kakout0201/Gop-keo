@@ -37,7 +37,8 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
 
   const myName = nameOf(view.viewer.memberId!);
   const note = transferNote(view.trip.title, myName);
-  const open = me.toPay.filter((l) => l.remainingVnd > 0);
+  const open = me.toPay;
+  const mine = view.transfers.filter((l) => l.fromId === view.viewer.memberId);
   const cards: DebtCardData[] = await Promise.all(
     open.map(async (line, i) => {
       const account = view.accounts[line.toId] ?? null;
@@ -72,7 +73,7 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
       };
     }),
   );
-  const paid: PaidItem[] = me.toPay
+  const paid: PaidItem[] = mine
     .filter((l) => l.remainingVnd === 0 && l.lastPayment)
     .map((l) => ({
       paymentId: l.lastPayment!.id,
@@ -84,7 +85,7 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
       at: l.lastPayment!.at,
     }))
     .sort((a, b) => b.at.localeCompare(a.at));
-  const breakdown = me.breakdown ? breakdownTexts(me.breakdown, me.toPay, nameOf) : null;
+  const breakdown = me.breakdown ? breakdownTexts(me.breakdown, mine, nameOf) : null;
 
   const owedLeft = me.toReceive.some((l) => l.remainingVnd > 0);
   const receivingLeft = me.receivingTotalVnd - me.receivedVnd;

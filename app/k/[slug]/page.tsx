@@ -43,7 +43,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
   const who = view.viewer.isCreator ? "Bạn" : (creator?.name ?? "");
   const justClosed = (await searchParams)["da-chot"] === "1";
   const nameOf = (id: string) => view.members.find((m) => m.id === id)?.name ?? "Ai đó";
-  const owing = view.me?.toPay.filter((l) => l.remainingVnd > 0) ?? [];
+  const owing = view.me?.toPay ?? [];
   const debt = owing.length
     ? {
         totalVnd: owing.reduce((sum, l) => sum + l.remainingVnd, 0),

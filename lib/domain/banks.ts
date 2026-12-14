@@ -1,6 +1,7 @@
 // Danh sách ngân hàng hỗ trợ VietQR (Napas 247), lọc transferSupported = 1.
 // Nguồn: https://api.vietqr.io/v2/banks — chụp ngày 2026-12-05. Chỉ dữ liệu công khai (BIN, tên ngắn).
-// Cập nhật: tải lại nguồn, giữ định dạng { bin, shortName, name }.
+// Cập nhật: tải lại nguồn, giữ định dạng { bin, shortName, name }. Riêng 970422 đổi "MBBank" → "MB Bank" theo
+// cách gọi ở đặc tả (AC-13.1, AC-23.5).
 
 export type Bank = { bin: string; shortName: string; name: string };
 
@@ -39,7 +40,7 @@ export const BANKS: readonly Bank[] = [
   },
   { bin: "970462", shortName: "KookminHN", name: "Ngân hàng Kookmin - Chi nhánh Hà Nội" },
   { bin: "970449", shortName: "LPBank", name: "Ngân hàng TMCP Lộc Phát Việt Nam" },
-  { bin: "970422", shortName: "MBBank", name: "Ngân hàng TMCP Quân đội" },
+  { bin: "970422", shortName: "MB Bank", name: "Ngân hàng TMCP Quân đội" },
   { bin: "970414", shortName: "MBV", name: "Ngân hàng TNHH MTV Việt Nam Hiện Đại" },
   { bin: "971025", shortName: "MoMo", name: "CTCP Dịch Vụ Di Động Trực Tuyến" },
   { bin: "970426", shortName: "MSB", name: "Ngân hàng TMCP Hàng Hải" },

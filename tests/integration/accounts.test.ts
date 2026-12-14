@@ -81,7 +81,7 @@ describe("savePayoutAccount", () => {
     const events = await sql<{ payload: Record<string, unknown> }[]>`
       select payload from trip_events where trip_id = ${crew.trip.tripId} and kind = 'account_saved'`;
     expect(events).toHaveLength(1);
-    expect(events[0].payload).toEqual({ bankBin: "970422", bankName: "MBBank", isChange: false });
+    expect(events[0].payload).toEqual({ bankBin: "970422", bankName: "MB Bank", isChange: false });
 
     // Người chưa chọn tên thấy hoạt động, không thấy số TK (AC-23.5).
     newDevice();

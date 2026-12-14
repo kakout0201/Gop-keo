@@ -57,7 +57,7 @@ async function homestayAndClose(hung: Device, slug: string) {
 
 async function saveAccount(page: Page, slug: string, accountNumber: string) {
   await page.goto(`/k/${slug}/tra-tien/tai-khoan`);
-  await page.getByLabel("Ngân hàng").selectOption({ label: "MBBank" });
+  await page.getByLabel("Ngân hàng").selectOption({ label: "MB Bank" });
   await page.getByLabel("Số tài khoản").fill(accountNumber);
   await page.getByLabel("Tên chủ tài khoản").fill("Nguyễn Văn Hùng");
   await page.getByLabel("Tên chủ tài khoản").blur();
@@ -88,7 +88,7 @@ test.describe("@slice05 trả tiền", () => {
     await hung.page.waitForURL(new RegExp(`/k/${slug}/tra-tien/tai-khoan$`));
 
     // AC-12.1, AC-12.2: S9 tự đổi tên sang IN HOA không dấu, có QR xem trước và câu ai thấy số TK.
-    await hung.page.getByLabel("Ngân hàng").selectOption({ label: "MBBank" });
+    await hung.page.getByLabel("Ngân hàng").selectOption({ label: "MB Bank" });
     await hung.page.getByLabel("Số tài khoản").fill("0000 1111 2222");
     await hung.page.getByLabel("Tên chủ tài khoản").fill("Nguyễn Văn Hùng");
     await hung.page.getByLabel("Tên chủ tài khoản").blur();
@@ -102,7 +102,7 @@ test.describe("@slice05 trả tiền", () => {
     await expectNoSeriousA11y(hung.page, hung.page.getByRole("button", { name: "Lưu tài khoản" }));
     await hung.page.getByRole("button", { name: "Lưu tài khoản" }).click();
     await hung.page.waitForURL(new RegExp(`/k/${slug}/tra-tien$`));
-    await expect(hung.page.getByText(/Nhận tiền vào: MBBank ···2222/)).toBeVisible();
+    await expect(hung.page.getByText(/Nhận tiền vào: MB Bank ···2222/)).toBeVisible();
 
     // AC-13.7: máy mới của Khoa → tab Kèo "Xem mình nợ bao nhiêu" → chạm tên → S10.
     const khoa = await device(browser);
@@ -120,7 +120,7 @@ test.describe("@slice05 trả tiền", () => {
     await expect(card.getByText("Chưa chuyển")).toBeVisible();
     await expect(card.getByRole("img", { name: /Mã QR chuyển/ })).toBeVisible();
     await expect(card.getByText("Có máy thứ hai thì quét thẳng mã này.")).toBeVisible();
-    await expect(card.getByText("MBBank")).toBeVisible();
+    await expect(card.getByText("MB Bank")).toBeVisible();
     await expect(card.getByText("NGUYEN VAN HUNG")).toBeVisible();
     await expect(card.getByText("0000 1111 2222")).toBeVisible();
     await expect(card.getByText("GOPKEO VT2 KHOA")).toBeVisible();

@@ -61,7 +61,18 @@ export async function markSent(input: unknown): Promise<ActionResult<{ paymentId
       p_method: "sent",
       p_expected_money_version: bundle.trip.money_version,
     });
-    if (!result.ok) return fail(result.code);
+    if (!result.ok) {
+      if (result.code !== "STALE") return fail(result.code);
+      // Có lệnh khác ghi chen giữa (I-27): tính lại để trả số mới, hoặc báo dòng đã xong.
+      const fresh = await loadTripBundle(data.slug);
+      const now = fresh
+        ? tripMoney(fresh).lines.find(
+            (l) => l.fromId === me && l.toId === data.toMemberId && l.kind === data.kind,
+          )
+        : undefined;
+      if (!now || now.remainingVnd <= 0) return fail("NOTHING_TO_PAY");
+      return fail("STALE", undefined, { current: now.remainingVnd });
+    }
     revalidatePath(`/k/${data.slug}`, "layout");
     return ok({ paymentId: result.payment_id });
   });

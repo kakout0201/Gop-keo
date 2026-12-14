@@ -83,7 +83,8 @@ describe("markSent (I-9, AC-14)", () => {
     expect(after).toBe(before + 1);
 
     const view = await viewAs(crew, "Khoa");
-    const line = view.me!.toPay.find((l) => l.toId === crew.id["Hùng"])!;
+    expect(view.me!.toPay).toEqual([]);
+    const line = view.transfers.find((l) => l.fromId === crew.id["Khoa"])!;
     expect(line.remainingVnd).toBe(0);
     expect(line.lastPayment?.recordedById).toBe(crew.id["Khoa"]);
     expect(view.me!.dots.traTien).toBe(false);
@@ -136,7 +137,7 @@ describe("markSent (I-9, AC-14)", () => {
     });
     expect(code(r)).toBe("ok");
     const after = await viewAs(crew, "Tuấn");
-    expect(after.me!.toPay.map((l) => l.remainingVnd)).toEqual([0, 80_000]);
+    expect(after.me!.toPay.map((l) => l.remainingVnd)).toEqual([80_000]);
   });
 });
 
@@ -210,7 +211,7 @@ describe("getTripView — số TK (I-12, AC-12.3)", () => {
     await saveHungAccount(crew);
     const khoa = await viewAs(crew, "Khoa");
     expect(khoa.accounts[crew.id["Hùng"]]).toMatchObject({
-      bankName: "MBBank",
+      bankName: "MB Bank",
       accountNumber: "000011112222",
       accountName: "NGUYEN VAN HUNG",
       recentWarning: null,
@@ -222,6 +223,43 @@ describe("getTripView — số TK (I-12, AC-12.3)", () => {
     const [{ id: deviceId }] = await sql<{ id: string }[]>`
       select device_id as id from member_devices where member_id = ${crew.id["Khoa"]}`;
     expect(JSON.stringify(khoa)).not.toContain(deviceId);
+  });
+
+  it("[Q4] Nam chỉ nợ Hùng: không thấy TK Linh; Tuấn nợ cả hai: thấy cả hai", async () => {
+    const { crew } = await vungTau();
+    await saveHungAccount(crew);
+    actAs(crew, "Linh");
+    expect(
+      code(
+        await savePayoutAccount({
+          slug: crew.trip.slug,
+          bankBin: "970422",
+          accountNumber: "555566667777",
+          accountName: "Tran Thi Linh",
+        }),
+      ),
+    ).toBe("ok");
+    const nam = await viewAs(crew, "Nam");
+    expect(Object.keys(nam.accounts)).toEqual([crew.id["Hùng"]]);
+    expect(JSON.stringify(nam)).not.toContain("555566667777");
+    const tuan = await viewAs(crew, "Tuấn");
+    expect(Object.keys(tuan.accounts).sort()).toEqual([crew.id["Hùng"], crew.id["Linh"]].sort());
+  });
+
+  it("trả xong cho Hùng thì không còn nhận số TK Hùng", async () => {
+    const { crew } = await vungTau();
+    await saveHungAccount(crew);
+    actAs(crew, "Khoa");
+    const r = await markSent({
+      slug: crew.trip.slug,
+      toMemberId: crew.id["Hùng"],
+      kind: "pay",
+      expectedAmountVnd: 870_000,
+    });
+    expect(code(r)).toBe("ok");
+    const khoa = await viewAs(crew, "Khoa");
+    expect(khoa.accounts).toEqual({});
+    expect(JSON.stringify(khoa)).not.toContain("000011112222");
   });
 
   it("chấm đỏ Trả tiền: người nợ có; người được nợ chưa nhập TK có, nhập xong thì mất (AC-12.6)", async () => {
@@ -291,7 +329,8 @@ describe("Hoàn lại sau khi sửa (I-15, AC-18)", () => {
     });
     expect(code(r)).toBe("ok");
     const done = await viewAs(crew, "Hùng");
-    expect(done.me!.toPay.find((l) => l.kind === "refund")!.remainingVnd).toBe(0);
+    expect(done.me!.toPay.find((l) => l.kind === "refund")).toBeUndefined();
+    expect(done.transfers.find((l) => l.kind === "refund")!.remainingVnd).toBe(0);
     expect(done.progress.doneLines).toBeGreaterThanOrEqual(2);
 
     actAs(crew, "Mai");

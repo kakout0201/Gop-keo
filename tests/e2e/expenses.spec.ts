@@ -1,0 +1,268 @@
+import {
+  expect as baseExpect,
+  test,
+  type Browser,
+  type BrowserContext,
+  type Page,
+} from "@playwright/test";
+import { expectNoSeriousA11y, newDevice } from "./helpers";
+
+// Slice 04 — chi tiêu (05-test-plan §4 mục 2 và phần chi tiêu của mục 5; 06-acceptance AC-09..AC-11).
+// Mỗi máy là một browser context với IP riêng (newDevice). Dữ liệu dựng qua giao diện như người dùng thật:
+// Hùng tạo kèo, từng người mở link → chạm vote → gõ tên; mỗi khoản chi do chính người trả ghi ở S7.
+// Playwright chuẩn hóa khoảng trắng khi so chữ, nên "870.000 ₫" khớp cả khi app dùng NBSP trước ₫.
+
+// Mỗi test mở 3–7 máy (browser context); chạy song song nhiều worker thì server ở máy trả lời chậm hơn 5 giây mặc định.
+const expect = baseExpect.configure({ timeout: 15_000 });
+
+type Device = { context: BrowserContext; page: Page };
+
+async function createTripAsHung(browser: Browser): Promise<Device & { slug: string }> {
+  const context = await newDevice(browser);
+  const page = await context.newPage();
+  await page.goto("/tao");
+  await page.getByLabel("Tên kèo").fill("Vũng Tàu 2N1Đ");
+  await page.getByLabel("Tên của bạn").fill("Hùng");
+  await page.getByRole("button", { name: "Tháng sau" }).click();
+  await page.getByRole("button", { name: /^Ngày 14\// }).click();
+  await page.getByRole("button", { name: /^Ngày 15\// }).click();
+  await page.getByRole("button", { name: "Tạo kèo" }).click();
+  await page.waitForURL(/\/k\/[A-Za-z0-9]{16}\/chia-se$/);
+  const slug = page.url().split("/k/")[1].split("/")[0];
+  return { context, page, slug };
+}
+
+// Người mới mở link, chạm vote, gõ tên → đã là thành viên trên máy này.
+async function joinAs(browser: Browser, slug: string, name: string): Promise<Device> {
+  const context = await newDevice(browser);
+  const page = await context.newPage();
+  await page.goto(`/k/${slug}`);
+  await page.getByRole("checkbox").first().click();
+  await page.getByLabel("Tên của bạn").fill(name);
+  await page.getByRole("button", { name: "Vào kèo" }).click();
+  // Chờ dòng "Bạn đang vote với tên …" (không tự ẩn) thay vì toast 2,5 giây: máy chậm có thể lỡ toast.
+  await expect(page.getByText(new RegExp(`Bạn đang vote với tên\\s*${name}`))).toBeVisible();
+  return { context, page };
+}
+
+// Ô "Chia cho ai?" (P09): mỗi người là một chip bật/tắt (checkbox) trong nhóm có tên "Chia cho ai?".
+const splitGroup = (page: Page) => page.getByRole("group", { name: "Chia cho ai?" });
+const chip = (page: Page, name: string) =>
+  splitGroup(page).getByRole("checkbox", { name, exact: true });
+
+async function openAddExpense(page: Page, slug: string) {
+  await page.goto(`/k/${slug}/chi-tieu/them`);
+  await expect(page.getByRole("heading", { name: "Thêm khoản chi" })).toBeVisible();
+}
+
+// Ghi khoản chi trên máy người trả (Ai đã trả mặc định = tôi, Chia cho ai mặc định = cả nhóm — AC-09.5).
+async function addExpense(
+  page: Page,
+  slug: string,
+  spec: { amount: string; title: string; exclude?: string[] },
+) {
+  await openAddExpense(page, slug);
+  await page.getByLabel("Số tiền").fill(spec.amount);
+  await page.getByLabel("Cho việc gì").fill(spec.title);
+  for (const name of spec.exclude ?? []) await chip(page, name).click();
+  await page.getByRole("button", { name: "Lưu khoản chi" }).click();
+  await page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
+  await expect(page.getByText(`Đã lưu khoản ${spec.title}. Số dư đã được tính lại.`)).toBeVisible();
+}
+
+const balanceRow = (page: Page, name: RegExp) =>
+  page
+    .getByRole("region", { name: "Số dư từng người" })
+    .getByRole("listitem")
+    .filter({ hasText: name });
+
+const chiTieuDot = (page: Page) =>
+  page
+    .getByRole("navigation", { name: "Trang kèo" })
+    .getByRole("link", { name: /Chi tiêu/ })
+    .getByLabel("có việc cần làm");
+
+test.describe("@slice04 chi tiêu", () => {
+  test("E2E 2: bảng chi tiêu trống → ghi 3 khoản mẫu → S8 số dư khớp U-B1; S7 câu chia đều và làm tròn", async ({
+    browser,
+  }) => {
+    test.setTimeout(240_000);
+    const hung = await createTripAsHung(browser);
+    const { slug } = hung;
+
+    // AC-10.3: chưa có khoản nào.
+    await hung.page.goto(`/k/${slug}/chi-tieu`);
+    await expect(hung.page.getByText("Chưa có khoản chi nào")).toBeVisible();
+    const addButton = hung.page
+      .getByRole("link", { name: "Thêm khoản chi" })
+      .or(hung.page.getByRole("button", { name: "Thêm khoản chi" }));
+    await expect(addButton).toBeVisible();
+    await expectNoSeriousA11y(hung.page, hung.page.getByText("Chưa có khoản chi nào"));
+
+    const linh = await joinAs(browser, slug, "Linh");
+    const tuan = await joinAs(browser, slug, "Tuấn");
+    const others: Device[] = [];
+    for (const name of ["Mai", "Thảo", "Nam", "Khoa"])
+      others.push(await joinAs(browser, slug, name));
+    const mai = others[0];
+
+    // AC-09.5: mặc định Ai đã trả = tôi, Chia cho ai = cả nhóm (7 người).
+    await openAddExpense(hung.page, slug);
+    await expect(hung.page.getByLabel("Ai đã trả?").locator("option:checked")).toHaveText("Hùng");
+    await expect(splitGroup(hung.page).getByRole("checkbox", { checked: true })).toHaveCount(7);
+    await expectNoSeriousA11y(hung.page, hung.page.getByRole("button", { name: "Lưu khoản chi" }));
+    await expect(hung.page.getByRole("navigation", { name: "Trang kèo" })).toHaveCount(0); // S7 không có tab
+
+    await addExpense(hung.page, slug, { amount: "2800000", title: "Homestay" });
+    await addExpense(linh.page, slug, { amount: "2450000", title: "Hải sản tối" });
+
+    // Tuấn ở S7: 600.000 chia 7 → câu làm tròn (AC-09.2, U-S3); bỏ Mai, Thảo → chia đều 5 người (AC-09.1).
+    await openAddExpense(tuan.page, slug);
+    await tuan.page.getByLabel("Số tiền").fill("600000");
+    await tuan.page.getByLabel("Cho việc gì").fill("Bia");
+    await expect(
+      tuan.page.getByText(
+        "Chia lẻ nên làm tròn đến 1.000 ₫: 86.000 ₫ mỗi người, riêng Tuấn (người trả) 84.000 ₫.",
+      ),
+    ).toBeVisible();
+    await chip(tuan.page, "Mai").click();
+    await chip(tuan.page, "Thảo").click();
+    await expect(chip(tuan.page, "Mai")).not.toBeChecked();
+    await expect(tuan.page.getByText("Chia đều cho 5 người: 120.000 ₫ mỗi người")).toBeVisible();
+    await expect(tuan.page.getByText("Mai và Thảo không bị tính khoản này.")).toBeVisible();
+    await expect(tuan.page.getByText(/Chia lẻ nên làm tròn/)).toHaveCount(0);
+    await tuan.page.getByRole("button", { name: "Lưu khoản chi" }).click();
+    // AC-09.3: về S8 và toast.
+    await tuan.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
+    await expect(tuan.page.getByText("Đã lưu khoản Bia. Số dư đã được tính lại.")).toBeVisible();
+
+    // AC-10.1: S8 của Hùng.
+    await hung.page.goto(`/k/${slug}/chi-tieu`);
+    await expect(hung.page.getByText("Chi tiêu · 3 khoản · 5.850.000 ₫")).toBeVisible();
+    await expect(
+      hung.page.getByText("Tuấn trả · chia 5, trừ Mai và Thảo · 120.000 ₫/người"),
+    ).toBeVisible();
+    await expect(hung.page.getByText("Hùng trả · chia 7 · 400.000 ₫/người")).toBeVisible();
+    await expect(hung.page.getByText("Linh trả · chia 7 · 350.000 ₫/người")).toBeVisible();
+    const expected: [RegExp, string][] = [
+      [/^\s*Hùng/, "nhận 1.930.000 ₫"],
+      [/^\s*Linh/, "nhận 1.580.000 ₫"],
+      [/^\s*Tuấn/, "nợ 270.000 ₫"],
+      [/^\s*Mai/, "nợ 750.000 ₫"],
+      [/^\s*Thảo/, "nợ 750.000 ₫"],
+      [/^\s*Nam/, "nợ 870.000 ₫"],
+      [/^\s*Khoa/, "nợ 870.000 ₫"],
+    ];
+    for (const [name, text] of expected) {
+      await expect(balanceRow(hung.page, name)).toContainText(text);
+    }
+    await expectNoSeriousA11y(hung.page, hung.page.getByText("Chi tiêu · 3 khoản · 5.850.000 ₫"));
+
+    // AC-11.1: Bia do Tuấn ghi và trả → Tuấn và Hùng (người tạo) thấy nút sửa; Mai không thấy.
+    await expect(hung.page.getByRole("link", { name: "Sửa khoản Bia" })).toBeVisible();
+    await tuan.page.goto(`/k/${slug}/chi-tieu`);
+    await expect(tuan.page.getByRole("link", { name: "Sửa khoản Bia" })).toBeVisible();
+    await mai.page.goto(`/k/${slug}/chi-tieu`);
+    await expect(
+      mai.page.getByText("Tuấn trả · chia 5, trừ Mai và Thảo · 120.000 ₫/người"),
+    ).toBeVisible();
+    await expect(mai.page.getByRole("link", { name: "Sửa khoản Bia" })).toHaveCount(0);
+
+    for (const d of [hung, linh, tuan, ...others]) await d.context.close();
+  });
+
+  test("E2E 5 (phần chi tiêu): người khác thêm/sửa khoản → chấm đỏ tab Chi tiêu, banner; Đã hiểu → mất", async ({
+    browser,
+  }) => {
+    test.setTimeout(180_000);
+    const hung = await createTripAsHung(browser);
+    const { slug } = hung;
+    const tuan = await joinAs(browser, slug, "Tuấn");
+    const mai = await joinAs(browser, slug, "Mai");
+
+    // Tuấn thêm Bia 600.000 chia cả nhóm (3 người) → Mai bị tính 200.000 ₫ (AC-11.7).
+    await addExpense(tuan.page, slug, { amount: "600000", title: "Bia" });
+
+    // Mai đang ở tab Kèo → chấm đỏ trên tab Chi tiêu.
+    await mai.page.goto(`/k/${slug}`);
+    await expect(chiTieuDot(mai.page)).toHaveCount(1);
+    await mai.page
+      .getByRole("navigation", { name: "Trang kèo" })
+      .getByRole("link", { name: /Chi tiêu/ })
+      .click();
+    await mai.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
+    await expect(
+      mai.page.getByText(
+        /Tuấn vừa thêm khoản Bia 600\.000\s₫ \(\d{2}:\d{2}\): phần của bạn 200\.000\s₫\./,
+      ),
+    ).toBeVisible();
+    await expect(chiTieuDot(mai.page)).toHaveCount(0); // không có chấm trên tab đang mở (E3)
+    await expectNoSeriousA11y(mai.page, mai.page.getByRole("button", { name: "Đã hiểu" }));
+    await mai.page.getByRole("button", { name: "Đã hiểu" }).click();
+    await expect(mai.page.getByRole("button", { name: "Đã hiểu" })).toHaveCount(0);
+    await expect(mai.page.getByText(/Tuấn vừa thêm khoản Bia/)).toHaveCount(0);
+    await mai.page.reload();
+    await expect(mai.page.getByText(/Tuấn vừa thêm khoản Bia/)).toHaveCount(0);
+
+    // Tuấn sửa Bia: bỏ Mai → chia 2 người.
+    await tuan.page.goto(`/k/${slug}/chi-tieu`);
+    await tuan.page.getByRole("link", { name: "Sửa khoản Bia" }).click();
+    await tuan.page.waitForURL(/\/chi-tieu\/[0-9a-f-]{36}$/);
+    await chip(tuan.page, "Mai").click();
+    await tuan.page.getByRole("button", { name: "Lưu khoản chi" }).click();
+    await tuan.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
+
+    // Mai ở tab Kèo thấy chấm đỏ Chi tiêu; mở Chi tiêu thấy banner P11.
+    await mai.page.goto(`/k/${slug}`);
+    await expect(chiTieuDot(mai.page)).toHaveCount(1);
+    await mai.page.goto(`/k/${slug}/chi-tieu`);
+    await expect(
+      mai.page.getByText(/Tuấn vừa sửa khoản Bia \(\d{2}:\d{2}\): chia 3 người → chia 2 người\./),
+    ).toBeVisible();
+    await expect(mai.page.getByText("Phải trả trước đây")).toBeVisible();
+    await expect(mai.page.getByText("Phải trả bây giờ")).toBeVisible();
+    await expect(mai.page.getByText("Hùng, Tuấn: mỗi người trả thêm 100.000 ₫.")).toBeVisible();
+    // Chưa có thanh toán → không có phần "được hoàn lại" (slice 05).
+    await expect(mai.page.getByText("Bạn được hoàn lại")).toHaveCount(0);
+    // AC-11.4: nhãn "Đã sửa".
+    await expect(mai.page.getByText("Đã sửa", { exact: true })).toBeVisible();
+
+    await mai.page.getByRole("button", { name: "Đã hiểu" }).click();
+    await expect(mai.page.getByText(/Tuấn vừa sửa khoản Bia/)).toHaveCount(0);
+    await mai.page.goto(`/k/${slug}`);
+    await expect(chiTieuDot(mai.page)).toHaveCount(0);
+
+    for (const d of [hung, tuan, mai]) await d.context.close();
+  });
+
+  test("AC-11.5 hai máy cùng sửa Bia: máy lưu sau thấy 'Số liệu vừa thay đổi. Mình đã tải số mới.' và số của máy trước", async ({
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    const hung = await createTripAsHung(browser);
+    const { slug } = hung;
+    const tuan = await joinAs(browser, slug, "Tuấn");
+    await addExpense(tuan.page, slug, { amount: "600000", title: "Bia" });
+
+    // Cả hai mở form sửa Bia (Hùng là người tạo kèo, Tuấn là người ghi + trả).
+    await tuan.page.getByRole("link", { name: "Sửa khoản Bia" }).click();
+    await tuan.page.waitForURL(/\/chi-tieu\/[0-9a-f-]{36}$/);
+    const editUrl = new URL(tuan.page.url()).pathname;
+    await hung.page.goto(editUrl);
+    await expect(hung.page.getByLabel("Số tiền")).toHaveValue(/600[.]?000/);
+
+    // Máy A (Tuấn) lưu trước: 900.000.
+    await tuan.page.getByLabel("Số tiền").fill("900000");
+    await tuan.page.getByRole("button", { name: "Lưu khoản chi" }).click();
+    await tuan.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
+
+    // Máy B (Hùng) lưu sau với số cũ → báo STALE và form hiện số của A.
+    await hung.page.getByLabel("Cho việc gì").fill("Bia tối");
+    await hung.page.getByRole("button", { name: "Lưu khoản chi" }).click();
+    await expect(hung.page.getByText("Số liệu vừa thay đổi. Mình đã tải số mới.")).toBeVisible();
+    await expect(hung.page).toHaveURL(new RegExp(`${editUrl}$`));
+    await expect(hung.page.getByLabel("Số tiền")).toHaveValue(/900[.]?000/);
+
+    for (const d of [hung, tuan]) await d.context.close();
+  });
+});

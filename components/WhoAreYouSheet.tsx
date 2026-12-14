@@ -28,7 +28,7 @@ export function WhoAreYouSheet({
   onClose: () => void;
   slug: string;
   members: Member[];
-  purpose: "vote" | "debt";
+  purpose: "vote" | "debt" | "expense";
   onDone: (name: string) => void;
 }) {
   const [newName, setNewName] = useState("");
@@ -113,7 +113,9 @@ export function WhoAreYouSheet({
           <p className="text-body text-text-muted">
             {purpose === "vote"
               ? "Chạm tên mình để lưu vote nha. Không cần mật khẩu."
-              : "Chạm tên mình để xem bạn cần trả bao nhiêu. Không cần mật khẩu."}
+              : purpose === "expense"
+                ? "Chạm tên mình để ghi khoản chi. Không cần mật khẩu."
+                : "Chạm tên mình để xem bạn cần trả bao nhiêu. Không cần mật khẩu."}
           </p>
           {members.length ? (
             <div className="flex flex-wrap gap-2">

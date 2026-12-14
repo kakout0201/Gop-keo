@@ -1,0 +1,209 @@
+import {
+  expect as baseExpect,
+  test,
+  type Browser,
+  type BrowserContext,
+  type Page,
+} from "@playwright/test";
+import { expectNoSeriousA11y, newDevice } from "./helpers";
+
+// Slice 06 — người được nợ (05-test-plan §4 mục 4, 7, 10; 06-acceptance AC-15, AC-16, AC-19, AC-21, AC-G.1).
+// Nhóm nhỏ 3 người để chạy nhanh: Hùng trả Homestay 2.610.000 ₫ chia 3 → Khoa và Tuấn mỗi người nợ Hùng 870.000 ₫.
+// Số TK giả 000011112222 (CLAUDE.md). Mỗi máy là một browser context với IP riêng (newDevice).
+// Phần dựng dữ liệu chép từ pay.spec.ts để hai file chạy độc lập.
+
+const expect = baseExpect.configure({ timeout: 15_000 });
+
+type Device = { context: BrowserContext; page: Page };
+
+async function device(browser: Browser): Promise<Device> {
+  const context = await newDevice(browser);
+  return { context, page: await context.newPage() };
+}
+
+async function createTripAsHung(browser: Browser): Promise<Device & { slug: string }> {
+  const d = await device(browser);
+  await d.page.goto("/tao");
+  await d.page.getByLabel("Tên kèo").fill("Vũng Tàu 2N1Đ");
+  await d.page.getByLabel("Tên của bạn").fill("Hùng");
+  await d.page.getByRole("button", { name: "Tháng sau" }).click();
+  await d.page.getByRole("button", { name: /^Ngày 14\// }).click();
+  await d.page.getByRole("button", { name: /^Ngày 15\// }).click();
+  await d.page.getByRole("button", { name: "Tạo kèo" }).click();
+  await d.page.waitForURL(/\/k\/[A-Za-z0-9]{16}\/chia-se$/);
+  return { ...d, slug: d.page.url().split("/k/")[1].split("/")[0] };
+}
+
+async function joinAs(browser: Browser, slug: string, name: string): Promise<Device> {
+  const d = await device(browser);
+  await d.page.goto(`/k/${slug}`);
+  await d.page.getByRole("checkbox").first().click();
+  await d.page.getByLabel("Tên của bạn").fill(name);
+  await d.page.getByRole("button", { name: "Vào kèo" }).click();
+  await expect(d.page.getByText(new RegExp(`Bạn đang vote với tên\\s*${name}`))).toBeVisible();
+  return d;
+}
+
+// Hùng ghi Homestay chia cả nhóm, rồi chốt kèo (S6 chỉ có thẻ nợ khi đã chốt).
+async function homestayAndClose(hung: Device, slug: string) {
+  await hung.page.goto(`/k/${slug}/chi-tieu/them`);
+  await hung.page.getByLabel("Số tiền").fill("2610000");
+  await hung.page.getByLabel("Cho việc gì").fill("Homestay");
+  await hung.page.getByRole("button", { name: "Lưu khoản chi" }).click();
+  await hung.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
+  await hung.page.goto(`/k/${slug}/chot`);
+  await hung.page.getByRole("button", { name: "Chốt kèo" }).click();
+  await expect(hung.page.getByText("Chốt kèo rồi! Cả nhóm đã thấy thẻ này.")).toBeVisible();
+}
+
+async function saveAccount(page: Page, slug: string, accountNumber: string) {
+  await page.goto(`/k/${slug}/tra-tien/tai-khoan`);
+  await page.getByLabel("Ngân hàng").selectOption({ label: "MB Bank" });
+  await page.getByLabel("Số tài khoản").fill(accountNumber);
+  await page.getByLabel("Tên chủ tài khoản").fill("Nguyễn Văn Hùng");
+  await page.getByLabel("Tên chủ tài khoản").blur();
+  await page.getByRole("button", { name: "Lưu tài khoản" }).click();
+  await page.waitForURL(new RegExp(`/k/${slug}/tra-tien$`));
+}
+
+const debtCard = (page: Page) => page.getByRole("region", { name: "Trả tiền cho Hùng" });
+const tabDot = (page: Page, tab: string) =>
+  page
+    .getByRole("navigation", { name: "Trang kèo" })
+    .getByRole("link", { name: new RegExp(tab) })
+    .getByLabel("có việc cần làm");
+const unpaid = (page: Page) => page.getByRole("region", { name: /^Chưa trả bạn/ });
+const paidList = (page: Page) => page.getByRole("region", { name: /^Đã trả bạn/ });
+
+async function setup(browser: Browser) {
+  const hung = await createTripAsHung(browser);
+  const { slug } = hung;
+  const tuan = await joinAs(browser, slug, "Tuấn");
+  const khoa = await joinAs(browser, slug, "Khoa");
+  await homestayAndClose(hung, slug);
+  await saveAccount(hung.page, slug, "000011112222");
+  return { hung, tuan, khoa, slug };
+}
+
+test.describe("@slice06 người được nợ", () => {
+  test("E2E 10 + 7: Khoa đánh dấu → Hùng 'Chưa nhận được' → Khoa thấy lý do; chấm đỏ không ở tab đang mở", async ({
+    browser,
+  }) => {
+    test.setTimeout(240_000);
+    const { hung, khoa, slug } = await setup(browser);
+
+    // E2E 7 (AC-G.1): Khoa còn nợ → chấm đỏ ở tab Trả tiền khi đang ở tab Kèo, không có khi đang ở Trả tiền.
+    await khoa.page.goto(`/k/${slug}`);
+    await expect(tabDot(khoa.page, "Trả tiền")).toHaveCount(1);
+    await khoa.page.goto(`/k/${slug}/tra-tien`);
+    await expect(debtCard(khoa.page)).toBeVisible();
+    await expect(tabDot(khoa.page, "Trả tiền")).toHaveCount(0);
+
+    await debtCard(khoa.page)
+      .getByRole("button", { name: /Mình đã chuyển/ })
+      .click();
+    await expect(khoa.page.getByText(/Đã ghi nhận bạn chuyển cho\s*Hùng/)).toBeVisible();
+
+    // AC-15.1: S11 của Hùng.
+    await hung.page.goto(`/k/${slug}/tra-tien`);
+    await expect(hung.page.getByText(/Bạn được nhận\s*1\.740\.000\s₫/)).toBeVisible();
+    await expect(paidList(hung.page).getByText("Khoa")).toBeVisible();
+    await expect(unpaid(hung.page).getByText("Tuấn")).toBeVisible();
+    await expect(
+      hung.page.getByText(
+        '"Đã chuyển" do người trả tự đánh dấu. Bạn nên kiểm tra lại trong app ngân hàng.',
+      ),
+    ).toBeVisible();
+    await expect(hung.page.getByText("1/2 lần chuyển")).toBeVisible();
+    await expectNoSeriousA11y(
+      hung.page,
+      hung.page.getByRole("link", { name: "Nhắc 1 người chưa trả" }),
+    );
+
+    // AC-21.1: "Chưa nhận được".
+    await paidList(hung.page).getByRole("button", { name: "Chưa nhận được" }).click();
+    const dialog = hung.page.getByRole("dialog", { name: "Chưa nhận được?" });
+    await expect(
+      dialog.getByText("Bạn chưa thấy 870.000 ₫ từ Khoa trong tài khoản?"),
+    ).toBeVisible();
+    await dialog.getByRole("button", { name: "Chưa nhận được" }).click();
+    await expect(hung.page.getByRole("heading", { name: "Chưa trả bạn (2)" })).toBeVisible();
+    await expect(hung.page.getByText("0/2 lần chuyển")).toBeVisible();
+
+    // AC-21.2: Khoa thấy lại "Chưa chuyển" và lý do, đánh dấu lại được.
+    await khoa.page.goto(`/k/${slug}/tra-tien`);
+    await expect(debtCard(khoa.page).getByText("Chưa chuyển")).toBeVisible();
+    await expect(
+      debtCard(khoa.page).getByText(
+        /^Hùng báo chưa nhận được khoản bạn đánh dấu lúc \d{2}:\d{2}\. Kiểm tra lại trong app ngân hàng rồi hỏi Hùng trong Zalo\.$/,
+      ),
+    ).toBeVisible();
+    await expect(debtCard(khoa.page).getByRole("button", { name: /Mình đã chuyển/ })).toBeEnabled();
+  });
+
+  test("E2E 4 + AC-19.1: tin nhắc cả nhóm / nhắn riêng, copy; Hùng 'Đã nhận' của Tuấn và hoàn tác", async ({
+    browser,
+  }) => {
+    test.setTimeout(240_000);
+    const { hung, slug } = await setup(browser);
+    await hung.context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const clipboard = () => hung.page.evaluate(() => navigator.clipboard.readText());
+
+    await hung.page.goto(`/k/${slug}/tra-tien`);
+    await hung.page.getByRole("link", { name: "Nhắc 2 người chưa trả" }).click();
+    await hung.page.waitForURL(new RegExp(`/k/${slug}/tra-tien/nhac$`));
+
+    // AC-16.1: Gửi cả nhóm, Nhẹ nhàng.
+    const text = hung.page.getByLabel("Tin gửi vào nhóm (sửa được)");
+    const link = new URL(`/k/${slug}/tra-tien`, hung.page.url()).toString();
+    await expect(text).toHaveValue(
+      `Nhắc nhẹ kèo Vũng Tàu 2N1Đ: Tuấn còn 870.000\u00a0₫, Khoa còn 870.000\u00a0₫, chuyển cho Hùng giúp mình nhé. Mở link để quét mã QR, số tiền đã điền sẵn: ${link}`,
+    );
+    await expectNoSeriousA11y(hung.page, hung.page.getByRole("button", { name: "Copy tin nhắc" }));
+
+    // AC-16.2: bỏ Tuấn → chỉ còn Khoa.
+    await hung.page.getByRole("checkbox", { name: /Tuấn/ }).click();
+    await expect(text).not.toHaveValue(/Tuấn/);
+    // AC-16.3: Ngắn gọn, không "nè/nha".
+    await hung.page.getByRole("radio", { name: "Ngắn gọn" }).click();
+    await expect(text).toHaveValue(
+      /^Kèo Vũng Tàu 2N1Đ, còn chờ chuyển cho Hùng: Khoa 870\.000\u00a0₫\./,
+    );
+    await expect(text).not.toHaveValue(/\b(nè|nha)\b/);
+
+    // AC-16.4: sửa rồi copy → clipboard đúng chữ đã sửa, P16.
+    await text.fill("Khoa ơi chuyển giúp mình nhé " + link);
+    await hung.page.getByRole("button", { name: "Copy tin nhắc" }).click();
+    await expect(hung.page.getByText("✓ Đã copy. Mở Zalo và dán vào nhóm.")).toBeVisible();
+    await expect.poll(clipboard).toBe("Khoa ơi chuyển giúp mình nhé " + link);
+
+    // AC-16.5: nhắn riêng.
+    await hung.page.goto(`/k/${slug}/tra-tien/nhac`);
+    await hung.page.getByRole("radio", { name: "Nhắn riêng từng người" }).click();
+    await hung.page.getByRole("button", { name: "Copy tin cho Tuấn" }).click();
+    await expect(
+      hung.page.getByRole("button", { name: "✓ Đã copy tin cho Tuấn · dán vào Zalo" }),
+    ).toBeVisible();
+    await expect
+      .poll(clipboard)
+      .toMatch(/^Tuấn ơi, kèo Vũng Tàu 2N1Đ bạn còn 870\.000\u00a0₫ chuyển cho Hùng/);
+
+    // AC-19.1: "Đã nhận" của Tuấn.
+    await hung.page.goto(`/k/${slug}/tra-tien`);
+    const tuanRow = unpaid(hung.page).getByRole("listitem").filter({ hasText: "Tuấn" });
+    await tuanRow.getByRole("button", { name: "Đã nhận" }).click();
+    await hung.page
+      .getByRole("dialog", { name: "Đánh dấu đã nhận?" })
+      .getByRole("button", { name: "Đã nhận" })
+      .click();
+    const tuanPaid = paidList(hung.page).getByRole("listitem").filter({ hasText: "Tuấn" });
+    await expect(tuanPaid.getByText("✓ Đã nhận")).toBeVisible();
+    await expect(tuanPaid.getByRole("button", { name: "Chưa nhận được" })).toHaveCount(0);
+    await tuanPaid.getByRole("button", { name: "Hoàn tác" }).click();
+    await hung.page
+      .getByRole("dialog", { name: "Hoàn tác?" })
+      .getByRole("button", { name: "Hoàn tác" })
+      .click();
+    await expect(hung.page.getByRole("heading", { name: "Chưa trả bạn (2)" })).toBeVisible();
+  });
+});

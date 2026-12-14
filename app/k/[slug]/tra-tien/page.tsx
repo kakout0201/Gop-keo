@@ -5,6 +5,8 @@ import { DebtCard, type DebtCardData } from "@/components/DebtCard";
 import { FlashToast } from "@/components/FlashToast";
 import { PaidRow, PaidState, type PaidItem } from "@/components/PaidState";
 import { PickNameFirst } from "@/components/PickNameFirst";
+import { ProgressCard } from "@/components/ProgressCard";
+import { ReceivableList, type ReceivableRow } from "@/components/ReceivableList";
 import { formatVnd } from "@/lib/domain/money";
 import { transferNote } from "@/lib/domain/text";
 import { buildVietQrPayload } from "@/lib/domain/vietqr";
@@ -89,11 +91,49 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
 
   const owedLeft = me.toReceive.some((l) => l.remainingVnd > 0);
   const receivingLeft = me.receivingTotalVnd - me.receivedVnd;
+  const creditor = me.toReceive.length > 0;
+  const memberOf = (id: string) => view.members.find((m) => m.id === id)!;
+  const rows: ReceivableRow[] = me.toReceive.map((l) => ({
+    member: memberOf(l.fromId),
+    kind: l.kind,
+    remainingVnd: l.remainingVnd,
+    paidVnd: l.paidVnd,
+    last: l.lastPayment
+      ? {
+          paymentId: l.lastPayment.id,
+          method: l.lastPayment.method,
+          byMe: l.lastPayment.recordedById === view.viewer.memberId,
+        }
+      : null,
+  }));
+  const unpaidCount = rows.filter((r) => r.remainingVnd > 0).length;
 
   return (
     <main className="flex flex-col gap-4 px-4 py-5">
-      <Header title={view.trip.title} />
+      <Header
+        title={view.trip.title}
+        receiving={creditor ? formatVnd(me.receivingTotalVnd) : null}
+      />
       <FlashToast />
+      {creditor ? (
+        <>
+          {view.progress.totalLines > 0 ? <ProgressCard progress={view.progress} /> : null}
+          <section
+            aria-label="Bạn đã nhận"
+            className="flex flex-col gap-0.5 rounded-card border-2 border-primary-line bg-surface px-4 py-3"
+          >
+            <p>
+              Bạn đã nhận <strong className="whitespace-nowrap">{formatVnd(me.receivedVnd)}</strong>
+            </p>
+            {unpaidCount > 0 ? (
+              <p className="text-caption">
+                Còn <strong className="whitespace-nowrap">{formatVnd(receivingLeft)}</strong> từ{" "}
+                {unpaidCount} người
+              </p>
+            ) : null}
+          </section>
+        </>
+      ) : null}
 
       {owedLeft && !me.payoutAccount ? (
         <section className="flex flex-col gap-3 rounded-card border-2 border-primary-line bg-surface px-4 py-4">
@@ -123,6 +163,8 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
         </p>
       ) : null}
 
+      {creditor ? <ReceivableList slug={slug} rows={rows} /> : null}
+
       {cards.map((card, i) => (
         <div key={`${card.toId}-${card.kind}`} className="flex flex-col gap-2">
           <DebtCard slug={slug} tripTitle={view.trip.title} data={card} defaultOpen={i === 0} />
@@ -144,7 +186,7 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
         </section>
       ) : null}
 
-      {cards.length === 0 && paid.length === 0 ? (
+      {cards.length === 0 && paid.length === 0 && !creditor ? (
         <section className="flex flex-col items-center gap-2 rounded-card border border-border bg-surface px-4 py-8 text-center">
           <p className="text-heading font-extrabold">
             {view.expenses.length === 0
@@ -156,15 +198,32 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
           ) : null}
         </section>
       ) : null}
+
+      {creditor && unpaidCount > 0 ? (
+        <Link
+          href={`/k/${slug}/tra-tien/nhac`}
+          className="flex h-14 items-center justify-center rounded-full bg-primary text-[18px] font-extrabold text-on-primary"
+        >
+          Nhắc {unpaidCount} người chưa trả
+        </Link>
+      ) : null}
     </main>
   );
 }
 
-function Header({ title }: { title: string }) {
+function Header({ title, receiving = null }: { title: string; receiving?: string | null }) {
   return (
     <header className="flex flex-col">
       <h1 className="text-title font-extrabold">Trả tiền</h1>
-      <p className="text-caption text-text-muted">{title}</p>
+      <p className="text-caption text-text-muted">
+        {receiving ? (
+          <>
+            Bạn được nhận <strong className="whitespace-nowrap text-text">{receiving}</strong>
+          </>
+        ) : (
+          title
+        )}
+      </p>
     </header>
   );
 }

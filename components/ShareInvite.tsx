@@ -41,7 +41,7 @@ export function ShareInvite({
     <>
       <section className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4">
         <h2 className="text-caption font-extrabold text-text-muted">Tin mời soạn sẵn</h2>
-        <p className="text-body whitespace-pre-line">{message}</p>
+        <p className="text-body whitespace-pre-line [overflow-wrap:anywhere]">{message}</p>
         <div className="flex items-center gap-2 rounded-input bg-background px-3 py-2">
           <span className="flex-1 truncate text-caption text-text-muted">{link}</span>
           <button

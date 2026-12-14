@@ -190,6 +190,22 @@ describe("voidPayment (I-10, AC-14.2, AC-14.4)", () => {
     const v = await voidPayment({ slug: b.crew.trip.slug, paymentId: r.data.paymentId });
     expect(code(v)).toBe("TRIP_NOT_FOUND");
   });
+
+  it("markSent với toMemberId của kèo khác → TRIP_NOT_FOUND, không ghi gì (I-11)", async () => {
+    const a = await vungTau();
+    const b = await vungTau();
+    actAs(b.crew, "Khoa");
+    const r = await markSent({
+      slug: b.crew.trip.slug,
+      toMemberId: a.crew.id["Hùng"],
+      kind: "pay",
+      expectedAmountVnd: 870_000,
+    });
+    expect(code(r)).toBe("TRIP_NOT_FOUND");
+    const rows = await sql<{ n: number }[]>`
+      select count(*)::int as n from payments where trip_id in (${a.crew.trip.tripId}, ${b.crew.trip.tripId})`;
+    expect(rows[0].n).toBe(0);
+  });
 });
 
 describe("getTripView — số TK (I-12, AC-12.3)", () => {

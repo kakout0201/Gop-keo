@@ -54,7 +54,7 @@ Không có lỗi CRITICAL/HIGH.
 | LOW | Email cá nhân hiện trong commit merge trên GitHub | Chủ dự án tự bật "Keep my email addresses private" trong GitHub; lịch sử cũ giữ nguyên (sửa cần force-push `main`) |
 | LOW | Máy vừa chọn tên làm được ngay "Đã nhận" / "Chưa nhận được" (chờ 24 giờ chỉ áp cho đổi TK) | **Backlog v1.1, cần chủ dự án quyết**: đúng đặc tả hiện tại (PRD R12 chỉ khóa đổi TK); mọi thao tác hiện trong Hoạt động |
 | LOW | Thành viên lặp đánh dấu / hoàn tác không giới hạn | Backlog v1.1: giới hạn số lần ghi tiền mỗi giờ |
-| LOW | Hàm trigger không đặt `search_path` | Backlog: không phải `security definer`, rủi ro thấp; sửa cần migration mới |
+| LOW | Hàm trigger không đặt `search_path` | **Đã sửa** (migration `20261214170000_trigger_search_path.sql`) |
 
 Đã kiểm và đạt: chỉ `.env.example` trong git, lịch sử git không có khóa; bundle client không có `service_role`, khóa hay URL
 Supabase; Supabase client chỉ ở `lib/db/client.ts` (`server-only`); RLS bật cả 15 bảng, quyền anon/authenticated bị thu hồi;

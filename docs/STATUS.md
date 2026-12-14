@@ -15,7 +15,7 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 - security-auditor: không CRITICAL/HIGH. Đã sửa: CSP + HSTS (`next.config.ts`), cookie luôn Secure trên Vercel, link chia
   sẻ không tin `x-forwarded-host` ngoài Vercel, xóa TK nhớ trong localStorage khi xóa TK, thêm test IDOR `markSent`.
   Backlog (report §4): khóa 24 giờ cho "Đã nhận"/"Chưa nhận được" từ máy mới (cần chủ dự án quyết, đặc tả hiện tại không
-  khóa), giới hạn số lần ghi tiền, `search_path` cho hàm trigger.
+  khóa), giới hạn số lần ghi tiền. `search_path` cho hàm trigger đã sửa sau (migration 20261214170000).
 - Hiệu năng chưa đo bằng số (M-1 cần điện thoại thật).
 - Tài liệu cho bước sau: docs/qa/bug-bash.md (Bước 18), docs/release/deploy-checklist.md + v1.0.0.md (Bước 19),
   docs/release/launch.md (Bước 20).

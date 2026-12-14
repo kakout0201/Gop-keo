@@ -26,7 +26,8 @@ const MarkReceivedInput = z.object({
   expectedAmountVnd: Vnd.min(1),
 });
 const VoidInput = z.object({ slug: Slug, paymentId: Id });
-const DISPUTE_FORBIDDEN = 'Chỉ người nhận mới báo được "Chưa nhận được".';
+const DISPUTE_FORBIDDEN =
+  'Chỉ người nhận mới báo "Chưa nhận được" cho lần người trả tự đánh dấu. Lần bạn tự ghi "Đã nhận" thì dùng Hoàn tác.';
 
 const VOID_FORBIDDEN = "Chỉ người đã đánh dấu mới hoàn tác được.";
 

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { disputePayment, markReceived, markSent, voidPayment } from "@/lib/actions/payments";
 import { getTripView } from "@/lib/view/get-trip-view";
 import { connectLocalDb, type Sql } from "./helpers/db";
-import { actAs, crewByAction, seedVungTau, type Crew } from "./helpers/expenses";
+import { actAs, addExpense, crewByAction, seedVungTau, type Crew } from "./helpers/expenses";
 import { fingerprint } from "./helpers/fingerprint";
 import { newDevice } from "./helpers/request";
 import { cleanupTrip } from "./helpers/trips";
@@ -151,6 +151,25 @@ describe("disputePayment (I-22, AC-21)", () => {
     const events = await sql<{ n: number }[]>`
       select count(*)::int as n from trip_events where trip_id = ${crew.trip.tripId} and kind = 'payment_disputed'`;
     expect(events[0].n).toBe(1);
+  });
+
+  it("dòng trả một phần (có khoản mới sau khi Khoa chuyển): lastPayment giữ số của riêng lần đó, dispute được", async () => {
+    const crew = await vungTau();
+    const paymentId = await sent(crew, "Khoa", "Hùng", 870_000);
+    await addExpense(crew, {
+      by: "Hùng",
+      title: "Cà phê",
+      amountVnd: 140_000,
+      payer: "Hùng",
+      split: ["Hùng", "Khoa"],
+    });
+    const hung = await viewAs(crew, "Hùng");
+    const line = hung.me!.toReceive.find((l) => l.fromId === crew.id["Khoa"])!;
+    expect(line.remainingVnd).toBe(70_000);
+    expect(line.paidVnd).toBe(870_000);
+    expect(line.lastPayment).toMatchObject({ id: paymentId, method: "sent", amountVnd: 870_000 });
+    actAs(crew, "Hùng");
+    expect(code(await disputePayment({ slug: crew.trip.slug, paymentId }))).toBe("ok");
   });
 
   it("lần 'Đã nhận' do chính Hùng đánh dấu → FORBIDDEN (AC-21.3)", async () => {

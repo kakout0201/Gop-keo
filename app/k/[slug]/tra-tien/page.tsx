@@ -103,6 +103,7 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
           paymentId: l.lastPayment.id,
           method: l.lastPayment.method,
           byMe: l.lastPayment.recordedById === view.viewer.memberId,
+          amountVnd: l.lastPayment.amountVnd,
         }
       : null,
   }));
@@ -163,7 +164,7 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
         </p>
       ) : null}
 
-      {creditor ? <ReceivableList slug={slug} rows={rows} /> : null}
+      {creditor ? <ReceivableList slug={slug} rows={rows} myName={myName} /> : null}
 
       {cards.map((card, i) => (
         <div key={`${card.toId}-${card.kind}`} className="flex flex-col gap-2">

@@ -91,3 +91,10 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
 - (Slice 02b) Hai bước xác nhận danh tính phải giữ riêng: "Bạn là X này à?" không được bỏ qua "Đây là bạn trên máy mới?" (Q5, R12).
 - (Trước 03) E2E "chập chờn" thực ra là giới hạn 10 kèo/giờ/IP: mọi context chung IP máy test. Mỗi máy trong E2E dùng
   `newDevice()` (IP riêng qua `x-real-ip`); axe quét sau khi chờ phần tử cụ thể, không chờ theo thời gian.
+- (Slice 03) Hai session dùng chung Supabase local: `db reset` của session này xóa hàm của session kia; chạy E2E song song
+  thì đổi cổng (`E2E_PORT=3101`).
+- (Slice 04/05) Regex trong Playwright không tự đổi NBSP: số tiền "870.000 ₫" viết `870\.000\s₫`; chuỗi thường thì được.
+- (Slice 05) Trigger `touch_updated_at` ghi đè `updated_at`: test lùi giờ phải `set local session_replication_role = replica`.
+- (Slice 05) axe `definition-list`: trong `<dl>` mọi thứ (kể cả nút copy) phải nằm trong `<dt>`/`<dd>`.
+- (Slice 05) Component đọc localStorage khi khởi tạo: bọc `dynamic(..., { ssr: false })` trong một component client.
+- (Slice 06) `sort()` mặc định xếp chữ hoa trước chữ thường ("STALE" < "ok"): so mã kết quả bằng đếm, không bằng vị trí.

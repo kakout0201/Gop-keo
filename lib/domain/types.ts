@@ -45,6 +45,7 @@ export type TransferLine = {
     at: string;
     method: "sent" | "received";
     recordedById: MemberId;
+    amountVnd: number; // số của riêng lần này (hộp "Chưa nhận được" nói đúng số bị hủy)
   };
   lastDispute?: { at: string; amountVnd: number; markedAt: string };
 };

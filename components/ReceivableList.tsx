@@ -13,7 +13,7 @@ export type ReceivableRow = {
   kind: "pay" | "refund";
   remainingVnd: number; // > 0: chưa trả đủ
   paidVnd: number;
-  last: null | { paymentId: string; method: "sent" | "received"; byMe: boolean };
+  last: null | { paymentId: string; method: "sent" | "received"; byMe: boolean; amountVnd: number };
 };
 
 type Pending =
@@ -23,7 +23,15 @@ type Pending =
   | null;
 
 // S11 "Chưa trả bạn" / "Đã trả bạn" (US-15, US-19, US-21, P15). Mỗi thao tác có hộp xác nhận.
-export function ReceivableList({ slug, rows }: { slug: string; rows: ReceivableRow[] }) {
+export function ReceivableList({
+  slug,
+  rows,
+  myName,
+}: {
+  slug: string;
+  rows: ReceivableRow[];
+  myName: string;
+}) {
   const router = useRouter();
   const [confirm, setConfirm] = useState<Pending>(null);
   const [error, setError] = useState<string | null>(null);
@@ -71,7 +79,7 @@ export function ReceivableList({ slug, rows }: { slug: string; rows: ReceivableR
       : confirm?.type === "dispute"
         ? {
             title: "Chưa nhận được?",
-            body: `Bạn chưa thấy ${formatVnd(confirm.row.paidVnd)} từ ${confirm.row.member.name} trong tài khoản?`,
+            body: `Bạn chưa thấy ${formatVnd(confirm.row.last!.amountVnd)} từ ${confirm.row.member.name} trong tài khoản?`,
             label: "Chưa nhận được",
           }
         : {
@@ -79,6 +87,30 @@ export function ReceivableList({ slug, rows }: { slug: string; rows: ReceivableR
             body: `${confirm?.row.member.name ?? ""} sẽ quay lại "Chưa trả bạn".`,
             label: "Hoàn tác",
           };
+
+  // Lần chuyển gần nhất của dòng (kể cả dòng mới trả một phần): "Hoàn tác" lần tôi tự ghi "Đã nhận",
+  // "Chưa nhận được" cho lần người trả tự đánh dấu (US-19, US-21).
+  const lastActions = (r: ReceivableRow) =>
+    r.last?.method === "received" && r.last.byMe ? (
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-caption text-text-muted">{myName} đánh dấu đã nhận</span>
+        <button
+          type="button"
+          onClick={() => setConfirm({ type: "undo", row: r })}
+          className="min-h-11 font-extrabold text-primary-text underline"
+        >
+          Hoàn tác
+        </button>
+      </div>
+    ) : r.last?.method === "sent" ? (
+      <button
+        type="button"
+        onClick={() => setConfirm({ type: "dispute", row: r })}
+        className="min-h-11 self-start font-extrabold text-danger underline"
+      >
+        Chưa nhận được
+      </button>
+    ) : null;
 
   return (
     <>
@@ -119,6 +151,7 @@ export function ReceivableList({ slug, rows }: { slug: string; rows: ReceivableR
                     Xem tin nhắc
                   </Link>
                 </div>
+                {r.paidVnd > 0 ? lastActions(r) : null}
               </li>
             ))}
           </ul>
@@ -151,23 +184,7 @@ export function ReceivableList({ slug, rows }: { slug: string; rows: ReceivableR
                     ✓ {r.last?.method === "received" ? "Đã nhận" : "Đã chuyển"}
                   </span>
                 </div>
-                {r.last?.method === "received" && r.last.byMe ? (
-                  <button
-                    type="button"
-                    onClick={() => setConfirm({ type: "undo", row: r })}
-                    className="min-h-11 self-start font-extrabold text-primary-text underline"
-                  >
-                    Hoàn tác
-                  </button>
-                ) : r.last?.method === "sent" ? (
-                  <button
-                    type="button"
-                    onClick={() => setConfirm({ type: "dispute", row: r })}
-                    className="min-h-11 self-start font-extrabold text-danger underline"
-                  >
-                    Chưa nhận được
-                  </button>
-                ) : null}
+                {lastActions(r)}
               </li>
             ))}
           </ul>

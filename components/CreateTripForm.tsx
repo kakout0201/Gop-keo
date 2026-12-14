@@ -2,23 +2,39 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { createTrip } from "@/lib/actions/trip";
+import { createTrip, updateTrip } from "@/lib/actions/trip";
 import { Calendar, summarizeRanges, toRanges } from "@/components/Calendar";
 import { ErrorBanner } from "@/components/ErrorBanner";
 
-type PlaceDraft = { name: string; price: string; url: string };
+type PlaceDraft = { id?: string; name: string; price: string; url: string };
+
+// Chế độ sửa (S1, US-08): dữ liệu kèo hiện tại; không có ô "Tên của bạn".
+export type EditTrip = {
+  slug: string;
+  title: string;
+  days: string[];
+  places: { id: string; name: string; pricePerNightVnd: number | null; url: string | null }[];
+};
 const emptyPlace = (): PlaceDraft => ({ name: "", price: "", url: "" });
 const input =
   "h-12 w-full rounded-input border-[1.5px] border-border-strong bg-surface px-4 text-body outline-none focus:border-primary";
 const label = "text-caption font-extrabold";
 
 // S1 Tạo kèo (US-01): tên kèo, tên mình, ngày (lịch nhiều ngày), 0–6 chỗ. Lỗi giữ nguyên dữ liệu đã nhập.
-export function CreateTripForm({ minDate }: { minDate: string }) {
+// Có `edit` → chế độ sửa kèo (US-08): bỏ ngày/chỗ thì lựa chọn và phiếu của nó mất.
+export function CreateTripForm({ minDate, edit }: { minDate: string; edit?: EditTrip }) {
   const router = useRouter();
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(edit?.title ?? "");
   const [name, setName] = useState("");
-  const [days, setDays] = useState<Set<string>>(new Set());
-  const [places, setPlaces] = useState<PlaceDraft[]>([]);
+  const [days, setDays] = useState<Set<string>>(new Set(edit?.days));
+  const [places, setPlaces] = useState<PlaceDraft[]>(
+    edit?.places.map((p) => ({
+      id: p.id,
+      name: p.name,
+      price: p.pricePerNightVnd === null ? "" : String(p.pricePerNightVnd),
+      url: p.url ?? "",
+    })) ?? [],
+  );
   const [editingPlaces, setEditingPlaces] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
@@ -37,23 +53,30 @@ export function CreateTripForm({ minDate }: { minDate: string }) {
     setError(null);
     setFieldErrors({});
     const filled = places.filter((p) => p.name.trim());
+    const placeInput = filled.map((p) => ({
+      ...(p.id ? { id: p.id } : {}),
+      name: p.name,
+      pricePerNightVnd: p.price.trim() ? Number(p.price.replace(/\D/g, "")) : null,
+      url: p.url.trim() ? p.url.trim() : null,
+    }));
     startTransition(async () => {
-      const result = await createTrip({
-        title,
-        creatorName: name,
-        dateRanges: ranges,
-        places: filled.map((p) => ({
-          name: p.name,
-          pricePerNightVnd: p.price.trim() ? Number(p.price.replace(/\D/g, "")) : null,
-          url: p.url.trim() ? p.url.trim() : null,
-        })),
-      }).catch(() => null);
+      const result = await (
+        edit
+          ? updateTrip({ slug: edit.slug, title, dateRanges: ranges, places: placeInput })
+          : createTrip({ title, creatorName: name, dateRanges: ranges, places: placeInput })
+      ).catch(() => null);
       if (!result) {
-        setError("Mất kết nối, chưa tạo được kèo. Bạn thử lại nhé.");
+        setError(
+          edit
+            ? "Mất kết nối, chưa lưu được. Bạn thử lại nhé."
+            : "Mất kết nối, chưa tạo được kèo. Bạn thử lại nhé.",
+        );
         return;
       }
       if (result.ok) {
-        router.push(`/k/${result.data.slug}/chia-se`);
+        router.push(
+          edit ? `/k/${edit.slug}` : `/k/${(result.data as { slug: string }).slug}/chia-se`,
+        );
         return;
       }
       const fields = (result.error.details?.fieldErrors ?? {}) as Record<string, string[]>;
@@ -90,18 +113,20 @@ export function CreateTripForm({ minDate }: { minDate: string }) {
         />
         {fieldError("title")}
       </label>
-      <label className="flex flex-col gap-1.5">
-        <span className={label}>Tên của bạn</span>
-        <input
-          className={input}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Ví dụ Hùng"
-          maxLength={30}
-          autoComplete="given-name"
-        />
-        {fieldError("creatorName")}
-      </label>
+      {edit ? null : (
+        <label className="flex flex-col gap-1.5">
+          <span className={label}>Tên của bạn</span>
+          <input
+            className={input}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Ví dụ Hùng"
+            maxLength={30}
+            autoComplete="given-name"
+          />
+          {fieldError("creatorName")}
+        </label>
+      )}
       <div className="flex flex-col gap-1.5">
         <span className={label}>Ngày đề xuất · chạm để chọn, chọn nhiều cũng được</span>
         <Calendar selected={days} onToggle={toggle} minDate={minDate} />
@@ -207,7 +232,7 @@ export function CreateTripForm({ minDate }: { minDate: string }) {
         disabled={pending}
         className="flex h-14 w-full items-center justify-center rounded-full bg-primary text-[18px] font-extrabold text-on-primary disabled:opacity-70"
       >
-        {pending ? "Đang tạo…" : "Tạo kèo"}
+        {edit ? (pending ? "Đang lưu…" : "Lưu thay đổi") : pending ? "Đang tạo…" : "Tạo kèo"}
       </button>
     </form>
   );

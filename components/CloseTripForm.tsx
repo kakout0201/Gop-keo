@@ -1,0 +1,179 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { closeTrip } from "@/lib/actions/trip";
+import { ErrorBanner } from "@/components/ErrorBanner";
+
+export type CloseOption = {
+  id: string;
+  title: string;
+  detail?: string;
+  votes: number;
+  top: boolean; // "★ Nhiều phiếu nhất"
+};
+
+// S5 Chốt kèo (P07, US-06): chọn đúng 1 ngày và 1 chỗ (nếu có), chọn sẵn nhiều phiếu nhất.
+export function CloseTripForm({
+  slug,
+  subline,
+  note,
+  dates,
+  places,
+  defaults,
+}: {
+  slug: string;
+  subline: string;
+  note: string | null;
+  dates: CloseOption[];
+  places: CloseOption[];
+  defaults: { dateOptionId: string; placeOptionId: string | null };
+}) {
+  const router = useRouter();
+  const [dateId, setDateId] = useState(defaults.dateOptionId);
+  const [placeId, setPlaceId] = useState(defaults.placeOptionId);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const chosenDate = dates.find((d) => d.id === dateId);
+  const chosenPlace = places.find((p) => p.id === placeId);
+
+  const submit = () =>
+    startTransition(async () => {
+      setError(null);
+      const result = await closeTrip({ slug, dateOptionId: dateId, placeOptionId: placeId }).catch(
+        () => null,
+      );
+      if (!result) {
+        setError("Mất kết nối, chưa chốt được. Bạn thử lại nhé.");
+        return;
+      }
+      if (!result.ok) {
+        setError(result.error.message);
+        return;
+      }
+      router.push(`/k/${slug}?da-chot=1`);
+    });
+
+  return (
+    <form
+      className="flex flex-1 flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+    >
+      <header className="flex items-start gap-2">
+        <Link
+          href={`/k/${slug}`}
+          aria-label="Quay lại trang kèo"
+          className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full"
+        >
+          <svg
+            aria-hidden="true"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+          >
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </Link>
+        <div className="flex flex-col gap-0.5 pt-1.5">
+          <h1 className="text-title font-extrabold">Chốt kèo thôi!</h1>
+          <p className="text-caption text-text-muted">{subline}</p>
+        </div>
+      </header>
+
+      {note ? (
+        <p className="rounded-card border border-border bg-surface px-4 py-3 text-body">{note}</p>
+      ) : null}
+
+      <OptionGroup legend="Ngày" name="date" options={dates} value={dateId} onChange={setDateId} />
+      {places.length ? (
+        <OptionGroup
+          legend="Chỗ"
+          name="place"
+          options={places}
+          value={placeId}
+          onChange={setPlaceId}
+        />
+      ) : null}
+
+      <p className="text-caption text-text-muted">
+        Chốt xong, thẻ tóm tắt sẽ ghim ở đầu trang kèo cho cả nhóm, và vote đóng lại.
+      </p>
+
+      {error ? <ErrorBanner message={error} /> : null}
+
+      <div className="mt-auto flex flex-col gap-3 pt-2">
+        <p className="text-center font-extrabold">
+          {/* P07: dòng tóm tắt không có thứ ("21–22/11 · Homestay Biển Xanh"). */}
+          {[chosenDate?.title.split(" ").pop(), chosenPlace?.title].filter(Boolean).join(" · ")}
+        </p>
+        <button
+          type="submit"
+          disabled={pending}
+          className="flex h-14 w-full items-center justify-center rounded-full bg-primary text-[18px] font-extrabold text-on-primary disabled:opacity-70"
+        >
+          {pending ? "Đang chốt…" : "Chốt kèo"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function OptionGroup({
+  legend,
+  name,
+  options,
+  value,
+  onChange,
+}: {
+  legend: string;
+  name: string;
+  options: CloseOption[];
+  value: string | null;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2 text-heading font-extrabold">{legend}</legend>
+      {options.map((o) => {
+        const checked = o.id === value;
+        return (
+          <label
+            key={o.id}
+            className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-card border px-3 py-3 ${
+              checked ? "border-primary-line bg-primary-soft" : "border-border bg-surface"
+            }`}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={o.id}
+              checked={checked}
+              onChange={() => onChange(o.id)}
+              className="size-6 shrink-0 accent-primary"
+            />
+            <span className="flex flex-1 flex-col">
+              <span className={checked ? "font-extrabold" : ""}>{o.title}</span>
+              {o.detail || o.top ? (
+                <span className="text-caption text-text-muted">
+                  {o.detail}
+                  {o.detail && o.top ? " · " : ""}
+                  {o.top ? (
+                    <b className="font-extrabold text-primary-text">★ Nhiều phiếu nhất</b>
+                  ) : null}
+                </span>
+              ) : null}
+            </span>
+            <span className="shrink-0 text-caption text-text-muted">{o.votes} phiếu</span>
+          </label>
+        );
+      })}
+    </fieldset>
+  );
+}

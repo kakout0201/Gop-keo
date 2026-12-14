@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     "coverage/**",
     "playwright-report/**",
     "test-results/**",
+    // Worktree của session chạy song song (slice 03 ∥ 04) nằm trong repo.
+    ".claude/worktrees/**",
   ]),
 ]);
 

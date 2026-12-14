@@ -22,9 +22,11 @@ export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
   const [overrides, setOverrides] = useState<Map<string, boolean>>(new Map());
   const [seenView, setSeenView] = useState(view);
   if (seenView !== view) {
-    // Dữ liệu server mới (sau refresh) → bỏ thay đổi lạc quan (mẫu "điều chỉnh state theo props" của React).
+    // Dữ liệu server mới → chỉ bỏ thay đổi lạc quan mà server đã khớp (mẫu "điều chỉnh state theo props" của React).
+    // Dữ liệu cũ hơn lần chạm (vd trả về cùng lúc với "Bạn là ai?") không được xóa lựa chọn vừa chạm.
     setSeenView(view);
-    setOverrides(new Map());
+    const server = myVotes(view);
+    setOverrides((prev) => new Map([...prev].filter(([id, on]) => server.has(id) !== on)));
   }
   const mine = withOverrides(myVotes(view), overrides);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -33,12 +35,16 @@ export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
   const [, startTransition] = useTransition();
   const viewerId = view.viewer.memberId;
   const me = view.members.find((m) => m.id === viewerId);
+  // Tên vừa chọn ở "Bạn là ai?" khi dữ liệu server chưa tải lại xong: chạm tiếp thì vote luôn, không hỏi lại tên.
+  const [claimedName, setClaimedName] = useState<string | null>(null);
 
   const closeToast = () => setToast(null);
 
-  const vote = (kind: Kind, optionId: string, on: boolean, name = me?.name) =>
+  const vote = (kind: Kind, optionId: string, on: boolean, name = me?.name ?? claimedName) => {
+    // Đặt lựa chọn tạm NGOÀI transition: cập nhật trong startTransition(async) chỉ hiện khi cả action
+    // (kể cả router.refresh) xong, nên chạm lần hai ngay sau đó sẽ đọc nhầm trạng thái cũ.
+    setOverrides((prev) => new Map(prev).set(optionId, on));
     startTransition(async () => {
-      setOverrides((prev) => new Map(prev).set(optionId, on));
       let result: Awaited<ReturnType<typeof setVote>>;
       try {
         result = await setVote({ slug, kind, optionId, on });
@@ -61,10 +67,11 @@ export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
       if (on && name) setToast(`Đã lưu vote của ${name}!`);
       router.refresh();
     });
+  };
 
   const tap = (kind: Kind, optionId: string) => {
     if (view.trip.status !== "voting") return;
-    if (!viewerId) {
+    if (!viewerId && !claimedName) {
       setPendingVote({ kind, optionId });
       setSheetOpen(true);
       return;
@@ -108,6 +115,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
               className="underline"
               onClick={() =>
                 startTransition(async () => {
+                  setClaimedName(null);
                   await releaseClaim({ slug });
                   router.refresh();
                 })
@@ -180,6 +188,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
         purpose="vote"
         onDone={(name) => {
           setSheetOpen(false);
+          setClaimedName(name);
           if (pendingVote) vote(pendingVote.kind, pendingVote.optionId, true, name);
           else router.refresh();
           setPendingVote(null);

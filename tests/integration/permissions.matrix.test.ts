@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { claimMember, joinAsNewMember, releaseClaim } from "@/lib/actions/members";
-import { createTrip } from "@/lib/actions/trip";
+import { closeTrip, createTrip, reopenVoting, updateTrip } from "@/lib/actions/trip";
 import { setVote } from "@/lib/actions/votes";
 import { connectLocalDb, createTrip as createTripSql, deleteTrip, type Sql } from "./helpers/db";
 import { fingerprint } from "./helpers/fingerprint";
@@ -126,7 +126,108 @@ const MATRIX: Row[] = [
     setup: (t) => asCreator(t),
     act: (t) => setVote({ slug: t.slug, kind: "date", optionId: t.dateOptionIds[0], on: true }),
   },
+  // Slice 03 — updateTrip, closeTrip, reopenVoting: chỉ người tạo (R9).
+  {
+    action: "updateTrip",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: () => newDevice(),
+    act: (t) => updateTrip(editInput(t)),
+  },
+  {
+    action: "updateTrip",
+    role: "K",
+    expect: "FORBIDDEN",
+    setup: (t) => asPlainMember(t),
+    act: (t) => updateTrip(editInput(t)),
+  },
+  {
+    action: "updateTrip",
+    role: "K",
+    expect: "TRIP_CLOSED",
+    setup: (t) => closeBySql(t),
+    act: (t) => updateTrip(editInput(t)),
+  },
+  {
+    action: "updateTrip",
+    role: "Đ",
+    expect: "ok",
+    setup: (t) => asCreator(t),
+    act: (t) => updateTrip(editInput(t)),
+  },
+  {
+    action: "closeTrip",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: () => newDevice(),
+    act: (t) => closeTrip(closeInput(t)),
+  },
+  {
+    action: "closeTrip",
+    role: "K",
+    expect: "FORBIDDEN",
+    setup: (t) => asPlainMember(t),
+    act: (t) => closeTrip(closeInput(t)),
+  },
+  {
+    action: "closeTrip",
+    role: "Đ",
+    expect: "ok",
+    setup: (t) => asCreator(t),
+    act: (t) => closeTrip(closeInput(t)),
+  },
+  {
+    action: "reopenVoting",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: async (t) => {
+      await closeBySql(t);
+      newDevice();
+    },
+    act: (t) => reopenVoting({ slug: t.slug }),
+  },
+  {
+    action: "reopenVoting",
+    role: "K",
+    expect: "FORBIDDEN",
+    setup: async (t) => {
+      await asPlainMember(t);
+      await closeBySql(t, false);
+    },
+    act: (t) => reopenVoting({ slug: t.slug }),
+  },
+  {
+    action: "reopenVoting",
+    role: "Đ",
+    expect: "ok",
+    setup: (t) => closeBySql(t),
+    act: (t) => reopenVoting({ slug: t.slug }),
+  },
 ];
+
+// Slice 03: thành viên thường (máy mới, tên "Linh"); chốt kèo thẳng bằng SQL; input hợp lệ cho sửa/chốt.
+async function asPlainMember(t: TestTrip) {
+  newDevice();
+  const r = await joinAsNewMember({ slug: t.slug, displayName: "Linh" });
+  if (!r.ok) throw new Error(r.error.code);
+}
+async function closeBySql(t: TestTrip, switchToCreator = true) {
+  await sql`update trips set status = 'closed', closed_date_option_id = ${t.dateOptionIds[0]}, closed_place_option_id = ${t.placeOptionIds[0]}, closed_at = now() where id = ${t.tripId}`;
+  if (switchToCreator) asCreator(t);
+}
+const editInput = (t: TestTrip) => ({
+  slug: t.slug,
+  title: "Vũng Tàu đổi tên",
+  dateRanges: [{ start: futureDate(10), end: futureDate(11) }],
+  places: [
+    { id: t.placeOptionIds[0], name: "Homestay Biển Xanh", pricePerNightVnd: null, url: null },
+  ],
+});
+const closeInput = (t: TestTrip) => ({
+  slug: t.slug,
+  dateOptionId: t.dateOptionIds[0],
+  placeOptionId: t.placeOptionIds[0],
+});
 
 beforeAll(() => {
   sql = connectLocalDb();

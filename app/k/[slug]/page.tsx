@@ -2,11 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PinnedSummary } from "@/components/PinnedSummary";
 import { ReopenVoting } from "@/components/ReopenVoting";
+import { ViewMyDebtButton } from "@/components/ViewMyDebtButton";
 import { VoteBoard } from "@/components/VoteBoard";
+import { formatVnd } from "@/lib/domain/money";
 import { getTripView } from "@/lib/view/get-trip-view";
 
 // Tab Kèo. Đang vote: S3 (bảng vote) + nút "Chốt kèo" / "Sửa kèo" cho người tạo.
-// Đã chốt: S6 — thẻ ghim, trạng thái trống chi tiêu, "Mở lại vote" cho người tạo. Thẻ nợ là của slice 05.
+// Đã chốt: S6 — thẻ ghim, thẻ "Bạn đang nợ" (P12) hoặc lời mời chọn tên (P18), chi tiêu, tiến độ cả nhóm,
+// "Mở lại vote" cho người tạo.
 export default async function TripPage({ params, searchParams }: PageProps<"/k/[slug]">) {
   const { slug } = await params;
   const view = await getTripView(slug);
@@ -39,6 +42,14 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
   const creator = view.members.find((m) => m.id === view.creatorMemberId);
   const who = view.viewer.isCreator ? "Bạn" : (creator?.name ?? "");
   const justClosed = (await searchParams)["da-chot"] === "1";
+  const nameOf = (id: string) => view.members.find((m) => m.id === id)?.name ?? "Ai đó";
+  const owing = view.me?.toPay ?? [];
+  const debt = owing.length
+    ? {
+        totalVnd: owing.reduce((sum, l) => sum + l.remainingVnd, 0),
+        names: owing.map((l) => nameOf(l.toId)).join(", "),
+      }
+    : null;
   return (
     <main className="flex flex-col gap-4 px-4 py-5">
       <header className="flex flex-col gap-0.5">
@@ -70,13 +81,102 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
             Đi chơi xong, ai ứng tiền thì ghi vào đây nha. App tự chia và tạo mã QR cho từng người.
           </p>
         </section>
-      ) : null}
-      <Link
-        href={`/k/${slug}/chi-tieu/them`}
-        className="flex h-14 items-center justify-center rounded-full bg-primary text-[18px] font-extrabold text-on-primary"
-      >
-        Thêm khoản chi
-      </Link>
+      ) : (
+        <>
+          {debt ? (
+            <section
+              aria-label="Bạn đang nợ"
+              className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-4"
+            >
+              <p className="text-text-muted">Bạn đang nợ</p>
+              <p className="text-money font-extrabold whitespace-nowrap tabular-nums">
+                {formatVnd(debt.totalVnd)}
+              </p>
+              <p>gửi {debt.names} · có mã QR, chuyển trong 1 phút</p>
+            </section>
+          ) : null}
+          {!view.me ? (
+            <section className="flex flex-col gap-1 rounded-card border border-dashed border-border-strong px-4 py-4">
+              <h2 className="font-extrabold">Bạn là ai trong nhóm?</h2>
+              <p className="text-text-muted">
+                Chọn tên một lần là thấy ngay bạn cần trả bao nhiêu và mã QR. Không cần mật khẩu.
+              </p>
+            </section>
+          ) : null}
+          <Link
+            href={`/k/${slug}/chi-tieu`}
+            className="flex items-center justify-between gap-3 rounded-card border border-border bg-surface px-4 py-3"
+          >
+            <span className="flex flex-col">
+              <span className="font-extrabold">Chi tiêu</span>
+              <span className="text-caption text-text-muted">
+                {view.totals.expenseCount} khoản ·{" "}
+                <span className="whitespace-nowrap">{formatVnd(view.totals.expenseSumVnd)}</span>
+              </span>
+            </span>
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+            >
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </Link>
+          {view.progress.totalLines > 0 ? (
+            <section
+              aria-label="Cả nhóm đã trả"
+              className="flex flex-col gap-2 rounded-card border border-border bg-surface px-4 py-3"
+            >
+              <p className="flex items-center justify-between gap-3">
+                <span className="font-extrabold">Cả nhóm đã trả</span>
+                <span className="text-caption text-text-muted">
+                  {view.progress.doneLines}/{view.progress.totalLines} lần chuyển
+                </span>
+              </p>
+              <div
+                role="progressbar"
+                aria-label="Tiến độ trả tiền"
+                aria-valuemin={0}
+                aria-valuemax={view.progress.totalVnd}
+                aria-valuenow={view.progress.paidVnd}
+                className="h-2.5 overflow-hidden rounded-full bg-primary-soft"
+              >
+                <div
+                  className="h-full rounded-full bg-primary"
+                  style={{
+                    width: `${Math.round((view.progress.paidVnd / Math.max(view.progress.totalVnd, 1)) * 100)}%`,
+                  }}
+                />
+              </div>
+              <p className="text-caption text-text-muted tabular-nums">
+                {formatVnd(view.progress.paidVnd).replace(/\u00a0₫$/, "")} /{" "}
+                <span className="whitespace-nowrap">{formatVnd(view.progress.totalVnd)}</span>
+              </p>
+            </section>
+          ) : null}
+        </>
+      )}
+      {debt ? (
+        <Link
+          href={`/k/${slug}/tra-tien`}
+          className="flex min-h-14 items-center justify-center rounded-full bg-primary px-4 text-center text-[18px] font-extrabold text-on-primary"
+        >
+          Trả {formatVnd(debt.totalVnd)} cho {debt.names}
+        </Link>
+      ) : !view.me && view.expenses.length > 0 ? (
+        <ViewMyDebtButton slug={slug} members={view.members} />
+      ) : (
+        <Link
+          href={`/k/${slug}/chi-tieu/them`}
+          className="flex h-14 items-center justify-center rounded-full bg-primary text-[18px] font-extrabold text-on-primary"
+        >
+          Thêm khoản chi
+        </Link>
+      )}
       <ReopenVoting slug={slug} canReopen={view.viewer.isCreator} justClosed={justClosed} />
     </main>
   );

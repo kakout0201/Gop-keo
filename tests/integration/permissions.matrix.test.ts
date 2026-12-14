@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { claimMember, joinAsNewMember, releaseClaim } from "@/lib/actions/members";
 import { closeTrip, createTrip, reopenVoting, updateTrip } from "@/lib/actions/trip";
 import { setVote } from "@/lib/actions/votes";
+import { deletePayoutAccount, savePayoutAccount } from "@/lib/actions/accounts";
+import { markSent, voidPayment } from "@/lib/actions/payments";
 import {
   createExpense,
   deleteExpense,
@@ -321,7 +323,146 @@ const MATRIX: Row[] = [
     setup: (t) => closeBySql(t),
     act: (t) => reopenVoting({ slug: t.slug }),
   },
+  // Slice 05 — tài khoản nhận tiền (R12a: máy mới < 24 giờ → FORBIDDEN) và trả tiền.
+  // Dữ liệu: Bia 600.000 do Tuấn trả, chia Hùng/Linh/Tuấn/Khoa → Khoa nợ Tuấn 150.000.
+  {
+    action: "savePayoutAccount",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: () => newDevice(),
+    act: (t) => savePayoutAccount(accountInput(t)),
+  },
+  {
+    action: "savePayoutAccount",
+    role: "K",
+    expect: "FORBIDDEN",
+    setup: async (t) => {
+      await prepareMatrixExpense(t);
+      await claimOnNewDevice(t, "Tuấn");
+    },
+    act: (t) => savePayoutAccount(accountInput(t)),
+  },
+  {
+    action: "savePayoutAccount",
+    role: "Đ",
+    expect: "ok",
+    setup: async (t) => actAs(await prepareMatrixExpense(t), "Tuấn"),
+    act: (t) => savePayoutAccount(accountInput(t)),
+  },
+  {
+    action: "deletePayoutAccount",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: () => newDevice(),
+    act: (t) => deletePayoutAccount({ slug: t.slug }),
+  },
+  {
+    action: "deletePayoutAccount",
+    role: "K",
+    expect: "FORBIDDEN",
+    setup: async (t) => {
+      const crew = await prepareMatrixExpense(t);
+      actAs(crew, "Tuấn");
+      await savePayoutAccount(accountInput(t));
+      await claimOnNewDevice(t, "Tuấn");
+    },
+    act: (t) => deletePayoutAccount({ slug: t.slug }),
+  },
+  {
+    action: "deletePayoutAccount",
+    role: "Đ",
+    expect: "ok",
+    setup: async (t) => {
+      actAs(await prepareMatrixExpense(t), "Tuấn");
+      await savePayoutAccount(accountInput(t));
+    },
+    act: (t) => deletePayoutAccount({ slug: t.slug }),
+  },
+  {
+    action: "markSent",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: async (t) => {
+      await prepareMatrixExpense(t);
+      newDevice();
+    },
+    act: (t) => markSent(sentInput(t)),
+  },
+  // Tuấn là người nhận, không phải người chuyển trên dòng Khoa → Tuấn: không có dòng của Tuấn.
+  {
+    action: "markSent",
+    role: "K",
+    expect: "NOTHING_TO_PAY",
+    setup: async (t) => actAs(await prepareMatrixExpense(t), "Tuấn"),
+    act: (t) => {
+      const { crew } = matrixExpense(t);
+      return markSent({ ...sentInput(t), toMemberId: crew.id["Khoa"] });
+    },
+  },
+  {
+    action: "markSent",
+    role: "Đ",
+    expect: "ok",
+    setup: async (t) => actAs(await prepareMatrixExpense(t), "Khoa"),
+    act: (t) => markSent(sentInput(t)),
+  },
+  {
+    action: "voidPayment",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: async (t) => {
+      await paymentByKhoa(t);
+      newDevice();
+    },
+    act: (t) => voidPayment({ slug: t.slug, paymentId: matrixPayments.get(t.tripId)! }),
+  },
+  {
+    action: "voidPayment",
+    role: "K",
+    expect: "FORBIDDEN",
+    setup: async (t) => actAs(await paymentByKhoa(t), "Tuấn"),
+    act: (t) => voidPayment({ slug: t.slug, paymentId: matrixPayments.get(t.tripId)! }),
+  },
+  {
+    action: "voidPayment",
+    role: "Đ",
+    expect: "ok",
+    setup: async (t) => actAs(await paymentByKhoa(t), "Khoa"),
+    act: (t) => voidPayment({ slug: t.slug, paymentId: matrixPayments.get(t.tripId)! }),
+  },
 ];
+
+// Slice 05: input mẫu và máy mới gắn vào tên có sẵn (claimed, < 24 giờ).
+const accountInput = (t: TestTrip) => ({
+  slug: t.slug,
+  bankBin: "970422",
+  accountNumber: "000011112222",
+  accountName: "Tuan",
+});
+const sentInput = (t: TestTrip) => ({
+  slug: t.slug,
+  toMemberId: matrixExpense(t).crew.id["Tuấn"],
+  kind: "pay" as const,
+  expectedAmountVnd: 150_000,
+});
+async function claimOnNewDevice(t: TestTrip, name: string) {
+  newDevice();
+  const r = await claimMember({
+    slug: t.slug,
+    memberId: matrixExpense(t).crew.id[name],
+    confirmOtherDevice: true,
+  });
+  if (!r.ok) throw new Error(r.error.code);
+}
+const matrixPayments = new Map<string, string>();
+async function paymentByKhoa(t: TestTrip) {
+  const crew = await prepareMatrixExpense(t);
+  actAs(crew, "Khoa");
+  const r = await markSent(sentInput(t));
+  if (!r.ok) throw new Error(r.error.code);
+  matrixPayments.set(t.tripId, r.data.paymentId);
+  return crew;
+}
 
 // Slice 03: thành viên thường (máy mới, tên "Linh"); chốt kèo thẳng bằng SQL; input hợp lệ cho sửa/chốt.
 async function asPlainMember(t: TestTrip) {

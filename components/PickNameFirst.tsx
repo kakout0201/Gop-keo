@@ -5,19 +5,23 @@ import { useState } from "react";
 import { WhoAreYouSheet } from "@/components/WhoAreYouSheet";
 import type { AvatarMember } from "@/components/MemberAvatar";
 
-// S7 khi máy chưa chọn tên (R9: thêm khoản chi cần chọn tên trước). Chọn xong tải lại để hiện form.
+// S7/S10 khi máy chưa chọn tên (R9: thêm khoản chi, xem nợ cần chọn tên trước). Chọn xong tải lại trang.
 export function PickNameFirst({
   slug,
   members,
+  purpose = "expense",
+  text = "Chọn tên của bạn trước để ghi khoản chi. Không cần mật khẩu.",
 }: {
   slug: string;
   members: (AvatarMember & { id: string })[];
+  purpose?: "expense" | "debt";
+  text?: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(true);
   return (
     <div className="flex flex-col gap-3 rounded-card border border-border bg-surface px-4 py-4">
-      <p>Chọn tên của bạn trước để ghi khoản chi. Không cần mật khẩu.</p>
+      <p>{text}</p>
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -30,7 +34,7 @@ export function PickNameFirst({
         onClose={() => setOpen(false)}
         slug={slug}
         members={members}
-        purpose="expense"
+        purpose={purpose}
         onDone={() => {
           setOpen(false);
           router.refresh();

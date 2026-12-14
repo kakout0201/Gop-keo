@@ -97,7 +97,7 @@ describe("transferNote (Q11)", () => {
 
 describe("banks", () => {
   it("có MB Bank 970422, BIN 6 chữ số, không trùng", () => {
-    expect(findBank("970422")?.shortName).toBe("MBBank");
+    expect(findBank("970422")?.shortName).toBe("MB Bank");
     expect(isKnownBankBin("000000")).toBe(false);
     expect(BANKS.every((b) => /^\d{6}$/.test(b.bin))).toBe(true);
     expect(new Set(BANKS.map((b) => b.bin)).size).toBe(BANKS.length);

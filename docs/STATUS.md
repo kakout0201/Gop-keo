@@ -1,9 +1,27 @@
 # STATUS — Góp Kèo
 
-Bước hiện tại: **Bước 11 — slice 03 ∥ 04.** Slice 03 (branch `slice/03-closing`): code + test xong, **đang ở GATE test tay**.
-Slice 04 chạy ở session riêng (worktree `.claude/worktrees/04-expenses-*`, branch `slice/04-expenses`), mở PR, **không tự merge**.
-Slice 00–02b đã merge (PR #2–#5), PR #6 (việc trước slice 03) đã merge = 040945a.
-Chủ dự án giao **toàn quyền** (2026-12-05), nhưng từ 2026-12-07 dặn: **hỏi trước khi merge** PR.
+Bước hiện tại: **Bước 14 — slice 05 (trả tiền)**, branch `slice/05-payments`. Slice 00–04 đã merge
+(PR #8 slice 03 = 43d525c, PR #7 slice 04 = ee6e789, 2026-12-14). Migration slice 03, 04 đã `db push` lên DB dev;
+production chạy ee6e789, smoke 4/4 xanh.
+Chủ dự án giao **toàn quyền** (2026-12-05; nhắc lại 2026-12-14: "tự thực hiện đến khi xong dự án", không cần duyệt
+từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm được (điện thoại thật, app ngân hàng) vẫn ghi ở
+"Đang chờ chủ dự án"; GATE tay được ghi lại là **chưa kiểm chứng** và không chặn slice sau.
+
+### Slice 05 — trả tiền phía người nợ, tài khoản nhận tiền, hoàn lại (2026-12-14)
+- Migration `20261214140000_payment_functions.sql`: `app_payout_guard` (R12a, 24 giờ theo `now()` của DB),
+  `app_save_payout_account`, `app_delete_payout_account`, `app_mark_sent` (nhận `p_from_id/p_to_id/p_method` để slice 06
+  dùng lại cho `markReceived`; kiểm lại `money_version` → `STALE`), `app_void_payment`. Revoke public/anon/authenticated.
+- Action `lib/actions/accounts.ts`, `lib/actions/payments.ts`; `lib/view/money.ts` (kế hoạch chuyển dùng chung cho view và
+  markSent), `lib/view/sections/payments.ts`, `lib/view/pay-text.ts`.
+- Giao diện: S10 (`DebtCard`, `CopyField`, `BreakdownSheet`, `PaidState`), S9 (`AccountForm`, chỉ dựng ở máy vì đọc
+  localStorage), S6 (thẻ "Bạn đang nợ", "Chi tiêu", "Cả nhóm đã trả", nút "Xem mình nợ bao nhiêu"). QR là PNG dựng ở server.
+- Kiểm: `npm run check` xanh, integration 144/144 (thêm payments 10, accounts 9, I-27, 12 dòng ma trận), E2E đầy đủ 22/22,
+  `@slice05` 4/4 (E2E 3, 8, 9 ở 360 và 390).
+- **Chưa kiểm chứng (GATE tay M-2..M-5, cần chủ dự án):** lưu ảnh QR trong trình duyệt Zalo (Android/iOS); quét ảnh đã lưu
+  bằng app ngân hàng thật ra đúng số TK, tên, số tiền, nội dung — **app ngân hàng đã thử: chưa có; chưa thử: tất cả**
+  (giả định 4). E2E 5 (sửa sau khi trả) chỉ có ở integration (I-15), chưa có E2E giao diện.
+- Ghi chú thiết kế: phần người được nợ (S11) là slice 06; tab Trả tiền của người được nợ tạm có thẻ mời nhập TK và dòng
+  "Nhận tiền vào: … · Sửa". Câu ở S9 theo AC-12.2 (Q4), không theo chữ trong prototype P17.
 
 ### Slice 03 — chốt kèo, mở lại vote, sửa kèo (2026-12-07)
 - Migration `20261207085607_closing_functions.sql`: `app_update_trip`, `app_close_trip`, `app_reopen_voting` (+ hàm phụ
@@ -172,9 +190,10 @@ Chủ dự án giao **toàn quyền** (2026-12-05), nhưng từ 2026-12-07 dặn
 - PLAYBOOK: Bước 10 liệt kê biến môi trường (thêm `IP_HASH_SECRET`); Bước 19 bỏ "bật auth ẩn danh" (Q12).
 
 ## Đang chờ chủ dự án
-- **USER — cần ngay sau khi 02b merge** (Claude bị luật deny chặn `db push`): đưa 2 migration lên DB dev, nếu không
-  https://gopkeo.vercel.app sẽ báo lỗi khi tạo kèo / chọn tên / vote: `npx supabase db push`
-  (áp `20261205154328_infra_functions.sql` và `20261205155846_trip_vote_functions.sql`).
+- **Test tay trên điện thoại (khi rảnh, không chặn):** slice 02b–05 trên https://gopkeo.vercel.app; riêng slice 05: lưu
+  ảnh QR trong Zalo và quét bằng ít nhất 1 app ngân hàng, ghi tên app và kết quả vào đây.
+- **Xoá luật `ask` trong `.claude/settings.json`** (dòng `"ask": [...]`) nếu muốn hết hộp hỏi: Claude không được tự sửa
+  quyền của chính mình.
 - **GATE tay slice 02b (khi rảnh):** trên điện thoại thật, mở https://gopkeo.vercel.app → Tạo kèo → gửi link vào Zalo →
   máy thứ hai mở link trong Zalo, chạm vote, chọn tên. Ghi lại kết quả vào STATUS.
 

@@ -1,0 +1,209 @@
+import {
+  expect as baseExpect,
+  test,
+  type Browser,
+  type BrowserContext,
+  type Page,
+} from "@playwright/test";
+import { expectNoSeriousA11y, newDevice } from "./helpers";
+
+// Slice 05 — trả tiền (05-test-plan §4 mục 3, 8, 9; 06-acceptance AC-12, AC-13, AC-14, AC-22, AC-23).
+// Nhóm nhỏ 3 người để chạy nhanh: Hùng trả Homestay 2.610.000 ₫ chia 3 → Khoa và Tuấn mỗi người nợ Hùng 870.000 ₫.
+// Số TK giả 000011112222 (CLAUDE.md). Mỗi máy là một browser context với IP riêng (newDevice).
+
+const expect = baseExpect.configure({ timeout: 15_000 });
+
+type Device = { context: BrowserContext; page: Page };
+
+async function device(browser: Browser): Promise<Device> {
+  const context = await newDevice(browser);
+  return { context, page: await context.newPage() };
+}
+
+async function createTripAsHung(browser: Browser): Promise<Device & { slug: string }> {
+  const d = await device(browser);
+  await d.page.goto("/tao");
+  await d.page.getByLabel("Tên kèo").fill("Vũng Tàu 2N1Đ");
+  await d.page.getByLabel("Tên của bạn").fill("Hùng");
+  await d.page.getByRole("button", { name: "Tháng sau" }).click();
+  await d.page.getByRole("button", { name: /^Ngày 14\// }).click();
+  await d.page.getByRole("button", { name: /^Ngày 15\// }).click();
+  await d.page.getByRole("button", { name: "Tạo kèo" }).click();
+  await d.page.waitForURL(/\/k\/[A-Za-z0-9]{16}\/chia-se$/);
+  return { ...d, slug: d.page.url().split("/k/")[1].split("/")[0] };
+}
+
+async function joinAs(browser: Browser, slug: string, name: string): Promise<Device> {
+  const d = await device(browser);
+  await d.page.goto(`/k/${slug}`);
+  await d.page.getByRole("checkbox").first().click();
+  await d.page.getByLabel("Tên của bạn").fill(name);
+  await d.page.getByRole("button", { name: "Vào kèo" }).click();
+  await expect(d.page.getByText(new RegExp(`Bạn đang vote với tên\\s*${name}`))).toBeVisible();
+  return d;
+}
+
+// Hùng ghi Homestay chia cả nhóm, rồi chốt kèo (S6 chỉ có thẻ nợ khi đã chốt).
+async function homestayAndClose(hung: Device, slug: string) {
+  await hung.page.goto(`/k/${slug}/chi-tieu/them`);
+  await hung.page.getByLabel("Số tiền").fill("2610000");
+  await hung.page.getByLabel("Cho việc gì").fill("Homestay");
+  await hung.page.getByRole("button", { name: "Lưu khoản chi" }).click();
+  await hung.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
+  await hung.page.goto(`/k/${slug}/chot`);
+  await hung.page.getByRole("button", { name: "Chốt kèo" }).click();
+  await expect(hung.page.getByText("Chốt kèo rồi! Cả nhóm đã thấy thẻ này.")).toBeVisible();
+}
+
+async function saveAccount(page: Page, slug: string, accountNumber: string) {
+  await page.goto(`/k/${slug}/tra-tien/tai-khoan`);
+  await page.getByLabel("Ngân hàng").selectOption({ label: "MBBank" });
+  await page.getByLabel("Số tài khoản").fill(accountNumber);
+  await page.getByLabel("Tên chủ tài khoản").fill("Nguyễn Văn Hùng");
+  await page.getByLabel("Tên chủ tài khoản").blur();
+  await page.getByRole("button", { name: "Lưu tài khoản" }).click();
+  await page.waitForURL(new RegExp(`/k/${slug}/tra-tien$`));
+}
+
+const debtCard = (page: Page) => page.getByRole("region", { name: "Trả tiền cho Hùng" });
+
+test.describe("@slice05 trả tiền", () => {
+  test("E2E 3 + 8: Hùng nhập TK → Khoa (máy mới) xem nợ → QR, copy, lưu ảnh, gộp nợ → đã chuyển → hoàn tác", async ({
+    browser,
+  }) => {
+    test.setTimeout(240_000);
+    const hung = await createTripAsHung(browser);
+    const { slug } = hung;
+    await joinAs(browser, slug, "Tuấn");
+    // Khoa vào kèo rồi bấm "đổi": tên Khoa không còn máy nào, máy mới chọn tên không bị hỏi lại.
+    const khoaOld = await joinAs(browser, slug, "Khoa");
+    await khoaOld.page.getByRole("button", { name: "đổi" }).click();
+    await expect(khoaOld.page.getByText(/Bạn đang vote với tên/)).toHaveCount(0);
+    await homestayAndClose(hung, slug);
+
+    // Hùng được nợ mà chưa nhập TK: thẻ mời nhập ở tab Trả tiền (Q9).
+    await hung.page.goto(`/k/${slug}/tra-tien`);
+    await expect(hung.page.getByText(/Bạn được nhận\s*1\.740\.000\s₫/)).toBeVisible();
+    await hung.page.getByRole("link", { name: "Nhập tài khoản nhận tiền" }).click();
+    await hung.page.waitForURL(new RegExp(`/k/${slug}/tra-tien/tai-khoan$`));
+
+    // AC-12.1, AC-12.2: S9 tự đổi tên sang IN HOA không dấu, có QR xem trước và câu ai thấy số TK.
+    await hung.page.getByLabel("Ngân hàng").selectOption({ label: "MBBank" });
+    await hung.page.getByLabel("Số tài khoản").fill("0000 1111 2222");
+    await hung.page.getByLabel("Tên chủ tài khoản").fill("Nguyễn Văn Hùng");
+    await hung.page.getByLabel("Tên chủ tài khoản").blur();
+    await expect(hung.page.getByLabel("Tên chủ tài khoản")).toHaveValue("NGUYEN VAN HUNG");
+    await expect(hung.page.getByRole("img", { name: "Mã QR xem trước" })).toBeVisible();
+    await expect(
+      hung.page.getByText(
+        "Chỉ người trong nhóm đã chọn tên mới thấy số tài khoản này. Bạn xóa được bất cứ lúc nào.",
+      ),
+    ).toBeVisible();
+    await expectNoSeriousA11y(hung.page, hung.page.getByRole("button", { name: "Lưu tài khoản" }));
+    await hung.page.getByRole("button", { name: "Lưu tài khoản" }).click();
+    await hung.page.waitForURL(new RegExp(`/k/${slug}/tra-tien$`));
+    await expect(hung.page.getByText(/Nhận tiền vào: MBBank ···2222/)).toBeVisible();
+
+    // AC-13.7: máy mới của Khoa → tab Kèo "Xem mình nợ bao nhiêu" → chạm tên → S10.
+    const khoa = await device(browser);
+    await khoa.context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await khoa.page.goto(`/k/${slug}`);
+    await expect(khoa.page.getByText("Bạn là ai trong nhóm?")).toBeVisible();
+    await khoa.page.getByRole("button", { name: "Xem mình nợ bao nhiêu" }).click();
+    await khoa.page.getByRole("button", { name: /^Khoa/ }).click();
+    await khoa.page.waitForURL(new RegExp(`/k/${slug}/tra-tien$`));
+
+    // AC-13.1
+    const card = debtCard(khoa.page);
+    await expect(card.getByText("Vũng Tàu 2N1Đ · lần 1/1")).toBeVisible();
+    await expect(card.getByText("870.000 ₫", { exact: true }).first()).toBeVisible();
+    await expect(card.getByText("Chưa chuyển")).toBeVisible();
+    await expect(card.getByRole("img", { name: /Mã QR chuyển/ })).toBeVisible();
+    await expect(card.getByText("Có máy thứ hai thì quét thẳng mã này.")).toBeVisible();
+    await expect(card.getByText("MBBank")).toBeVisible();
+    await expect(card.getByText("NGUYEN VAN HUNG")).toBeVisible();
+    await expect(card.getByText("0000 1111 2222")).toBeVisible();
+    await expect(card.getByText("GOPKEO VT2 KHOA")).toBeVisible();
+    await expectNoSeriousA11y(khoa.page, card.getByRole("button", { name: "Lưu ảnh QR" }));
+
+    // AC-13.2: copy số trơn.
+    const clipboard = () => khoa.page.evaluate(() => navigator.clipboard.readText());
+    await card.getByRole("button", { name: "Copy số tiền" }).click();
+    await expect.poll(clipboard).toBe("870000");
+    await card.getByRole("button", { name: "Copy số tk" }).click();
+    await expect.poll(clipboard).toBe("000011112222");
+    await card.getByRole("button", { name: "Copy nội dung" }).click();
+    await expect.poll(clipboard).toBe("GOPKEO VT2 KHOA");
+
+    // AC-13.3: "Lưu ảnh QR" tải về PNG.
+    const download = khoa.page.waitForEvent("download");
+    await card.getByRole("button", { name: "Lưu ảnh QR" }).click();
+    expect((await download).suggestedFilename()).toMatch(/\.png$/);
+
+    // E2E 8 (AC-22.1, AC-22.2): gộp nợ.
+    await khoa.page.getByRole("button", { name: "Xem chi tiết" }).click();
+    const sheet = khoa.page.getByRole("dialog", { name: "Vì sao bạn chuyển số này?" });
+    await expect(
+      sheet.getByText("Homestay 2.610.000 ₫ · Hùng trả · phần bạn 870.000 ₫"),
+    ).toBeVisible();
+    await expect(
+      sheet.getByText("Tổng phần của bạn 870.000 ₫ − bạn đã trả 0 ₫ = bạn cần chuyển 870.000 ₫"),
+    ).toBeVisible();
+    await expect(sheet.getByText("Chuyển cho Hùng 870.000 ₫")).toBeVisible();
+    await sheet.getByRole("button", { name: "Đóng" }).click();
+
+    // AC-14.1: đánh dấu đã chuyển → P14.
+    await card.getByRole("button", { name: "Mình đã chuyển 870.000 ₫ cho Hùng" }).click();
+    await expect(khoa.page.getByText(/Đã ghi nhận bạn chuyển cho\s*Hùng/)).toBeVisible();
+    await expect(khoa.page.getByText(/Bạn không còn nợ ai trong kèo này\./)).toBeVisible();
+    await expect(khoa.page.getByText(/✓ Đã chuyển · \d{2}:\d{2}/)).toBeVisible();
+    await expectNoSeriousA11y(khoa.page, khoa.page.getByRole("button", { name: "Hoàn tác" }));
+
+    // Tiến độ cả nhóm ở tab Kèo của Hùng: 1/2 lần chuyển (AC-17.1).
+    await hung.page.goto(`/k/${slug}`);
+    await expect(hung.page.getByText("1/2 lần chuyển")).toBeVisible();
+
+    // AC-14.2: hoàn tác → quay lại "Chưa chuyển".
+    await khoa.page.getByRole("button", { name: "Hoàn tác" }).click();
+    await expect(debtCard(khoa.page).getByText("Chưa chuyển")).toBeVisible();
+  });
+
+  test("E2E 9: máy mới chọn tên Hùng phải đợi 24 giờ; Hùng đổi số TK → Khoa thấy cảnh báo", async ({
+    browser,
+  }) => {
+    test.setTimeout(180_000);
+    const hung = await createTripAsHung(browser);
+    const { slug } = hung;
+    const khoa = await joinAs(browser, slug, "Khoa");
+    await homestayAndClose(hung, slug);
+    await saveAccount(hung.page, slug, "000011112222");
+
+    // AC-23.1: máy B chọn tên Hùng (xác nhận máy mới) → S9 báo chờ 24 giờ, không lưu được.
+    const other = await device(browser);
+    await other.page.goto(`/k/${slug}/tra-tien/tai-khoan`);
+    await other.page.getByRole("button", { name: /^Hùng/ }).click();
+    await other.page.getByRole("button", { name: "Đúng, mình là Hùng" }).click();
+    await expect(
+      other.page.getByText(
+        /^Máy mới cần đợi 24 giờ mới được đổi tài khoản nhận tiền\. Bạn dùng máy cũ, hoặc quay lại sau \d{2}:\d{2} \d{1,2}\/\d{1,2}\.$/,
+      ),
+    ).toBeVisible();
+    await expect(other.page.getByRole("button", { name: "Lưu tài khoản" })).toBeDisabled();
+    await expect(other.page.getByRole("button", { name: "Xóa tài khoản" })).toBeDisabled();
+
+    // Lần nhập đầu không cảnh báo (AC-23.4).
+    await khoa.page.goto(`/k/${slug}/tra-tien`);
+    await expect(debtCard(khoa.page).getByText("0000 1111 2222")).toBeVisible();
+    await expect(debtCard(khoa.page).getByText(/vừa đổi tài khoản/)).toHaveCount(0);
+
+    // Hùng (máy tạo kèo) đổi số TK → Khoa thấy cảnh báo trên thẻ.
+    await saveAccount(hung.page, slug, "999988887777");
+    await khoa.page.reload();
+    await expect(
+      debtCard(khoa.page).getByText(
+        /^Hùng vừa đổi tài khoản nhận tiền lúc \d{2}:\d{2} \d{1,2}\/\d{1,2}, hãy hỏi lại Hùng trong Zalo trước khi chuyển\.$/,
+      ),
+    ).toBeVisible();
+    await expect(debtCard(khoa.page).getByText("9999 8888 7777")).toBeVisible();
+  });
+});

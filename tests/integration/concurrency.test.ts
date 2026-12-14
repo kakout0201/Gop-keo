@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { updateExpense } from "@/lib/actions/expenses";
+import { markSent } from "@/lib/actions/payments";
 import { connectLocalDb, type Sql } from "./helpers/db";
 import { actAs, addExpense, crewByAction, idsOf } from "./helpers/expenses";
 import { cleanupTrip } from "./helpers/trips";
@@ -90,5 +91,41 @@ describe("I-28 đồng thời updateExpense", () => {
         select count(*)::int as n from trip_events where trip_id = ${c.trip.tripId} and kind = 'expense_updated'`;
       expect(eventsAfter.n).toBe(eventsBefore.n + 1);
     }
+  });
+});
+
+// I-27: 2 lệnh markSent song song cho cùng dòng Khoa → Tuấn → đúng 1 payment, lệnh kia STALE hoặc NOTHING_TO_PAY;
+// money_version tăng đúng 1. Hàm app_mark_sent khóa theo kèo và kiểm lại money_version.
+describe("I-27 đồng thời markSent", () => {
+  it("I-27 2 lệnh song song cùng dòng → đúng 1 payment, money_version +1", async () => {
+    const c = await crewByAction(sql, ["Hùng", "Tuấn", "Khoa"]);
+    created.push(c.trip.tripId);
+    await addExpense(c, {
+      by: "Tuấn",
+      title: "Bia",
+      amountVnd: 600_000,
+      payer: "Tuấn",
+      split: ["Hùng", "Tuấn", "Khoa"],
+    });
+    const [mvBefore] = await sql<{ v: number }[]>`
+      select money_version::int as v from trips where id = ${c.trip.tripId}`;
+    actAs(c, "Khoa");
+    const input = {
+      slug: c.trip.slug,
+      toMemberId: c.id["Tuấn"],
+      kind: "pay" as const,
+      expectedAmountVnd: 200_000,
+    };
+    const results = await Promise.all([markSent(input), markSent(input)]);
+    const codes = results.map((r) => (r.ok ? "ok" : r.error.code));
+    expect(codes.filter((c) => c === "ok")).toHaveLength(1);
+    expect(["STALE", "NOTHING_TO_PAY"]).toContain(codes.find((c) => c !== "ok"));
+
+    const rows = await sql<{ amount_vnd: number }[]>`
+      select amount_vnd::int from payments where trip_id = ${c.trip.tripId}`;
+    expect(rows).toEqual([{ amount_vnd: 200_000 }]);
+    const [mvAfter] = await sql<{ v: number }[]>`
+      select money_version::int as v from trips where id = ${c.trip.tripId}`;
+    expect(mvAfter.v).toBe(mvBefore.v + 1);
   });
 });

@@ -168,6 +168,7 @@ export function planTransfers({ balances, payments, joinOrder }: PlanInput): Tra
         at: last.createdAt,
         method: last.method,
         recordedById: last.recordedById,
+        amountVnd: last.amountVnd,
       };
     }
     const dispute = latestDispute(line.fromId, line.toId);

@@ -3,7 +3,7 @@ import { claimMember, joinAsNewMember, releaseClaim } from "@/lib/actions/member
 import { closeTrip, createTrip, reopenVoting, updateTrip } from "@/lib/actions/trip";
 import { setVote } from "@/lib/actions/votes";
 import { deletePayoutAccount, savePayoutAccount } from "@/lib/actions/accounts";
-import { markSent, voidPayment } from "@/lib/actions/payments";
+import { disputePayment, markReceived, markSent, voidPayment } from "@/lib/actions/payments";
 import {
   createExpense,
   deleteExpense,
@@ -430,6 +430,86 @@ const MATRIX: Row[] = [
     setup: async (t) => actAs(await paymentByKhoa(t), "Khoa"),
     act: (t) => voidPayment({ slug: t.slug, paymentId: matrixPayments.get(t.tripId)! }),
   },
+  // Slice 06 — markReceived (người nhận trên dòng), disputePayment (người nhận của lần 'sent').
+  {
+    action: "markReceived",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: async (t) => {
+      await prepareMatrixExpense(t);
+      newDevice();
+    },
+    act: (t) => markReceived(receivedInput(t)),
+  },
+  // Hùng không phải người nhận trên dòng Khoa → Tuấn: không có dòng của Hùng.
+  {
+    action: "markReceived",
+    role: "K",
+    expect: "NOTHING_TO_PAY",
+    setup: async (t) => actAs(await prepareMatrixExpense(t), "Hùng"),
+    act: (t) => markReceived(receivedInput(t)),
+  },
+  {
+    action: "markReceived",
+    role: "Đ",
+    expect: "ok",
+    setup: async (t) => actAs(await prepareMatrixExpense(t), "Tuấn"),
+    act: (t) => markReceived(receivedInput(t)),
+  },
+  {
+    action: "disputePayment",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: async (t) => {
+      await paymentByKhoa(t);
+      newDevice();
+    },
+    act: (t) => disputePayment({ slug: t.slug, paymentId: matrixPayments.get(t.tripId)! }),
+  },
+  {
+    action: "disputePayment",
+    role: "K",
+    expect: "FORBIDDEN",
+    setup: async (t) => actAs(await paymentByKhoa(t), "Hùng"),
+    act: (t) => disputePayment({ slug: t.slug, paymentId: matrixPayments.get(t.tripId)! }),
+  },
+  {
+    action: "disputePayment",
+    role: "Đ",
+    expect: "ok",
+    setup: async (t) => actAs(await paymentByKhoa(t), "Tuấn"),
+    act: (t) => disputePayment({ slug: t.slug, paymentId: matrixPayments.get(t.tripId)! }),
+  },
+];
+
+// Slice 06: input mẫu cho markReceived (Tuấn nhận 150.000 từ Khoa).
+const receivedInput = (t: TestTrip) => ({
+  slug: t.slug,
+  fromMemberId: matrixExpense(t).crew.id["Khoa"],
+  kind: "pay" as const,
+  expectedAmountVnd: 150_000,
+});
+
+// 04-contracts §3: đủ 18 action, mỗi action có dòng ở ma trận.
+const ALL_ACTIONS = [
+  "createTrip",
+  "updateTrip",
+  "closeTrip",
+  "reopenVoting",
+  "claimMember",
+  "joinAsNewMember",
+  "releaseClaim",
+  "setVote",
+  "createExpense",
+  "updateExpense",
+  "deleteExpense",
+  "markChangesSeen",
+  "savePayoutAccount",
+  "deletePayoutAccount",
+  "markSent",
+  "markReceived",
+  "voidPayment",
+  "disputePayment",
 ];
 
 // Slice 05: input mẫu và máy mới gắn vào tên có sẵn (claimed, < 24 giờ).
@@ -511,6 +591,13 @@ describe("khung ma trận quyền", () => {
 });
 
 describe("ma trận quyền (05-test-plan §3b)", () => {
+  it("có dòng cho đủ 18 action của 04-contracts §3", () => {
+    expect(ALL_ACTIONS).toHaveLength(18);
+    const covered = new Set(MATRIX.map((r) => r.action));
+    expect(ALL_ACTIONS.filter((a) => !covered.has(a))).toEqual([]);
+    expect([...covered].filter((a) => !ALL_ACTIONS.includes(a))).toEqual([]);
+  });
+
   it.each(MATRIX.map((r) => [`${r.action} · ${r.role} → ${r.expect}`, r] as const))(
     "%s",
     async (_, row) => {

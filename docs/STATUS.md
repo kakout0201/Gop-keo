@@ -1,11 +1,25 @@
 # STATUS — Góp Kèo
 
-Bước hiện tại: **Bước 14 — slice 05 (trả tiền)**, branch `slice/05-payments`. Slice 00–04 đã merge
-(PR #8 slice 03 = 43d525c, PR #7 slice 04 = ee6e789, 2026-12-14). Migration slice 03, 04 đã `db push` lên DB dev;
-production chạy ee6e789, smoke 4/4 xanh.
+Bước hiện tại: **Bước 16 — slice 06 (người được nợ)**, branch `slice/06-receivables`; kế tiếp Bước 17 (QA tự động).
+Slice 00–05 đã merge (PR #8 slice 03 = 43d525c, PR #7 slice 04 = ee6e789, PR #9 slice 05 = 9396900, 2026-12-14).
+Migration đến slice 05 đã `db push` lên DB dev; production chạy 9396900, smoke 4/4 xanh.
 Chủ dự án giao **toàn quyền** (2026-12-05; nhắc lại 2026-12-14: "tự thực hiện đến khi xong dự án", không cần duyệt
 từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm được (điện thoại thật, app ngân hàng) vẫn ghi ở
 "Đang chờ chủ dự án"; GATE tay được ghi lại là **chưa kiểm chứng** và không chặn slice sau.
+
+### Slice 06 — người được nợ, tin nhắc, "Đã nhận" / "Chưa nhận được" (2026-12-14)
+- Migration `20261214160000_receivable_functions.sql`: `app_dispute_payment`. **Lệch plan:** không có `app_mark_received`;
+  `markReceived` gọi `app_mark_sent` với `p_method='received'` (hàm đó kiểm người gọi = người nhận, khóa kèo, kiểm
+  `money_version`). Payload `payment_disputed` dùng `fromId` (khớp `core.ts`), contract ghi `fromMemberId` — giữ code.
+- Action `markReceived`, `disputePayment`; `TransferLine.lastPayment` thêm `amountVnd` (hộp "Chưa nhận được" nói đúng số).
+- Màn S11 (`ReceivableList`, `ProgressCard`), tin nhắc `/tra-tien/nhac` (`ReminderComposer`: cả nhóm / riêng, nhẹ nhàng /
+  ngắn gọn, sửa được, copy). Tên component khác plan (`ProgressCard`, `ConfirmDialog` thay `ProgressBar`, `DisputeDialog`…).
+- Kiểm: check xanh, integration 160/160 (receivables 7, ma trận đủ 18 action, tự kiểm 2 chiều), E2E 26/26 (`@slice06` 4/4).
+- Review: 2 MAJOR (dòng trả một phần mất nút "Chưa nhận được"/"Hoàn tác"; hộp xác nhận ghi tổng thay vì số lần chuyển)
+  đã sửa + test; MINOR đã sửa: ghi chú "{tên} đánh dấu đã nhận", câu lỗi dispute.
+- Chưa làm: tin nhắc chỉ gồm dòng `pay` (dòng `refund` chỉ dùng khi không có dòng `pay`); Web Share ở tin nhắc (R11 chỉ
+  yêu cầu ở S2). **Chưa kiểm chứng (cần chủ dự án):** M-6 dán tin nhắc vào Zalo (dấu, link bấm được); GATE vòng đầy đủ
+  trên điện thoại.
 
 ### Slice 05 — trả tiền phía người nợ, tài khoản nhận tiền, hoàn lại (2026-12-14)
 - Migration `20261214140000_payment_functions.sql`: `app_payout_guard` (R12a, 24 giờ theo `now()` của DB),

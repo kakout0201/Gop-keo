@@ -166,7 +166,7 @@ describe("planTransfers (PRD R5, kiến trúc D4)", () => {
     const again = pay("khoa", "hung", 870_000, { createdAt: "2026-11-23T17:00:00.000Z" });
     const line2 = plan([disputed, again]).find((l) => l.fromId === "khoa");
     expect(line2?.lastDispute).toBeUndefined();
-    expect(line2?.lastPayment).toMatchObject({ id: again.id, method: "sent" });
+    expect(line2?.lastPayment).toMatchObject({ id: again.id, method: "sent", amountVnd: 870_000 });
   });
 
   it("chuyển ngược chiều làm người nợ nợ thêm", () => {

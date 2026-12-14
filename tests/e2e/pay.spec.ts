@@ -83,7 +83,9 @@ test.describe("@slice05 trả tiền", () => {
 
     // Hùng được nợ mà chưa nhập TK: thẻ mời nhập ở tab Trả tiền (Q9).
     await hung.page.goto(`/k/${slug}/tra-tien`);
-    await expect(hung.page.getByText(/Bạn được nhận\s*1\.740\.000\s₫/)).toBeVisible();
+    await expect(
+      hung.page.getByText(/Bạn được nhận\s*1\.740\.000\s₫\.\s*Nhập tài khoản/),
+    ).toBeVisible();
     await hung.page.getByRole("link", { name: "Nhập tài khoản nhận tiền" }).click();
     await hung.page.waitForURL(new RegExp(`/k/${slug}/tra-tien/tai-khoan$`));
 

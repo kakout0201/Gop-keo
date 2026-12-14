@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PinnedSummary } from "@/components/PinnedSummary";
+import { ProgressCard } from "@/components/ProgressCard";
 import { ReopenVoting } from "@/components/ReopenVoting";
 import { ViewMyDebtButton } from "@/components/ViewMyDebtButton";
 import { VoteBoard } from "@/components/VoteBoard";
@@ -126,38 +127,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
               <path d="M9 5l7 7-7 7" />
             </svg>
           </Link>
-          {view.progress.totalLines > 0 ? (
-            <section
-              aria-label="Cả nhóm đã trả"
-              className="flex flex-col gap-2 rounded-card border border-border bg-surface px-4 py-3"
-            >
-              <p className="flex items-center justify-between gap-3">
-                <span className="font-extrabold">Cả nhóm đã trả</span>
-                <span className="text-caption text-text-muted">
-                  {view.progress.doneLines}/{view.progress.totalLines} lần chuyển
-                </span>
-              </p>
-              <div
-                role="progressbar"
-                aria-label="Tiến độ trả tiền"
-                aria-valuemin={0}
-                aria-valuemax={view.progress.totalVnd}
-                aria-valuenow={view.progress.paidVnd}
-                className="h-2.5 overflow-hidden rounded-full bg-primary-soft"
-              >
-                <div
-                  className="h-full rounded-full bg-primary"
-                  style={{
-                    width: `${Math.round((view.progress.paidVnd / Math.max(view.progress.totalVnd, 1)) * 100)}%`,
-                  }}
-                />
-              </div>
-              <p className="text-caption text-text-muted tabular-nums">
-                {formatVnd(view.progress.paidVnd).replace(/\u00a0₫$/, "")} /{" "}
-                <span className="whitespace-nowrap">{formatVnd(view.progress.totalVnd)}</span>
-              </p>
-            </section>
-          ) : null}
+          {view.progress.totalLines > 0 ? <ProgressCard progress={view.progress} /> : null}
         </>
       )}
       {debt ? (

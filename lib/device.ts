@@ -52,8 +52,8 @@ export async function ensureDevice(): Promise<
 
   (await cookies()).set(DEVICE_COOKIE, token, {
     httpOnly: true,
-    // Secure khi chạy https (Vercel); dev qua LAN là http nên không đặt được cookie Secure.
-    secure: getEnv().APP_URL.startsWith("https://"),
+    // Secure khi chạy https (Vercel, kể cả khi APP_URL cấu hình sai); dev qua LAN là http nên không đặt được.
+    secure: process.env.VERCEL === "1" || getEnv().APP_URL.startsWith("https://"),
     sameSite: "lax",
     path: "/",
     maxAge: MAX_AGE_SECONDS,

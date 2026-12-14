@@ -1,11 +1,24 @@
 # STATUS — Góp Kèo
 
-Bước hiện tại: **Bước 16 — slice 06 (người được nợ)**, branch `slice/06-receivables`; kế tiếp Bước 17 (QA tự động).
-Slice 00–05 đã merge (PR #8 slice 03 = 43d525c, PR #7 slice 04 = ee6e789, PR #9 slice 05 = 9396900, 2026-12-14).
-Migration đến slice 05 đã `db push` lên DB dev; production chạy 9396900, smoke 4/4 xanh.
+Bước hiện tại: **Bước 18 — bug bash với người thật (USER)**. Phần AUTO của Bước 17–20 đã xong (2026-12-14): QA tự động,
+kịch bản bug bash, checklist deploy + release notes v1.0.0, tin ra mắt + phiếu hỏi. Còn lại là việc của chủ dự án.
+Slice 00–06 đã merge (PR #8 slice 03 = 43d525c, PR #7 slice 04 = ee6e789, PR #9 slice 05 = 9396900, PR #10 slice 06 =
+763a819). Migration đến slice 06 đã `db push` lên DB dev; production (đang dùng Supabase dev) smoke 4/4 xanh.
 Chủ dự án giao **toàn quyền** (2026-12-05; nhắc lại 2026-12-14: "tự thực hiện đến khi xong dự án", không cần duyệt
 từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm được (điện thoại thật, app ngân hàng) vẫn ghi ở
 "Đang chờ chủ dự án"; GATE tay được ghi lại là **chưa kiểm chứng** và không chặn slice sau.
+
+### Bước 17 — QA tự động (2026-12-14, branch `chore/qa-step17`)
+- Báo cáo: docs/qa/report.md. check xanh, integration 161/161, E2E 28/28 (360 + 390px, bản build production).
+- E2E mới `tests/e2e/qa.spec.ts` (`@qa`): XSS ở tên, không tràn ngang 8 màn, màn tiền không "nè/nha", không "Đổi vai",
+  không hỏi đăng ký. Tìm ra và sửa 2 lỗi tràn ngang ở 360px (chip "Nhắc ai", tin mời ở màn Chia sẻ).
+- security-auditor: không CRITICAL/HIGH. Đã sửa: CSP + HSTS (`next.config.ts`), cookie luôn Secure trên Vercel, link chia
+  sẻ không tin `x-forwarded-host` ngoài Vercel, xóa TK nhớ trong localStorage khi xóa TK, thêm test IDOR `markSent`.
+  Backlog (report §4): khóa 24 giờ cho "Đã nhận"/"Chưa nhận được" từ máy mới (cần chủ dự án quyết, đặc tả hiện tại không
+  khóa), giới hạn số lần ghi tiền, `search_path` cho hàm trigger.
+- Hiệu năng chưa đo bằng số (M-1 cần điện thoại thật).
+- Tài liệu cho bước sau: docs/qa/bug-bash.md (Bước 18), docs/release/deploy-checklist.md + v1.0.0.md (Bước 19),
+  docs/release/launch.md (Bước 20).
 
 ### Slice 06 — người được nợ, tin nhắc, "Đã nhận" / "Chưa nhận được" (2026-12-14)
 - Migration `20261214160000_receivable_functions.sql`: `app_dispute_payment`. **Lệch plan:** không có `app_mark_received`;
@@ -204,6 +217,13 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 - PLAYBOOK: Bước 10 liệt kê biến môi trường (thêm `IP_HASH_SECRET`); Bước 19 bỏ "bật auth ẩn danh" (Q12).
 
 ## Đang chờ chủ dự án
+- **Bước 18 — bug bash (USER):** chạy docs/qa/bug-bash.md với 3–5 người thật, 3 điện thoại, trong Zalo; gửi bảng kết quả
+  (M-1…M-8, 8 giả định, lỗi P0–P3) cho Claude. Lỗi P0–P1 Claude sẽ viết test tái hiện rồi sửa.
+- **Bước 19 — deploy production (USER):** làm theo docs/release/deploy-checklist.md mục 2–3 (Supabase prod Singapore,
+  `db push`, biến môi trường Vercel Production, domain), rồi báo Claude chạy mục 4 (smoke, log).
+- **Bước 20 — ra mắt (USER):** gửi tin ở docs/release/launch.md, dùng cho một chuyến đi thật, gửi phiếu hỏi sau chuyến đi.
+- **GitHub:** bật "Keep my email addresses private" (Settings → Emails): email cá nhân đang hiện trong commit merge.
+- **Quyết định backlog:** có khóa 24 giờ cho "Đã nhận"/"Chưa nhận được" từ máy vừa chọn tên không (docs/qa/report.md §4)?
 - **Test tay trên điện thoại (khi rảnh, không chặn):** slice 02b–05 trên https://gopkeo.vercel.app; riêng slice 05: lưu
   ảnh QR trong Zalo và quét bằng ít nhất 1 app ngân hàng, ghi tên app và kết quả vào đây.
 - **Xoá luật `ask` trong `.claude/settings.json`** (dòng `"ask": [...]`) nếu muốn hết hộp hỏi: Claude không được tự sửa

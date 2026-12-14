@@ -143,7 +143,7 @@ export function ReminderComposer({
                     setPicked(next);
                     setEdited(null);
                   }}
-                  className={`flex min-h-11 items-center gap-2 rounded-full border-[1.5px] px-3 font-extrabold ${
+                  className={`flex min-h-11 max-w-full items-center gap-2 rounded-full border-[1.5px] px-3 text-left font-extrabold ${
                     on
                       ? "border-primary bg-primary-soft text-primary-text"
                       : "border-border-strong bg-surface"
@@ -152,8 +152,8 @@ export function ReminderComposer({
                   <span aria-hidden="true" className="inline-flex">
                     <MemberAvatar member={d} size={26} />
                   </span>
-                  <span className="whitespace-nowrap">
-                    {d.name} · {formatVnd(d.amountVnd)}
+                  <span className="min-w-0 break-words">
+                    {d.name} · <span className="whitespace-nowrap">{formatVnd(d.amountVnd)}</span>
                   </span>
                 </button>
               );

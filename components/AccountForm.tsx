@@ -28,6 +28,13 @@ function remembered(): AccountFields | null {
     return null;
   }
 }
+function forget() {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // bỏ qua
+  }
+}
 function remember(fields: AccountFields) {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fields));
@@ -119,6 +126,8 @@ export function AccountForm({
         setError(result ? result.error.message : "Mất kết nối, bạn thử lại nhé.");
         return;
       }
+      // Máy dùng chung: xóa luôn TK nhớ trên máy (Bước 17, security LOW 8).
+      forget();
       setConfirmDelete(false);
       setFlashToast("Đã xóa tài khoản nhận tiền.");
       router.push(`/k/${slug}/tra-tien`);

@@ -1,0 +1,79 @@
+# HANDOFF — Phối hợp Claude Code ↔ Antigravity
+
+Tài liệu này là kênh trao đổi chính thức giữa **Claude Code (Builder)** và **Antigravity (QA Browser Tester / Reviewer / Architect)** cho dự án **Góp Kèo**.
+
+---
+
+## 1. Cách hai AI làm việc với nhau
+
+### Phân vai
+- **Claude Code (Builder):**
+  - Viết code, migration SQL, unit/integration/E2E test trên branch riêng (`fix/...` hoặc `feat/...`) theo đúng luật kỹ thuật trong `CLAUDE.md`.
+  - Trước khi dùng `grep`/`Read` hàng loạt, dùng `graphify` (`graphify def`, `graphify callers`, `graphify outline`, `graphify query`). Lưu ý: 9 file `.sql` trong `supabase/migrations/` chưa được AST index (thiếu `tree_sitter_sql`), nên việc liên quan hàm SQL `app_*` vẫn đọc trực tiếp file migration.
+  - Tự chạy kiểm tra (`npm run check`, `npm run test:int` nếu đụng DB, `npm run test:e2e` nếu đụng UI). Không tự `git push` hoặc `supabase db push` nếu chủ dự án chưa yêu cầu/duyệt.
+- **Antigravity (QA / Reviewer / Architect):**
+  - Đóng vai người dùng thật test trực tiếp trên trình duyệt (`localhost` hoặc Vercel Preview/Prod) ở kích thước mobile (`360px` / `390px`).
+  - Review diff, cập nhật graph kiến trúc (`/graphify`), đối chiếu code với `docs/01-prd.md` … `docs/06-acceptance.md`.
+  - Ghi nhận lỗi mới + tiêu chí nghiệm thu vào file này để Claude xử lý ở vòng kế tiếp.
+
+### Quy tắc bàn giao (tránh xung đột)
+1. **Không sửa cùng working tree cùng lúc:** khi Claude đang code trên một branch/worktree, Antigravity chỉ đọc hoặc test bản build/preview; khi Antigravity sửa `docs/HANDOFF.md`, Claude chờ xong mới làm.
+2. **Mỗi vòng sửa ghi đủ 4 ý vào mục 4 (Handoff Log):** Branch/commit → File đã sửa → Lệnh đã chạy & kết quả → Việc còn lại cần Antigravity test lại (hoặc cần chủ dự án quyết).
+3. **Mọi thay đổi liên quan đặc tả sản phẩm, schema DB, RLS, contracts hoặc deploy/push đều phải dừng hỏi chủ dự án** theo `CLAUDE.md`.
+
+---
+
+## 2. Ngữ cảnh hiện tại & Việc cần làm sắp tới
+
+- **Mốc hiện tại:** Đã hoàn thành Slices 00–06 và QA Bước 17 (`docs/STATUS.md`, `docs/qa/report.md`).
+- **Đợt test người dùng thật (giả lập mobile `390×844`) của Antigravity ngày `2026-12-15` trên `https://gopkeo.vercel.app`** (kèo test dữ liệu giả: `Test Vũng Tàu 2N1Đ`):
+  - **Luồng lõi chạy thông:** Tạo kèo (S0→S2), vote (S3), gia nhập bạn mới (S4), chốt kèo & mở lại vote (S5→S6), chia tiền & làm tròn số lẻ + lịch sử sửa (S7/S8), khóa 24h R12 khi claim máy mới (S9), lưu TK nhận tiền & soạn tin nhắc (S11/P20/P21), VietQR PNG + BreakdownSheet + đánh dấu đã chuyển + hoàn tác (S10).
+  - **Các lỗi thực tế phát hiện được cần Claude xử lý (xếp theo ưu tiên):**
+
+### P0 — Lỗi layout/UX mobile & đồng bộ cần vá trước khi ra mắt (`v1.0.x`)
+1. **Tràn ngang ở `/tra-tien/nhac` (tab `"Nhắn riêng từng người"`, màn `390px`):**
+   - *Hiện tượng:* URL `/k/<slug>/tra-tien` trong thẻ tin nhắn riêng không tự xuống dòng, đẩy tràn khung thẻ và gây cuộn ngang.
+   - *Gợi ý phạm vi:* kiểm `components/ReminderComposer.tsx` (thêm `break-all` / `overflow-wrap: anywhere` cho khối preview tin nhắn riêng) + bổ sung assert không tràn ngang ở tab nhắn riêng trong `tests/e2e/qa.spec.ts` (`360px` và `390px`).
+2. **Thanh tab dưới đáy (`TabBar`), nút nổi (sticky) và `Toast` che nút/nội dung ở `390px`:**
+   - S2 (`/chia-se`): toast `"Đã copy link kèo."` đè lên nút `"Xem trang kèo"`.
+   - S3/S6 (`/k/<slug>`): `TabBar` dưới đáy đè lên `"Chốt kèo"` và `"Mở lại vote"`; toast `"Chốt kèo rồi!"` cũng che `"Mở lại vote"`.
+   - S7 (`/chi-tieu`): nút sticky `"Thêm khoản chi"` đè lên dòng số dư / mục `"Hoạt động"`.
+   - S11 (`/tra-tien`): `TabBar` che một phần nút `"Nhắc N người chưa trả"`.
+   - *Tiêu chí xong:* tăng khoảng đệm đáy (`padding-bottom`) tương ứng khi có `TabBar`/CTA nổi, chỉnh vị trí `Toast`/`FlashToast` cao hơn thanh tab/CTA dưới đáy, kiểm chứng bằng E2E không bị che ở `360px` và `390px`.
+3. **Copy gây hiểu nhầm trên S6 khi kèo đã chốt:**
+   - *Hiện tượng:* Thẻ S6 hiện `"gửi Lan · có mã QR, chuyển trong 1 phút"` ngay cả khi người nhận (`Lan`) chưa hề nhập số TK.
+   - *Tiêu chí xong:* Chỉ hiện gợi ý *"có mã QR"* khi người nhận đã có `payout_account`; nếu chưa có thì hiển thị thông điệp trung thực (vd. *"chờ Lan nhập số tài khoản"*). Kiểm lại với đặc tả màn S6.
+4. **Đồng bộ optimistic & lỗi UI nhỏ:**
+   - **Vote lần đầu trên S3:** checkbox tích ngay nhưng số phiếu (`"0 phiếu"`, `"0/1 đã vote"`) không cập nhật cho tới lúc reload hoặc trễ >10s — kiểm tra luồng optimistic/revalidation của `VoteBoard`.
+   - **Nút `"đổi"` trên S3 & ô nhập tên ở S4:** `"đổi"` chưa có trạng thái pending/loading khi gọi `releaseClaim`; khi mở lại S4 ngay sau khi `"đổi"`, ô `"Tên của bạn"` vẫn còn giá trị tên cũ trước đó.
+   - **Chi tiết nhỏ:** `<select>` ở S8/S9 canh chữ lệch mép trên; nút `"Copy"` trên `DebtCard` đổi thành `"Đã copy"` bị rớt thành 2 dòng (`whitespace-nowrap`); S0 lặp ý *"Không cần đăng ký... gửi link vào Zalo"* ở 2 chỗ sát nhau; `/tao` (S1) có skeleton ghi `"Đang tải kèo"` và 2 `<main>` lồng nhau; S2 vừa tạo kèo xong hiện `"Chưa ai vào kèo"` và link chia sẻ bị rớt đúng 1 ký tự cuối sang dòng mới.
+
+### P1 — Tài liệu, hiệu năng & quyết định sản phẩm (hỏi chủ dự án các mục đụng đặc tả)
+1. **Cập nhật `README.md`:** mục `## Trạng thái` vẫn ghi *"Đang ở Bước 9 — chưa có tính năng chạy được"*, cần cập nhật đúng trạng thái MVP hiện tại (Slices 00–06 & QA Bước 17 đã xong).
+2. **Hỏi chủ dự án quyết định UX đổi người & R12:**
+   - Sau khi chốt kèo (`Đã chốt`), nút `"đổi"` bị ẩn hoàn toàn ở S6/S7/S10 (người dùng chung máy phải mở lại vote mới đổi được tên).
+   - Bấm `"đổi"` rồi chọn lại chính tên mình trên cùng thiết bị vẫn bị R12 khóa TK nhận tiền 24h mà không có cảnh báo trước khi bấm `"đổi"`.
+3. **Đo lại độ trễ Server Action (`>8s` ở `markSent`/vote trên Vercel dev) & chuẩn bị Bước 18–19:** xem `docs/qa/bug-bash.md` và `docs/release/deploy-checklist.md` (tách Supabase prod Singapore).
+
+### P2 — Định hướng nâng cấp sau `v1.0` (chờ chủ dự án chốt roadmap)
+- **v1.1–v1.2:** chia tiền theo suất/hệ số/số tiền riêng (giữ chia đều làm mặc định), đính kèm ảnh bill + OCR tự điền, xuất ảnh tổng kết gửi Zalo, PIN 4 số tùy chọn bảo vệ quyền chủ kèo, rate-limit cho hành động ghi/hoàn tác thanh toán.
+- **v2.0+:** Zalo Mini App (giải quyết danh tính không cookie & lưu QR mượt trong Zalo), kèo lặp lại theo nhóm quen, đa tiền tệ quy đổi cho du lịch nước ngoài.
+
+---
+
+## 3. Tiêu chí nghiệm thu vòng #1 (để Antigravity test lại)
+Khi Claude hoàn tất các mục **P0** trên branch `fix/qa-live-ux` (hoặc tên phù hợp):
+1. `npm run check` và `npm run test:e2e` xanh trên local (cả `360px` và `390px`).
+2. Antigravity sẽ chạy lại app (local hoặc Vercel Preview) để test trực tiếp bằng trình duyệt:
+   - Tab `"Nhắn riêng từng người"` ở `/tra-tien/nhac` không tràn ngang (`scrollWidth <= innerWidth`).
+   - Toàn bộ CTA trên S2, S3, S6, S7, S11 nhìn rõ và bấm được không bị `TabBar`/`Toast`/nút sticky che.
+   - Copy S6 phản ánh đúng khi người nhận chưa có TK.
+   - Vote lần đầu và bấm `"đổi"` phản hồi mượt, S4 không giữ tên cũ.
+
+---
+
+## 4. Nhật ký bàn giao (Handoff Log)
+
+| Vòng | Ngày | Từ → Đến | Nội dung / Kết quả | Trạng thái |
+|---|---|---|---|---|
+| #1 | 2026-12-15 | Antigravity → Claude Code | Bàn giao kết quả test thực tế trên `gopkeo.vercel.app` (P0 UI/UX/sync + P1 docs/UX question + P2 roadmap). | **Chờ Claude xử lý** |

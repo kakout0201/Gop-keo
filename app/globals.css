@@ -39,6 +39,11 @@
   --radius-input: 14px;
 }
 
+/* Cuộn tới phần tử (focus bằng bàn phím) phải dừng trên thanh tab 68px và nút nổi "Thêm khoản chi" 80px. */
+html {
+  scroll-padding-bottom: 152px;
+}
+
 body {
   background: var(--color-background);
   color: var(--color-text);

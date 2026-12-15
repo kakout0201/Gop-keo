@@ -63,7 +63,7 @@ export function ReminderComposer({
         </p>
         <section className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-3">
           <h2 className="text-caption text-text-muted">Nội dung đã copy</h2>
-          <p className="whitespace-pre-wrap">{copiedGroup}</p>
+          <p className="[overflow-wrap:anywhere] whitespace-pre-wrap">{copiedGroup}</p>
         </section>
         <p className="text-caption text-text-muted">
           Góp Kèo không tự gửi tin. Bạn chọn gửi vào nhóm hoặc nhắn riêng từng người.
@@ -229,7 +229,7 @@ export function ReminderComposer({
               return (
                 <li
                   key={d.id}
-                  className="flex flex-col gap-3 rounded-card border border-border bg-surface px-4 py-3"
+                  className="flex flex-col gap-3 rounded-card border border-border bg-surface px-4 py-3 [overflow-wrap:anywhere]"
                 >
                   <p className="flex items-center gap-2 font-extrabold">
                     <span aria-hidden="true" className="inline-flex">

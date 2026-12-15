@@ -49,6 +49,10 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
     ? {
         totalVnd: owing.reduce((sum, l) => sum + l.remainingVnd, 0),
         names: owing.map((l) => nameOf(l.toId)).join(", "),
+        waiting: view.members
+          .filter((m) => !m.hasPayoutAccount && owing.some((l) => l.toId === m.id))
+          .map((m) => m.name)
+          .join(", "),
       }
     : null;
   return (
@@ -93,7 +97,12 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
               <p className="text-money font-extrabold whitespace-nowrap tabular-nums">
                 {formatVnd(debt.totalVnd)}
               </p>
-              <p>gửi {debt.names} · có mã QR, chuyển trong 1 phút</p>
+              <p>
+                gửi {debt.names} ·{" "}
+                {debt.waiting
+                  ? `chờ ${debt.waiting} nhập tài khoản`
+                  : "có mã QR, chuyển trong 1 phút"}
+              </p>
             </section>
           ) : null}
           {!view.me ? (

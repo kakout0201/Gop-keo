@@ -12,7 +12,7 @@ có sẵn đúng số tiền mình nợ. Không cần cài app, không cần đ�
 |---|---|---|---|
 | <img src="docs/design/screens/P05-s3-tuan-da-vote.png" width="200" alt="Màn vote: các ngày và chỗ, số phiếu, ai đã vote"> | <img src="docs/design/screens/P10-s8-hung.png" width="200" alt="Bảng chi tiêu và số dư từng người"> | <img src="docs/design/screens/P13-s10-khoa.png" width="200" alt="Màn trả tiền có mã QR, nút lưu ảnh QR và bảng số tài khoản"> | <img src="docs/design/screens/P15-s11-hung.png" width="200" alt="Người ứng tiền xem ai đã trả, ai chưa"> |
 
-*Ảnh từ prototype (dữ liệu giả). App thật đang được xây dựng.*
+*Ảnh từ prototype (dữ liệu giả).* Bản chạy thử: https://gopkeo.vercel.app
 
 ## Vì sao có app này
 Nhóm 7 người rủ nhau đi Vũng Tàu qua Zalo: 9 ngày và khoảng 200 tin nhắn mới chốt được, bình chọn bị trôi,
@@ -46,7 +46,8 @@ chủ dự án duyệt ở mỗi cổng (GATE):
 5. **Code theo slice** → QA → bug bash với người thật → ra mắt (đang làm)
 
 ## Trạng thái
-Đang ở **Bước 9 — thiết lập repo** (khung Next.js, công cụ kiểm tra, cấu hình Claude Code). Chưa có tính năng chạy được.
+MVP đã chạy đủ luồng: vote → chốt kèo → chi tiêu → trả bằng VietQR → nhắc và xác nhận đã nhận (slice 00–06, QA tự động
+Bước 17). Đang ở **Bước 18 — thử với người thật** trên điện thoại; chưa kiểm chứng với app ngân hàng.
 Tiến độ chi tiết: [docs/STATUS.md](docs/STATUS.md).
 
 ## Chạy thử (cho người phát triển)

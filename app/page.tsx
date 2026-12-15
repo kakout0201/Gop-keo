@@ -7,8 +7,7 @@ export default function Home() {
       <div className="flex flex-col gap-2">
         <h1 className="text-display font-extrabold">Góp Kèo</h1>
         <p className="text-body">
-          Rủ cả nhóm đi chơi: vote ngày và chỗ, ghi chi tiêu, trả tiền bằng mã QR. Không cần đăng
-          ký, chỉ cần gửi link vào Zalo.
+          Rủ cả nhóm đi chơi: vote ngày và chỗ, ghi chi tiêu, trả tiền bằng mã QR.
         </p>
       </div>
       <div className="flex flex-col gap-2">

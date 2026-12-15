@@ -37,3 +37,6 @@ npm-debug.log*
 .pnp
 .pnp.*
 .claude/worktrees/
+
+# Graphify (local knowledge graph cache/outputs)
+graphify-out/

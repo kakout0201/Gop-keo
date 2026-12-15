@@ -6,6 +6,7 @@ import { releaseClaim } from "@/lib/actions/members";
 import { setVote } from "@/lib/actions/votes";
 import { formatVnd } from "@/lib/domain/money";
 import { voteReminder } from "@/lib/domain/reminders";
+import { withMyVotes } from "@/lib/view/optimistic-votes";
 import type { TripView } from "@/lib/view/types";
 import { AvatarStack } from "@/components/MemberAvatar";
 import { copyText } from "@/components/CopyButton";
@@ -33,12 +34,30 @@ export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
   const [pendingVote, setPendingVote] = useState<Pending>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+  const [releasing, startRelease] = useTransition();
   const viewerId = view.viewer.memberId;
   const me = view.members.find((m) => m.id === viewerId);
   // Tên vừa chọn ở "Bạn là ai?" khi dữ liệu server chưa tải lại xong: chạm tiếp thì vote luôn, không hỏi lại tên.
   const [claimedName, setClaimedName] = useState<string | null>(null);
 
+  // Người mới chọn tên: server chưa trả viewerId thì tìm theo tên; tên mới hẳn thì chưa có id.
+  const meId = viewerId ?? view.members.find((m) => m.name === claimedName)?.id ?? null;
+  const { dateOptions, placeOptions, voteSummary } =
+    viewerId || claimedName ? withMyVotes(view, meId, mine) : view;
+
   const closeToast = () => setToast(null);
+
+  const release = () =>
+    startRelease(async () => {
+      const result = await releaseClaim({ slug }).catch(() => null);
+      if (!result?.ok) {
+        setToast(result ? result.error.message : "Mất kết nối, bạn thử lại nhé.");
+        return;
+      }
+      setClaimedName(null);
+      setOverrides(new Map());
+      router.refresh();
+    });
 
   const vote = (kind: Kind, optionId: string, on: boolean, name = me?.name ?? claimedName) => {
     // Đặt lựa chọn tạm NGOÀI transition: cập nhật trong startTransition(async) chỉ hiện khi cả action
@@ -79,14 +98,12 @@ export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
     vote(kind, optionId, !mine.has(optionId));
   };
 
-  const voted = viewerId
-    ? view.members.find((m) => m.id === viewerId)?.hasVoted || mine.size > 0
-    : false;
-  const notVotedNames = view.voteSummary.notVotedIds
+  const voted = mine.size > 0;
+  const notVotedNames = voteSummary.notVotedIds
     .filter((id) => id !== viewerId)
     .map((id) => view.members.find((m) => m.id === id)?.name ?? "");
   const creator = view.members.find((m) => m.id === view.creatorMemberId);
-  const { votedCount, memberCount } = view.voteSummary;
+  const { votedCount, memberCount } = voteSummary;
   const subline = view.viewer.isCreator
     ? `Bạn rủ · ${votedCount}/${memberCount} đã vote${notVotedNames.length && notVotedNames.length <= 2 ? ` · còn ${notVotedNames.join(", ")}` : ""}`
     : viewerId
@@ -112,22 +129,17 @@ export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
             Bạn đang vote với tên <b className="text-text">{me.name}</b> ·{" "}
             <button
               type="button"
-              className="underline"
-              onClick={() =>
-                startTransition(async () => {
-                  setClaimedName(null);
-                  await releaseClaim({ slug });
-                  router.refresh();
-                })
-              }
+              className="underline disabled:no-underline"
+              disabled={releasing}
+              onClick={release}
             >
-              đổi
+              {releasing ? "đang đổi…" : "đổi"}
             </button>
           </p>
         ) : (
           <p className="text-caption text-text-muted">Chọn nhiều cũng được, chạm là lưu</p>
         )}
-        {view.dateOptions.map((o) => (
+        {dateOptions.map((o) => (
           <OptionCard
             key={o.id}
             title={o.label}
@@ -140,10 +152,10 @@ export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
         ))}
       </section>
 
-      {view.placeOptions.length ? (
+      {placeOptions.length ? (
         <section className="flex flex-col gap-2">
           <h2 className="text-heading font-extrabold">Ở đâu đây?</h2>
-          {view.placeOptions.map((o) => (
+          {placeOptions.map((o) => (
             <OptionCard
               key={o.id}
               title={o.name}

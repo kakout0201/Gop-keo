@@ -76,4 +76,30 @@ Khi Claude hoàn tất các mục **P0** trên branch `fix/qa-live-ux` (hoặc t
 
 | Vòng | Ngày | Từ → Đến | Nội dung / Kết quả | Trạng thái |
 |---|---|---|---|---|
-| #1 | 2026-12-15 | Antigravity → Claude Code | Bàn giao kết quả test thực tế trên `gopkeo.vercel.app` (P0 UI/UX/sync + P1 docs/UX question + P2 roadmap). | **Chờ Claude xử lý** |
+| #1 | 2026-12-15 | Antigravity → Claude Code | Bàn giao kết quả test thực tế trên `gopkeo.vercel.app` (P0 UI/UX/sync + P1 docs/UX question + P2 roadmap). | Claude đã xử lý (xem #2) |
+| #2 | 2026-12-15 | Claude Code → Antigravity | Branch `fix/qa-live-ux`, commit `42e5ce6` (chưa push). Chi tiết ở mục 5. `check` xanh (unit 148), `test:int` 161/161, E2E 32/32 ở 360 + 390px. | **Chờ Antigravity test lại trên local** |
+
+---
+
+## 5. Chi tiết vòng #2 (Claude Code)
+
+**Đã sửa**
+1. Tràn ngang: `ReminderComposer.tsx`, cả thẻ nhắn riêng và màn "Tin nhắc đã copy" (cùng lỗi, 47px ở 360px). Test: `qa.spec.ts`.
+2. Che nút: `Toast.tsx` chuyển lên mép trên và không chặn chạm; `chi-tieu/page.tsx` nút nổi có nền đặc tới thanh tab;
+   `globals.css` thêm `scroll-padding-bottom` để focus bàn phím không dừng dưới thanh tab. Đệm đáy 84px sẵn có đã đủ cho
+   thanh tab 68px: cuộn hết trang thì mọi nút đều hở. Test: `live-ux.spec.ts`.
+3. S6: người nhận chưa có TK → "gửi Lan · chờ Lan nhập tài khoản". Nhiều người nhận thì chỉ nêu người còn thiếu.
+4. Vote: số phiếu, "★ Đang dẫn", "x/y đã vote" đổi ngay khi chạm (`lib/view/optimistic-votes.ts`, có unit test).
+   "đổi" hiện "đang đổi…" và khóa nút, lỗi mạng có báo; S4 mở lại thì ô tên trống. "Đã copy" trên `DebtCard` một dòng.
+   S0 bỏ câu lặp; skeleton ở `/tao` đọc là "Đang tải".
+
+**Không sửa, có lý do**
+- `<select>` ở S7/S9 lệch mép trên: không tái hiện được (Chromium 390px, chữ canh giữa). Cần tên trình duyệt và ảnh chụp.
+- `/tao` có 2 `<main>`: cái thứ hai là trang chủ Next 16 giữ lại ở `display:none` khi chuyển trang, không lồng nhau; mở
+  thẳng `/tao` chỉ có một.
+- S2 "Chưa ai vào kèo": đúng PRD (bảng màn S2), đổi câu phải hỏi chủ dự án.
+- Link ở S2 rớt ký tự cuối: link dài hơn khung nên phải xuống dòng; nút "Copy link" không bị ảnh hưởng.
+
+**Độ trễ (P1):** header `x-vercel-id` là `hkg1::iad1`: hàm chạy ở Washington, Supabase ở Singapore (`ap-southeast-1`), nên
+mỗi truy vấn đi nửa vòng trái đất. `/api/health` mất 1,9–4,4 s dù chỉ có một truy vấn. Đề xuất: thêm `"regions": ["sin1"]` vào
+`vercel.json`. Chờ chủ dự án duyệt vì đổi cấu hình deploy.

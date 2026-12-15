@@ -91,7 +91,8 @@ ngân hàng, không chat, không đặt phòng/bản đồ, không ngoại tệ/
   app hỏi lại "Tên Tuấn đang được dùng trên một máy khác. Đây là bạn trên máy mới?". Đồng ý thì cả hai
   máy cùng là Tuấn, và kèo ghi một dòng hoạt động "Tuấn vừa mở kèo trên một máy khác" mà ai cũng thấy.
   Gõ tên mới trùng tên đã có → gợi ý "Bạn là Tuấn này à?" thay vì tạo tên thứ hai.
-- "đổi" (dòng "Bạn đang vote với tên … · đổi") = bỏ gắn tên trên máy này rồi chọn lại.
+- "đổi" (dòng "Bạn đang vote với tên … · đổi" ở S3, "Bạn đang xem với tên … · đổi" ở S6) = bỏ gắn tên trên máy này
+  rồi chọn lại. Có cả sau khi chốt kèo, vì nhiều người dùng chung máy.
 - Màu avatar theo thứ tự vào kèo, 7 màu trong tokens; (Q10) từ người thứ 8 lặp lại từ đầu.
   Chữ trên avatar: chữ cái đầu; trùng chữ đầu với người khác thì 2 chữ ("Th").
 
@@ -201,7 +202,8 @@ Vì ai cũng chọn được tên người khác (Q5), kẻ xấu có thể ch�
    (`{giờ}` = lúc hết hạn chờ, dạng "21:05 24/11".)
    Chỉ máy **tạo ra** tên đó (tạo kèo, hoặc gõ tên mới ở "Chưa thấy tên mình?") được đổi ngay. Lý do rộng hơn
    "chỉ khi xác nhận máy mới": nếu chủ tên bấm "đổi" (bỏ gắn) thì tên không còn máy nào, máy lạ chọn vào sẽ không
-   bị hỏi xác nhận; quy tắc này chặn cả ca đó. Đánh đổi: tự bấm "đổi" rồi chọn lại tên mình cũng phải đợi 24 giờ.
+   bị hỏi xác nhận; quy tắc này chặn cả ca đó. Đánh đổi: tự bấm "đổi" rồi chọn lại tên mình cũng phải đợi 24 giờ,
+   nên người đã nhập tài khoản được hỏi xác nhận trước khi "đổi" (AC-23.7).
 2. **Cảnh báo trên thẻ S10 của người nợ** (màu danger, phía trên QR), trong 48 giờ kể từ lần lưu, khi **một trong hai**:
    - (a) tài khoản được **đổi** (lưu lại khi trước đó đã từng có tài khoản, kể cả xóa rồi nhập lại):
      "Hùng vừa đổi tài khoản nhận tiền lúc 21:05 23/11, hãy hỏi lại Hùng trong Zalo trước khi chuyển."

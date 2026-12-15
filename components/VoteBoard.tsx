@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { releaseClaim } from "@/lib/actions/members";
 import { setVote } from "@/lib/actions/votes";
 import { formatVnd } from "@/lib/domain/money";
 import { voteReminder } from "@/lib/domain/reminders";
@@ -11,6 +10,7 @@ import type { TripView } from "@/lib/view/types";
 import { AvatarStack } from "@/components/MemberAvatar";
 import { copyText } from "@/components/CopyButton";
 import { Toast } from "@/components/Toast";
+import { ViewerName } from "@/components/ViewerName";
 import { WhoAreYouSheet } from "@/components/WhoAreYouSheet";
 
 type Kind = "date" | "place";
@@ -34,7 +34,6 @@ export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
   const [pendingVote, setPendingVote] = useState<Pending>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [, startTransition] = useTransition();
-  const [releasing, startRelease] = useTransition();
   const viewerId = view.viewer.memberId;
   const me = view.members.find((m) => m.id === viewerId);
   // Tên vừa chọn ở "Bạn là ai?" khi dữ liệu server chưa tải lại xong: chạm tiếp thì vote luôn, không hỏi lại tên.
@@ -46,18 +45,6 @@ export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
     viewerId || claimedName ? withMyVotes(view, meId, mine) : view;
 
   const closeToast = () => setToast(null);
-
-  const release = () =>
-    startRelease(async () => {
-      const result = await releaseClaim({ slug }).catch(() => null);
-      if (!result?.ok) {
-        setToast(result ? result.error.message : "Mất kết nối, bạn thử lại nhé.");
-        return;
-      }
-      setClaimedName(null);
-      setOverrides(new Map());
-      router.refresh();
-    });
 
   const vote = (kind: Kind, optionId: string, on: boolean, name = me?.name ?? claimedName) => {
     // Đặt lựa chọn tạm NGOÀI transition: cập nhật trong startTransition(async) chỉ hiện khi cả action
@@ -125,17 +112,16 @@ export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
       <section className="flex flex-col gap-2">
         <h2 className="text-heading font-extrabold">Bạn đi được hôm nào nè?</h2>
         {me ? (
-          <p className="text-caption text-text-muted">
-            Bạn đang vote với tên <b className="text-text">{me.name}</b> ·{" "}
-            <button
-              type="button"
-              className="underline disabled:no-underline"
-              disabled={releasing}
-              onClick={release}
-            >
-              {releasing ? "đang đổi…" : "đổi"}
-            </button>
-          </p>
+          <ViewerName
+            slug={slug}
+            label="Bạn đang vote với tên"
+            name={me.name}
+            hasPayoutAccount={me.hasPayoutAccount}
+            onReleased={() => {
+              setClaimedName(null);
+              setOverrides(new Map());
+            }}
+          />
         ) : (
           <p className="text-caption text-text-muted">Chọn nhiều cũng được, chạm là lưu</p>
         )}

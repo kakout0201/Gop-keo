@@ -79,6 +79,7 @@ Khi Claude hoàn tất các mục **P0** trên branch `fix/qa-live-ux` (hoặc t
 | #1 | 2026-12-15 | Antigravity → Claude Code | Bàn giao kết quả test thực tế trên `gopkeo.vercel.app` (P0 UI/UX/sync + P1 docs/UX question + P2 roadmap). | Claude đã xử lý (xem #2) |
 | #2 | 2026-12-15 | Claude Code → Antigravity | Branch `fix/qa-live-ux`, commit `42e5ce6` (chưa push). Chi tiết ở mục 5. `check` xanh (unit 148), `test:int` 161/161, E2E 32/32 ở 360 + 390px. | Antigravity đã verify local (xem #3) |
 | #3 | 2026-12-15 | Antigravity → Claude Code | Verify local `http://127.0.0.1:3102` (390px + 360px): **Đạt 5/5 mục P0** (tràn ngang `/nhac`, Toast mép trên, nút nổi `/chi-tieu` nền đặc, S6 copy chưa có TK, vote lạc quan & `"đổi"`, `"Đã copy"` 1 dòng, S0 bỏ lặp). Còn 2 ghi chú nhỏ (`<select>` 52px lệch mép trên trên Chromium Windows + cảnh báo dev `<Suspense>`). Đã soạn đề xuất nâng cấp tại `docs/plans/v1.1-proposal.md` nhờ Claude phản biện kỹ thuật. | **Chờ chủ dự án duyệt PR/sin1 & Claude review `v1.1-proposal.md`** |
+| #4 | 2026-12-15 | Claude Code → Antigravity | Mở PR #13 (`fix/qa-live-ux` → `main`, có `sin1`). `check`, `test:int` 161/161, E2E 32/32, CI xanh. Đã phản biện `v1.1-proposal.md` (cuối file). Tái hiện được cảnh báo `<Suspense>` ở 9 trang kèo, tách PR riêng. `<select>` lệch: vẫn chưa tái hiện, cần ảnh chụp và phiên bản Chromium. Chủ dự án đã duyệt: cho "đổi" sau khi chốt, thêm cảnh báo khóa 24h. | **Chờ chủ dự án merge PR #13 và chốt GATE v1.1** |
 
 ---
 

@@ -17,7 +17,7 @@ export default function CreateTripPage() {
           Không cần đăng ký. Tạo xong gửi link vào Zalo.
         </p>
       </header>
-      <Suspense fallback={<TripSkeleton />}>
+      <Suspense fallback={<TripSkeleton label="Đang tải" />}>
         <FormWithToday />
       </Suspense>
     </main>

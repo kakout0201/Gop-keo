@@ -29,7 +29,7 @@ export function CopyField({
                 window.setTimeout(() => setCopied(false), 1_500);
               }
             }}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full text-primary-text"
+            className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full whitespace-nowrap text-primary-text"
           >
             {copied ? (
               <span className="text-caption font-extrabold">Đã copy</span>

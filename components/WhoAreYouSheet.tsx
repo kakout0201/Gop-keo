@@ -46,6 +46,7 @@ export function WhoAreYouSheet({
       }
       if (result.ok) {
         setConfirm(null);
+        setNewName("");
         onDone(name);
         return;
       }
@@ -65,6 +66,8 @@ export function WhoAreYouSheet({
         return;
       }
       if (result.ok) {
+        // Sheet vẫn gắn trên trang sau khi đóng: xóa tên để lần mở sau (bấm "đổi") không còn tên cũ.
+        setNewName("");
         onDone(newName.trim());
         return;
       }

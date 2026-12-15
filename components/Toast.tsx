@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-// Thông báo ngắn phía trên thanh tab, tự ẩn sau 2,5 giây.
+// Thông báo ngắn ở mép trên, tự ẩn sau 2,5 giây. Không đặt dưới đáy: nút chính của mọi màn nằm ở đó và sẽ bị che.
 export function Toast({ message, onDone }: { message: string | null; onDone: () => void }) {
   useEffect(() => {
     if (!message) return;
@@ -14,7 +14,7 @@ export function Toast({ message, onDone }: { message: string | null; onDone: () 
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-x-0 bottom-[88px] z-40 mx-auto flex w-fit max-w-[398px] items-center gap-2 rounded-full bg-text px-4 py-2.5 font-bold text-on-primary shadow-[0_6px_18px_rgba(42,29,20,0.25)]"
+      className="pointer-events-none fixed inset-x-0 top-4 z-40 mx-auto flex w-fit max-w-[min(398px,calc(100%-32px))] items-center gap-2 rounded-full bg-text px-4 py-2.5 font-bold text-on-primary shadow-[0_6px_18px_rgba(42,29,20,0.25)]"
     >
       <svg
         aria-hidden="true"

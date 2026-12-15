@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { withMyVotes } from "@/lib/view/optimistic-votes";
+import type { TripView } from "@/lib/view/types";
+
+// Hùng và Tuấn trong kèo; Tuấn đã vote ngày d1.
+const view = {
+  members: [{ id: "hung" }, { id: "tuan" }],
+  dateOptions: [
+    { id: "d1", voterIds: ["tuan"], leading: true },
+    { id: "d2", voterIds: [], leading: false },
+  ],
+  placeOptions: [],
+  voteSummary: { votedCount: 1, memberCount: 2, notVotedIds: ["hung"] },
+} as unknown as TripView;
+const counts = (r: ReturnType<typeof withMyVotes>) => r.dateOptions.map((o) => o.voterIds.length);
+
+describe("withMyVotes", () => {
+  it("chạm phiếu đầu tiên: phiếu, người đang dẫn và số người đã vote đổi ngay", () => {
+    const r = withMyVotes(view, "hung", new Set(["d1", "d2"]));
+    expect(r.dateOptions.map((o) => o.voterIds)).toEqual([["hung", "tuan"], ["hung"]]);
+    expect(r.dateOptions.map((o) => o.leading)).toEqual([true, false]);
+    expect(r.voteSummary).toEqual({ votedCount: 2, memberCount: 2, notVotedIds: [] });
+  });
+
+  it("bỏ phiếu cuối cùng: trở lại chưa vote, không còn ai đang dẫn", () => {
+    const r = withMyVotes(view, "tuan", new Set());
+    expect(counts(r)).toEqual([0, 0]);
+    expect(r.dateOptions.some((o) => o.leading)).toBe(false);
+    expect(r.voteSummary).toEqual({
+      votedCount: 0,
+      memberCount: 2,
+      notVotedIds: ["hung", "tuan"],
+    });
+  });
+
+  it("server đã khớp: không đếm hai lần", () => {
+    const r = withMyVotes(view, "tuan", new Set(["d1"]));
+    expect(counts(r)).toEqual([1, 0]);
+    expect(r.voteSummary).toEqual(view.voteSummary);
+  });
+
+  it("người mới chưa có trong danh sách: tính thêm một người", () => {
+    const r = withMyVotes(view, null, new Set(["d2"]));
+    expect(counts(r)).toEqual([1, 1]);
+    expect(r.voteSummary).toEqual({ votedCount: 2, memberCount: 3, notVotedIds: ["hung"] });
+  });
+});

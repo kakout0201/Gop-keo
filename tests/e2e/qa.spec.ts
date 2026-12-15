@@ -111,6 +111,24 @@ test.describe("@qa ca biên chung", () => {
       expect(text).not.toMatch(/Đổi vai|mật khẩu của bạn|số điện thoại|Đăng ký/);
     }
 
+    // AC-G.2 ở tab "Nhắn riêng từng người" và màn "đã copy": link kèo dài phải tự xuống dòng.
+    const noOverflow = async (where: string) =>
+      expect(
+        await hung.page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+        `tràn ngang ở ${where}`,
+      ).toBeLessThanOrEqual(0);
+    await hung.context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await hung.page.goto(`/k/${slug}/tra-tien/nhac`);
+    await hung.page.getByRole("button", { name: "Copy tin nhắc" }).click();
+    await expect(hung.page.getByText("Nội dung đã copy")).toBeVisible();
+    await noOverflow("tin nhắc đã copy");
+    await hung.page.goto(`/k/${slug}/tra-tien/nhac`);
+    await hung.page.getByRole("radio", { name: "Nhắn riêng từng người" }).click();
+    await expect(hung.page.getByRole("button", { name: "Copy tin cho Khoa" })).toBeVisible();
+    await noOverflow("nhắn riêng từng người");
+
     // XSS: tên hiện đúng chữ, không có <img> được chèn, không có hộp alert.
     await khoa.page.goto(`/k/${slug}/chi-tieu`);
     await expect(khoa.page.getByText(XSS).first()).toBeVisible();

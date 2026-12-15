@@ -8,9 +8,9 @@ export function Skeleton({ className = "" }: { className?: string }) {
   );
 }
 
-export function TripSkeleton() {
+export function TripSkeleton({ label = "Đang tải kèo" }: { label?: string }) {
   return (
-    <div role="status" aria-label="Đang tải kèo" className="flex flex-col gap-3 px-4 py-4">
+    <div role="status" aria-label={label} className="flex flex-col gap-3 px-4 py-4">
       <Skeleton className="h-8 w-2/3" />
       <Skeleton className="h-5 w-1/2" />
       <Skeleton className="h-28 w-full" />

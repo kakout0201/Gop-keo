@@ -74,7 +74,8 @@ export default async function ExpensesPage({ params }: PageProps<"/k/[slug]/chi-
 
       <ActivityList activity={view.activity} />
 
-      <div className="sticky bottom-[84px] z-10 pt-2">
+      {/* Nền đặc tới sát thanh tab (68px): nội dung cuộn qua không lộ ra quanh nút. */}
+      <div className="sticky bottom-[68px] z-10 -mx-4 bg-background px-4 pt-2 pb-4">
         <Link
           href={addHref}
           className="flex h-14 items-center justify-center rounded-full bg-primary text-body font-extrabold text-on-primary"

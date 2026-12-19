@@ -254,15 +254,21 @@ Phần chia tính ở server bằng `splitEqual` (R3); client dùng **cùng hàm
 **`createExpense`** — US-09 · thành viên
 ```ts
 ExpenseInput → { expenseId: string }
+// v1.1 (R3a): ExpenseInput có thêm
+//   fixedShares: z.array(z.object({ memberId: Id, amountVnd: Vnd.min(1) })).max(20).default([])
+//   refine: memberId không trùng và nằm trong splitMemberIds (lỗi ở path fixedShares)
 ```
-Lỗi: `NOT_MEMBER`, `LIMIT_REACHED` (200 khoản). Event `expense_created` (payload.after).
+Lỗi: `NOT_MEMBER`, `LIMIT_REACHED` (200 khoản), `VALIDATION` khi số riêng không khớp số tiền (R3a, kiểm sau quyền,
+`message` là câu R3a, `details.fieldErrors.fixedShares`). Phần chia tính bằng `splitWithFixed`; `p_shares` của hàm
+SQL thêm khóa `fixed` (chữ ký hàm không đổi). Event `expense_created` (payload.after; mỗi share có `fixed`).
 
 **`updateExpense`** — US-11 · người ghi / người trả / người tạo kèo [Q3]
 ```ts
 ExpenseInput.extend({ expenseId: Id, expectedVersion: z.number().int().min(1) })
 → { expenseId: string; version: number }
 ```
-Lỗi: `FORBIDDEN`, `STALE` (version khác → `details.current` là khoản chi hiện tại). Thay toàn bộ
+Lỗi: `FORBIDDEN`, `STALE` (version khác → `details.current` là khoản chi hiện tại, có `fixedShares` từ v1.1), `VALIDATION`
+như `createExpense`. Thay toàn bộ
 `expense_shares`, `version + 1`. Event `expense_updated` (payload.before/after: title, amount, payer, shares).
 
 **`deleteExpense`** — US-11 · như trên

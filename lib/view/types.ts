@@ -58,7 +58,7 @@ export type TripView = {
     amountVnd: number;
     payerId: string;
     version: number;
-    shares: { memberId: string; amountVnd: number }[];
+    shares: { memberId: string; amountVnd: number; fixed?: boolean }[];
     excludedIds: string[];
     edited: boolean;
     canEdit: boolean;

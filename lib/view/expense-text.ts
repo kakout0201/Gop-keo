@@ -98,5 +98,17 @@ export function historyChanges(
       `Chia cho: ${joinNames(before.shares.map((s) => nameOf(s.memberId)))} → ${joinNames(after.shares.map((s) => nameOf(s.memberId)))}`,
     );
   }
+  // R3a: số riêng thêm / bỏ / đổi.
+  const fixedOf = (s: ExpenseSnapshot, id: string) =>
+    s.shares.find((x) => x.memberId === id && x.fixed)?.amountVnd;
+  const text = (v: number | undefined) => (v === undefined ? "không có" : formatVnd(v));
+  const fixedIds = new Set(
+    [...after.shares, ...before.shares].filter((x) => x.fixed).map((x) => x.memberId),
+  );
+  for (const id of fixedIds) {
+    const b = fixedOf(before, id);
+    const a = fixedOf(after, id);
+    if (a !== b) changes.push(`Số riêng của ${nameOf(id)}: ${text(b)} → ${text(a)}`);
+  }
   return changes;
 }

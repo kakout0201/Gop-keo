@@ -54,3 +54,67 @@ export function splitEqual(
     roundingNote: `${note}: ${formatVnd(base)} mỗi người, riêng ${who} ${formatVnd(absorberShare)}.`,
   };
 }
+
+export type FixedShare = Share & { fixed: boolean };
+export type FixedSplitResult = { shares: FixedShare[]; roundingNote: string | null };
+
+// "Nhập số riêng" (PRD R3a, slice 07): người có số riêng trả đúng số đó; phần còn lại chia đều cho những người còn
+// lại theo R3 (splitEqual: người trả chịu phần chênh, người trả có số riêng thì người vào kèo sớm nhất còn lại chịu).
+// Ca người dùng sửa được → { error }; đầu vào sai (Zod đã chặn) → ném RangeError.
+export function splitWithFixed(
+  amountVnd: number,
+  members: readonly { id: MemberId; name: string }[],
+  payerId: MemberId,
+  fixed: ReadonlyMap<MemberId, number>,
+): FixedSplitResult | { error: string } {
+  if (fixed.size === 0) {
+    const eq = splitEqual(amountVnd, members, payerId);
+    return {
+      shares: eq.shares.map((s) => ({ ...s, fixed: false })),
+      roundingNote: eq.roundingNote,
+    };
+  }
+  assertVnd(amountVnd);
+  const ids = new Set(members.map((m) => m.id));
+  let sumFixed = 0;
+  for (const [id, v] of fixed) {
+    if (!ids.has(id)) throw new RangeError("Số riêng của người không được chia");
+    assertVnd(v);
+    if (v <= 0) throw new RangeError("Số riêng phải lớn hơn 0");
+    sumFixed += v;
+  }
+  const rest = amountVnd - sumFixed;
+  const others = members.filter((m) => !fixed.has(m.id));
+  if (rest < 0) {
+    return {
+      error: `Tổng số riêng ${formatVnd(sumFixed)} lớn hơn số tiền ${formatVnd(amountVnd)}.`,
+    };
+  }
+  if (others.length === 0) {
+    if (rest !== 0) {
+      return {
+        error: `Ai cũng có số riêng nên tổng phải bằng ${formatVnd(amountVnd)}, còn thiếu ${formatVnd(rest)}.`,
+      };
+    }
+    return {
+      shares: members.map((m) => ({ memberId: m.id, amountVnd: fixed.get(m.id)!, fixed: true })),
+      roundingNote: null,
+    };
+  }
+  if (rest === 0) {
+    const list = others.map((m) => m.name).join(", ");
+    return {
+      error: `Số riêng đã hết ${formatVnd(amountVnd)}, không còn để chia cho ${list}. Bỏ chọn họ hoặc giảm số riêng.`,
+    };
+  }
+  const split = splitEqual(rest, others, payerId);
+  const eq = new Map(split.shares.map((s) => [s.memberId, s.amountVnd]));
+  return {
+    shares: members.map((m) =>
+      fixed.has(m.id)
+        ? { memberId: m.id, amountVnd: fixed.get(m.id)!, fixed: true }
+        : { memberId: m.id, amountVnd: eq.get(m.id)!, fixed: false },
+    ),
+    roundingNote: split.roundingNote,
+  };
+}

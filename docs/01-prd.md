@@ -125,6 +125,18 @@ Câu thay dòng giữ chỗ ở S7 (E7), hiện **khi chia lẻ**:
 
 Ví dụ 600.000 ₫ chia 7, Tuấn trả: 6 người × 86.000 + Tuấn 84.000 = 600.000.
 
+### R3a. Nhập số riêng (v1.1, slice 07)
+Trong danh sách chia, có thể nhập **số riêng** cho vài người (số nguyên đồng, > 0). Người có số riêng trả đúng số
+đó; phần còn lại (số tiền − tổng số riêng) chia đều cho những người còn lại theo R3. Người trả có số riêng thì
+người chịu chênh là người vào kèo sớm nhất trong nhóm còn lại. Mặc định không có ô số riêng (chia đều một chạm);
+bấm "Có người trả số riêng?" mới hiện. Không lưu được, báo tại ô "Chia cho ai?", khi:
+- tổng số riêng lớn hơn số tiền: "Tổng số riêng X lớn hơn số tiền Y.";
+- còn lại bằng 0 mà vẫn có người chia đều: "Số riêng đã hết Y, không còn để chia cho A, B. Bỏ chọn họ hoặc giảm số riêng.";
+- ai cũng có số riêng mà tổng khác số tiền: "Ai cũng có số riêng nên tổng phải bằng Y, còn thiếu Z."
+
+Ví dụ bia 400.000 ₫ cho Hùng, Tuấn, Mai; Tuấn 2 suất 200.000 → Hùng 100.000, Mai 100.000. Lịch sử sửa có dòng
+"Số riêng của Tuấn: không có → 200.000 ₫". Số dư, gộp nợ vẫn chỉ đọc phần của từng người nên không đổi.
+
 ### R4. Số dư
 Số dư của một người = tổng tiền người đó đã trả cho các khoản chi − tổng phần của người đó.
 Dương = "nhận", âm = "nợ". Tổng số dư cả nhóm luôn bằng 0. Khoản chi đã xóa không tính.

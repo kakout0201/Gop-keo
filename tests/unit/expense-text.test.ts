@@ -219,4 +219,24 @@ describe("lịch sử khoản chi", () => {
     expect(historyChanges(snap(), null, nameOf)).toEqual([]);
     expect(historyChanges(snap(), snap(), nameOf)).toEqual([]);
   });
+
+  it("số riêng (R3a): thêm, đổi, bỏ", () => {
+    const fixedHung = (v: number) => [
+      { memberId: "hung", amountVnd: v, fixed: true },
+      { memberId: "mai", amountVnd: 600_000 - v, fixed: false },
+    ];
+    expect(historyChanges(snap(), snap({ shares: fixedHung(200_000) }), nameOf).map(norm)).toEqual([
+      "Số riêng của Hùng: không có → 200.000 ₫",
+    ]);
+    expect(
+      historyChanges(
+        snap({ shares: fixedHung(200_000) }),
+        snap({ shares: fixedHung(250_000) }),
+        nameOf,
+      ).map(norm),
+    ).toEqual(["Số riêng của Hùng: 200.000 ₫ → 250.000 ₫"]);
+    expect(historyChanges(snap({ shares: fixedHung(200_000) }), snap(), nameOf).map(norm)).toEqual([
+      "Số riêng của Hùng: 200.000 ₫ → không có",
+    ]);
+  });
 });

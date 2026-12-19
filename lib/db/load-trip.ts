@@ -47,7 +47,12 @@ export type ExpenseRow = {
   created_at: string;
   updated_at: string;
 };
-export type ShareRow = { expense_id: string; member_id: string; amount_vnd: number };
+export type ShareRow = {
+  expense_id: string;
+  member_id: string;
+  amount_vnd: number;
+  fixed: boolean;
+};
 export type PaymentRow = {
   id: string;
   from_member_id: string;
@@ -139,7 +144,7 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
       .is("deleted_at", null)
       .order("created_at", { ascending: true })
       .returns<ExpenseRow[]>(),
-    byTrip<ShareRow>("expense_shares", "expense_id, member_id, amount_vnd"),
+    byTrip<ShareRow>("expense_shares", "expense_id, member_id, amount_vnd, fixed"),
     byTrip<PaymentRow>(
       "payments",
       "id, from_member_id, to_member_id, amount_vnd, method, recorded_by_member_id, created_at, voided_at, voided_by_member_id, void_reason",

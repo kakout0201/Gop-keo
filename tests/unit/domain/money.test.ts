@@ -131,7 +131,7 @@ describe("splitEqual (PRD R3)", () => {
           }
         },
       ),
-      { numRuns: 2_000 },
+      { numRuns: 5_000 },
     );
   });
 });
@@ -188,7 +188,7 @@ describe("computeBalances (PRD R4)", () => {
           expect(total).toBe(0);
         },
       ),
-      { numRuns: 1_000 },
+      { numRuns: 5_000 },
     );
   });
 });

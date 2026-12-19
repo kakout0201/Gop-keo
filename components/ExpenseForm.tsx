@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { createExpense, deleteExpense, updateExpense } from "@/lib/actions/expenses";
 import { formatVnd } from "@/lib/domain/money";
 import { splitEqual } from "@/lib/domain/split";
@@ -67,6 +67,8 @@ export function ExpenseForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // id riêng mỗi form: Next giữ trang trước (ẩn) trong DOM, id cố định làm nhãn trỏ nhầm sang form ẩn.
+  const uid = useId();
   const [pending, startTransition] = useTransition();
 
   const amount = parseAmount(amountText);
@@ -198,18 +200,18 @@ export function ExpenseForm({
       {banner ? <ErrorBanner message={banner} /> : null}
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="expense-amount" className="font-extrabold">
+        <label htmlFor={`${uid}expense-amount`} className="font-extrabold">
           Số tiền
         </label>
         <div className="relative">
           <input
-            id="expense-amount"
+            id={`${uid}expense-amount`}
             inputMode="numeric"
             autoComplete="off"
             value={amountText}
             onChange={(e) => onAmount(e.target.value)}
             aria-invalid={errors.amount ? true : undefined}
-            aria-describedby={errors.amount ? "expense-amount-error" : undefined}
+            aria-describedby={errors.amount ? `${uid}expense-amount-error` : undefined}
             placeholder="0"
             className={`${inputClass(errors.amount)} h-16 pr-12 text-[30px] font-extrabold tabular-nums`}
           />
@@ -221,18 +223,18 @@ export function ExpenseForm({
           </span>
         </div>
         {errors.amount ? (
-          <p id="expense-amount-error" className="text-caption font-bold text-danger">
+          <p id={`${uid}expense-amount-error`} className="text-caption font-bold text-danger">
             {errors.amount}
           </p>
         ) : null}
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="expense-title" className="font-extrabold">
+        <label htmlFor={`${uid}expense-title`} className="font-extrabold">
           Cho việc gì
         </label>
         <input
-          id="expense-title"
+          id={`${uid}expense-title`}
           value={title}
           maxLength={60}
           onChange={(e) => {
@@ -240,23 +242,23 @@ export function ExpenseForm({
             setErrors((x) => ({ ...x, title: undefined }));
           }}
           aria-invalid={errors.title ? true : undefined}
-          aria-describedby={errors.title ? "expense-title-error" : undefined}
+          aria-describedby={errors.title ? `${uid}expense-title-error` : undefined}
           placeholder="Ví dụ: Bia, Homestay"
           className={`${inputClass(errors.title)} h-[52px]`}
         />
         {errors.title ? (
-          <p id="expense-title-error" className="text-caption font-bold text-danger">
+          <p id={`${uid}expense-title-error`} className="text-caption font-bold text-danger">
             {errors.title}
           </p>
         ) : null}
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="expense-payer" className="font-extrabold">
+        <label htmlFor={`${uid}expense-payer`} className="font-extrabold">
           Ai đã trả?
         </label>
         <select
-          id="expense-payer"
+          id={`${uid}expense-payer`}
           value={payerId}
           onChange={(e) => setPayerId(e.target.value)}
           className={`${inputClass()} h-[52px] font-bold`}
@@ -271,11 +273,11 @@ export function ExpenseForm({
 
       <fieldset
         className="flex flex-col gap-2"
-        aria-labelledby="expense-split-label"
-        aria-describedby={errors.split ? "expense-split-error" : undefined}
+        aria-labelledby={`${uid}expense-split-label`}
+        aria-describedby={errors.split ? `${uid}expense-split-error` : undefined}
       >
         <div className="flex items-center justify-between">
-          <span id="expense-split-label" className="font-extrabold">
+          <span id={`${uid}expense-split-label`} className="font-extrabold">
             Chia cho ai?
           </span>
           <button
@@ -322,7 +324,7 @@ export function ExpenseForm({
           })}
         </div>
         {errors.split ? (
-          <p id="expense-split-error" className="text-caption font-bold text-danger">
+          <p id={`${uid}expense-split-error`} className="text-caption font-bold text-danger">
             {errors.split}
           </p>
         ) : null}
@@ -373,9 +375,9 @@ export function ExpenseForm({
         <BottomSheet
           open={confirmDelete}
           onClose={() => setConfirmDelete(false)}
-          labelledBy="delete-title"
+          labelledBy={`${uid}delete-title`}
         >
-          <h2 id="delete-title" className="text-heading font-extrabold">
+          <h2 id={`${uid}delete-title`} className="text-heading font-extrabold">
             Xóa khoản {title.trim() || initial.title}?
           </h2>
           <p className="text-text-muted">

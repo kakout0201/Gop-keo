@@ -258,6 +258,13 @@ Màn tiền không dùng "nè/nha".
 Tin sửa được trước khi copy; sửa không lưu lại. Copy xong: "Đã copy. Mở Zalo và dán vào nhóm."
 Nút "Gửi vào Zalo" ở S2 dùng chia sẻ của hệ điều hành (Web Share) nếu có; không có thì copy.
 
+### R14. Ảnh tổng kết kèo (v1.1, slice 09, US-27)
+- S8 (đã có khoản chi): nút "Ảnh tổng kết" mở sheet có ảnh PNG dọc (rộng 1440 px, tối thiểu 3:4, Nunito) vẽ bằng
+  `<canvas>` ngay trên máy, hiện bằng `<img>` (chạm giữ để lưu trong Zalo) và nút "Lưu ảnh" (tải `gopkeo-tong-ket.png`).
+- Nội dung: tên kèo; "Đã chốt: {ngày} · {chỗ}" nếu đã chốt; "Tổng chi: x ₫ · n khoản"; mỗi người một dòng
+  "Đã chi a ₫" và "Nhận b ₫" / "Trả b ₫" / "Không nợ ai"; "Đã trả x/y lần chuyển"; "Lập lúc HH:MM d/M · Góp Kèo".
+- **Không** có số tài khoản, tên chủ tài khoản, link kèo hay slug (ảnh bị chuyển tiếp ra ngoài nhóm). Tên dài cắt "…".
+
 ## 5. Màn hình và trạng thái
 Bố cục, câu chữ, màu theo prototype ([design/screens/README.md](design/screens/README.md)). Trạng thái
 trống/đang tải/lỗi theo nội dung wireframe, vẽ lại theo tokens.

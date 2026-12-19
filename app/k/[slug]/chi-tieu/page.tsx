@@ -5,8 +5,10 @@ import { BalanceList } from "@/components/BalanceList";
 import { ChangesBanner } from "@/components/ChangesBanner";
 import { ExpenseRow } from "@/components/ExpenseRow";
 import { FlashToast } from "@/components/FlashToast";
+import { SummaryImage } from "@/components/SummaryImage";
 import { formatVnd } from "@/lib/domain/money";
 import { getTripView } from "@/lib/view/get-trip-view";
+import { summaryData } from "@/lib/view/summary-image";
 
 // S8 Tab Chi tiêu (US-10, US-11, P10, P11): banner thay đổi, khoản chi, số dư từng người, hoạt động.
 export default async function ExpensesPage({ params }: PageProps<"/k/[slug]/chi-tieu">) {
@@ -69,6 +71,10 @@ export default async function ExpensesPage({ params }: PageProps<"/k/[slug]/chi-
             </ul>
           </section>
           <BalanceList balances={view.balances} nameOf={nameOf} viewerId={viewerId} />
+          <SummaryImage
+            data={summaryData(view, new Date().toISOString())}
+            fileName="gopkeo-tong-ket.png"
+          />
         </>
       )}
 

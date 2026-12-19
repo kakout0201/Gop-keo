@@ -115,6 +115,25 @@ test.describe("@live-ux lỗi từ test thật", () => {
     const copied = khoa.getByText("Đã copy", { exact: true });
     await expect(copied).toBeVisible();
     expect(await copied.evaluate((el) => el.getClientRects().length)).toBe(1);
+
+    // AC-04.10: "đổi" có cả sau khi chốt. Chưa nhập TK → đổi luôn, không hỏi.
+    await khoa.goto(`/k/${slug}`);
+    await expect(khoa.getByText(/Bạn đang xem với tên\s*Khoa/)).toBeVisible();
+    await khoa.getByRole("button", { name: "đổi", exact: true }).click();
+    await expect(khoa.getByRole("button", { name: "Xem mình nợ bao nhiêu" })).toBeVisible();
+
+    // AC-23.7: đã nhập TK → báo trước khóa 24 giờ; "Thôi" thì giữ tên.
+    await hung.goto(`/k/${slug}`);
+    await hung.getByRole("button", { name: "đổi", exact: true }).click();
+    const warning = hung.getByRole("dialog", { name: "Đổi sang tên khác?" });
+    await expect(warning).toContainText("phải đợi 24 giờ");
+    await warning.getByRole("button", { name: "Thôi" }).click();
+    await expect(warning).toHaveCount(0);
+    await hung.reload();
+    await expect(hung.getByText(/Bạn đang xem với tên\s*Hùng/)).toBeVisible();
+    await hung.getByRole("button", { name: "đổi", exact: true }).click();
+    await warning.getByRole("button", { name: "Đổi tên" }).click();
+    await expect(hung.getByRole("button", { name: "Xem mình nợ bao nhiêu" })).toBeVisible();
   });
 
   test("mạng chậm: số phiếu đổi ngay khi chạm; 'đổi' báo đang xử lý và sheet không giữ tên cũ", async ({

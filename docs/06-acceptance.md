@@ -53,6 +53,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-04.9** Given Nam vào kèo lúc 20:00, Then trong 48 giờ avatar Nam có nhãn "mới" ở mọi chỗ (S3, S4, S7, S8, S10,
   S11); sau 48 giờ nhãn mất. Người tạo kèo không bao giờ có nhãn.
 - **AC-04.8** Given kèo đã đủ 20 người [Q10], When gõ tên mới, Then báo "Kèo đã đủ 20 người."
+- **AC-04.10** Given kèo đã chốt và máy đã chọn tên Khoa, Then S6 có dòng "Bạn đang xem với tên Khoa · đổi"; bấm "đổi"
+  thì máy trở lại chưa chọn tên.
 
 ### US-05 Ai chưa vote
 - **AC-05.1** Given 6/7 đã vote, Then người tạo thấy "Bạn rủ · 6/7 đã vote · còn Khoa".
@@ -226,6 +228,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   một máy mới lúc 09:30 25/11, hãy hỏi lại Nam trong Zalo trước khi chuyển."; sau 48 giờ cảnh báo mất.
 - **AC-23.5** Then hoạt động của kèo (cả người chưa chọn tên) có "Hùng vừa lưu tài khoản nhận tiền (MB Bank)"
   hoặc "Hùng vừa xóa tài khoản nhận tiền", không có số TK.
+- **AC-23.7** Given Hùng đã nhập tài khoản, When bấm "đổi", Then app hỏi "Đổi sang tên khác?" và báo chọn lại tên Hùng
+  phải đợi 24 giờ mới đổi được tài khoản; "Thôi" thì giữ tên. Người chưa nhập tài khoản: đổi luôn, không hỏi.
 
 ## D. Chung (mọi màn)
 - **AC-G.1** Chấm đỏ không bao giờ hiện trên tab đang mở (E3).

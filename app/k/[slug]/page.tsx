@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PinnedSummary } from "@/components/PinnedSummary";
 import { ProgressCard } from "@/components/ProgressCard";
 import { ReopenVoting } from "@/components/ReopenVoting";
+import { ViewerName } from "@/components/ViewerName";
 import { ViewMyDebtButton } from "@/components/ViewMyDebtButton";
 import { VoteBoard } from "@/components/VoteBoard";
 import { formatVnd } from "@/lib/domain/money";
@@ -41,6 +42,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
   }
 
   const creator = view.members.find((m) => m.id === view.creatorMemberId);
+  const me = view.members.find((m) => m.id === view.viewer.memberId);
   const who = view.viewer.isCreator ? "Bạn" : (creator?.name ?? "");
   const justClosed = (await searchParams)["da-chot"] === "1";
   const nameOf = (id: string) => view.members.find((m) => m.id === id)?.name ?? "Ai đó";
@@ -62,6 +64,14 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
         <p className="text-caption text-text-muted">
           {who} rủ · {view.members.length} người
         </p>
+        {me ? (
+          <ViewerName
+            slug={slug}
+            label="Bạn đang xem với tên"
+            name={me.name}
+            hasPayoutAccount={me.hasPayoutAccount}
+          />
+        ) : null}
       </header>
       <PinnedSummary view={view} />
       {view.expenses.length === 0 ? (

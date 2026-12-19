@@ -20,7 +20,7 @@ export function applyExpenses(view: TripView, bundle: TripBundle, ctx: ViewConte
     payerId: e.payer_member_id,
     shares: bundle.shares
       .filter((s) => s.expense_id === e.id)
-      .map((s) => ({ memberId: s.member_id, amountVnd: Number(s.amount_vnd) }))
+      .map((s) => ({ memberId: s.member_id, amountVnd: Number(s.amount_vnd), fixed: s.fixed }))
       .sort((a, b) => byOrder(a.memberId, b.memberId)),
   }));
 
@@ -89,10 +89,12 @@ function toSnapshot(v: unknown): ExpenseSnapshot | null {
   if (typeof title !== "string" || typeof amountVnd !== "number" || typeof payerId !== "string")
     return null;
   if (!Array.isArray(shares)) return null;
-  const parsed = shares.filter(
-    (s): s is { memberId: string; amountVnd: number } =>
-      isRecord(s) && typeof s.memberId === "string" && typeof s.amountVnd === "number",
-  );
+  const parsed = shares
+    .filter(
+      (s): s is { memberId: string; amountVnd: number; fixed?: unknown } =>
+        isRecord(s) && typeof s.memberId === "string" && typeof s.amountVnd === "number",
+    )
+    .map((s) => ({ memberId: s.memberId, amountVnd: s.amountVnd, fixed: s.fixed === true }));
   return { title, amountVnd, payerId, shares: parsed };
 }
 

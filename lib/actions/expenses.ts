@@ -7,10 +7,11 @@ import { loadTripContext, runAction, type TripContext } from "@/lib/actions/cont
 import { db } from "@/lib/db/client";
 import { callRpc } from "@/lib/db/rpc";
 import { can } from "@/lib/domain/permissions";
-import { splitEqual } from "@/lib/domain/split";
+import { splitWithFixed } from "@/lib/domain/split";
 import { ExpenseTitle, Id, Slug, Vnd } from "@/lib/schemas";
 
-// Chi tiêu (04-contracts §3.4, PRD R3 R9 R10). Phần chia tính ở server bằng splitEqual, cùng hàm S7 dùng để xem trước.
+// Chi tiêu (04-contracts §3.4, PRD R3 R3a R9 R10). Phần chia tính ở server bằng splitWithFixed, cùng hàm S7 dùng
+// để xem trước.
 
 const ExpenseFields = {
   slug: Slug,
@@ -25,13 +26,29 @@ const ExpenseFields = {
     .min(1, "Chọn ít nhất 1 người để chia")
     .max(20)
     .refine((ids) => new Set(ids).size === ids.length, "Danh sách chia bị trùng"),
+  // R3a: số riêng của vài người trong danh sách chia; không gửi = chia đều.
+  fixedShares: z
+    .array(
+      z.object({ memberId: Id, amountVnd: Vnd.min(1, "Số riêng phải lớn hơn 0").max(500_000_000) }),
+    )
+    .max(20)
+    .default([]),
 };
-const ExpenseInput = z.object(ExpenseFields);
-const UpdateInput = z.object({
-  ...ExpenseFields,
-  expenseId: Id,
-  expectedVersion: z.number().int().min(1),
-});
+// Số riêng chỉ cho người được chia, mỗi người một số.
+const fixedInSplit = (d: { splitMemberIds: string[]; fixedShares: { memberId: string }[] }) => {
+  const chosen = new Set(d.splitMemberIds);
+  const ids = d.fixedShares.map((f) => f.memberId);
+  return new Set(ids).size === ids.length && ids.every((id) => chosen.has(id));
+};
+const fixedError = { message: "Số riêng chỉ cho người được chia", path: ["fixedShares"] };
+const ExpenseInput = z.object(ExpenseFields).refine(fixedInSplit, fixedError);
+const UpdateInput = z
+  .object({
+    ...ExpenseFields,
+    expenseId: Id,
+    expectedVersion: z.number().int().min(1),
+  })
+  .refine(fixedInSplit, fixedError);
 const DeleteInput = z.object({
   slug: Slug,
   expenseId: Id,
@@ -72,18 +89,29 @@ async function loadExpense(tripId: string, expenseId: string) {
     : null;
 }
 
-// Phần chia theo thứ tự vào kèo; null nếu có id không thuộc kèo (→ TRIP_NOT_FOUND, không tiết lộ kèo khác).
+// Phần chia theo thứ tự vào kèo; null nếu có id không thuộc kèo (→ TRIP_NOT_FOUND, không tiết lộ kèo khác);
+// { error } nếu số riêng không khớp số tiền (R3a).
 function sharesFor(
   members: MemberLite[],
-  input: { amountVnd: number; payerId: string; splitMemberIds: string[] },
+  input: {
+    amountVnd: number;
+    payerId: string;
+    splitMemberIds: string[];
+    fixedShares: { memberId: string; amountVnd: number }[];
+  },
 ) {
   const byId = new Map(members.map((m) => [m.id, m]));
   if (!byId.has(input.payerId)) return null;
   if (input.splitMemberIds.some((id) => !byId.has(id))) return null;
   const chosen = new Set(input.splitMemberIds);
   const split = members.filter((m) => chosen.has(m.id));
-  return splitEqual(input.amountVnd, split, input.payerId).shares;
+  const fixed = new Map(input.fixedShares.map((f) => [f.memberId, f.amountVnd]));
+  const result = splitWithFixed(input.amountVnd, split, input.payerId, fixed);
+  return "error" in result ? result : result.shares;
 }
+
+const splitFail = <T>(error: string): ActionResult<T> =>
+  fail("VALIDATION", error, { fieldErrors: { fixedShares: [error] } });
 
 function rpcFail<T>(result: { code: string } & Record<string, unknown>): ActionResult<T> {
   switch (result.code) {
@@ -114,6 +142,8 @@ export async function createExpense(input: unknown): Promise<ActionResult<{ expe
     if (!ctx.deviceId || !ctx.memberId) return fail("NOT_MEMBER");
     if (!can("createExpense", permissionCtx(ctx))) return fail("FORBIDDEN");
 
+    if ("error" in shares) return splitFail(shares.error); // sau kiểm quyền: 04-contracts §1
+
     const result = await callRpc<{ expense_id: string }>("app_create_expense", {
       p_trip_id: ctx.trip.id,
       p_device_id: ctx.deviceId,
@@ -143,6 +173,8 @@ export async function updateExpense(
     if (!can("editExpense", { ...permissionCtx(ctx), expense })) {
       return fail("FORBIDDEN", FORBIDDEN_MESSAGE);
     }
+
+    if ("error" in shares) return splitFail(shares.error); // sau kiểm quyền: 04-contracts §1
 
     const result = await callRpc<{ expense_id: string; version: number }>("app_update_expense", {
       p_trip_id: ctx.trip.id,

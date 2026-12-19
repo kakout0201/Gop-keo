@@ -8,7 +8,7 @@ export type Member = {
   joinOrder: number; // 1 = người tạo kèo
 };
 
-export type Share = { memberId: MemberId; amountVnd: number };
+export type Share = { memberId: MemberId; amountVnd: number; fixed?: boolean }; // fixed: số riêng (R3a)
 
 export type Expense = {
   id: string;

@@ -11,11 +11,13 @@ export function PickNameFirst({
   members,
   purpose = "expense",
   text = "Chọn tên của bạn trước để ghi khoản chi. Không cần mật khẩu.",
+  suggestedName,
 }: {
   slug: string;
   members: (AvatarMember & { id: string })[];
   purpose?: "expense" | "debt";
   text?: string;
+  suggestedName?: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(true);
@@ -35,6 +37,7 @@ export function PickNameFirst({
         slug={slug}
         members={members}
         purpose={purpose}
+        suggestedName={suggestedName}
         onDone={() => {
           setOpen(false);
           router.refresh();

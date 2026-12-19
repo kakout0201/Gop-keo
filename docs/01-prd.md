@@ -258,6 +258,15 @@ Màn tiền không dùng "nè/nha".
 Tin sửa được trước khi copy; sửa không lưu lại. Copy xong: "Đã copy. Mở Zalo và dán vào nhóm."
 Nút "Gửi vào Zalo" ở S2 dùng chia sẻ của hệ điều hành (Web Share) nếu có; không có thì copy.
 
+### R13. Tạo kèo mới với nhóm này (v1.1, slice 08, US-26)
+- S6 (kèo đã chốt), máy đã chọn tên: link "Tạo kèo mới với nhóm này" → `/tao?tu=<slug>`.
+- `/tao?tu=<slug>`: chỉ khi máy này là thành viên kèo cũ thì ô "Tên của bạn" điền sẵn tên của mình ở kèo cũ và hiện
+  "Rủ lại nhóm cũ: {tên những người còn lại}" + "Tạo xong, gửi link vào đúng nhóm Zalo cũ…". Không phải thành viên
+  thì bỏ qua `tu`, không báo gì, không lộ tên.
+- Không tạo sẵn thành viên ở kèo mới, không chép số tài khoản, không gắn máy vào tên của ai (không đổi DB).
+- Bất kỳ kèo nào: máy chưa chọn tên ở kèo đó mà đã từng chọn tên ở kèo khác → ô "Tên của bạn" trong hộp "Bạn là ai?"
+  điền sẵn tên gần nhất máy đó đã dùng (sửa được). Chỉ là gợi ý của chính máy đó.
+
 ## 5. Màn hình và trạng thái
 Bố cục, câu chữ, màu theo prototype ([design/screens/README.md](design/screens/README.md)). Trạng thái
 trống/đang tải/lỗi theo nội dung wireframe, vẽ lại theo tokens.

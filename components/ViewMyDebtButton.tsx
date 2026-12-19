@@ -9,9 +9,11 @@ import type { AvatarMember } from "@/components/MemberAvatar";
 export function ViewMyDebtButton({
   slug,
   members,
+  suggestedName,
 }: {
   slug: string;
   members: (AvatarMember & { id: string })[];
+  suggestedName?: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -30,6 +32,7 @@ export function ViewMyDebtButton({
         slug={slug}
         members={members}
         purpose="debt"
+        suggestedName={suggestedName}
         onDone={() => {
           setOpen(false);
           router.push(`/k/${slug}/tra-tien`);

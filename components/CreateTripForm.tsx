@@ -22,10 +22,19 @@ const label = "text-caption font-extrabold";
 
 // S1 Tạo kèo (US-01): tên kèo, tên mình, ngày (lịch nhiều ngày), 0–6 chỗ. Lỗi giữ nguyên dữ liệu đã nhập.
 // Có `edit` → chế độ sửa kèo (US-08): bỏ ngày/chỗ thì lựa chọn và phiếu của nó mất.
-export function CreateTripForm({ minDate, edit }: { minDate: string; edit?: EditTrip }) {
+// `from` (slice 08, "Tạo kèo mới với nhóm này"): tên của tôi ở kèo cũ để điền sẵn, và tên những người còn lại.
+export function CreateTripForm({
+  minDate,
+  edit,
+  from,
+}: {
+  minDate: string;
+  edit?: EditTrip;
+  from?: { myName: string; others: string[] };
+}) {
   const router = useRouter();
   const [title, setTitle] = useState(edit?.title ?? "");
-  const [name, setName] = useState("");
+  const [name, setName] = useState(from?.myName ?? "");
   const [days, setDays] = useState<Set<string>>(new Set(edit?.days));
   const [places, setPlaces] = useState<PlaceDraft[]>(
     edit?.places.map((p) => ({
@@ -113,6 +122,15 @@ export function CreateTripForm({ minDate, edit }: { minDate: string; edit?: Edit
         />
         {fieldError("title")}
       </label>
+      {from && from.others.length > 0 ? (
+        <div className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-3">
+          <p className="font-extrabold">Rủ lại nhóm cũ: {from.others.join(", ")}</p>
+          <p className="text-caption text-text-muted">
+            Tạo xong, gửi link vào đúng nhóm Zalo cũ. Ai đã chọn tên ở kèo trước thì mở link sẽ thấy
+            tên mình điền sẵn.
+          </p>
+        </div>
+      ) : null}
       {edit ? null : (
         <label className="flex flex-col gap-1.5">
           <span className={label}>Tên của bạn</span>

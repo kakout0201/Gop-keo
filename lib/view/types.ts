@@ -22,7 +22,8 @@ export type TripView = {
     createdAt: string;
     closed?: { dateOptionId: string; placeOptionId: string | null; closedAt: string };
   };
-  viewer: { memberId: string | null; isCreator: boolean };
+  // suggestedName (slice 08): máy chưa chọn tên ở kèo này → tên máy đã dùng ở kèo khác, để điền sẵn ô "Tên của bạn".
+  viewer: { memberId: string | null; isCreator: boolean; suggestedName?: string };
   moneyVersion: number;
   creatorMemberId: string;
   members: {

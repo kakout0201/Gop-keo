@@ -52,6 +52,7 @@ test.describe("@slice08 tạo kèo mới với nhóm này", () => {
     await tp.goto(`/k/${slug2}`);
     await tp.getByRole("checkbox").first().click();
     await expect(tp.getByLabel("Tên của bạn")).toHaveValue("Tuấn");
+    await expect(tp.getByText("Gợi ý từ máy này, sửa nếu không phải bạn.")).toBeVisible();
     await tp.getByRole("button", { name: "Vào kèo" }).click();
     await expect(tp.getByText(/Bạn đang vote với tên\s*Tuấn/)).toBeVisible();
 

@@ -38,5 +38,5 @@ async function FormWithToday({
   const from = me
     ? { myName: me.name, others: old!.members.filter((m) => m.id !== me.id).map((m) => m.name) }
     : undefined;
-  return <CreateTripForm minDate={todayVn()} from={from} />;
+  return <CreateTripForm key={tu ? String(tu) : ""} minDate={todayVn()} from={from} />;
 }

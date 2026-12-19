@@ -47,6 +47,13 @@ describe("gợi ý tên (slice 08)", () => {
     expect((await getTripView(a.trip.slug))!.viewer.suggestedName).toBeUndefined();
   });
 
+  it("tên gợi ý đã có người dùng ở kèo này → không gợi ý (tránh 'Bạn là X này à?')", async () => {
+    const a = await crew(["Hùng", "Tuấn"]);
+    const b = await crew(["Lan", "Tuấn"]);
+    actAs(a, "Tuấn");
+    expect((await getTripView(b.trip.slug))!.viewer.suggestedName).toBeUndefined();
+  });
+
   it("lấy tên của lần chọn gần nhất", async () => {
     const a = await crew(["Hùng", "Tuấn"]);
     const b = await crew(["Lan"]);

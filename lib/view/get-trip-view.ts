@@ -25,7 +25,8 @@ export const getTripView = cache(async (slug: string): Promise<TripView | null> 
   });
   if (device && !link) {
     const name = await lastNameOnDevice(device.id);
-    if (name) view.viewer.suggestedName = name;
+    // Tên đã có người dùng ở kèo này (vd. vừa bấm "đổi") thì không gợi ý, tránh dẫn tới "Bạn là X này à?".
+    if (name && !view.members.some((m) => m.name === name)) view.viewer.suggestedName = name;
   }
   return view;
 });

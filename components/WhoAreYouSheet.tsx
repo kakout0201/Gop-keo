@@ -159,6 +159,11 @@ export function WhoAreYouSheet({
                 autoComplete="given-name"
                 className="h-12 rounded-input border-[1.5px] border-border-strong px-4 text-body outline-none focus:border-primary"
               />
+              {suggestedName && newName === suggestedName ? (
+                <span className="text-caption text-text-muted">
+                  Gợi ý từ máy này, sửa nếu không phải bạn.
+                </span>
+              ) : null}
             </label>
             <button
               type="submit"

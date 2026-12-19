@@ -34,6 +34,7 @@ export function ViewerName({
         setError(result ? result.error.message : "Mất kết nối, bạn thử lại nhé.");
         return;
       }
+      setAsking(false); // đóng hộp ngay, không đợi refresh xong mới unmount (mạng chậm)
       onReleased?.();
       router.refresh();
     });

@@ -252,7 +252,8 @@ test.describe("@slice04 chi tiêu", () => {
     await expect(hung.page.getByLabel("Số tiền")).toHaveValue(/600[.]?000/);
 
     // Máy A (Tuấn) lưu trước: 900.000.
-    await tuan.page.getByLabel("Số tiền").fill("900000");
+    // Next giữ trang "Thêm khoản chi" vừa dùng (ẩn) trong DOM: chỉ tìm ô trong trang đang hiện.
+    await tuan.page.locator("main:visible").getByLabel("Số tiền").fill("900000");
     await tuan.page.getByRole("button", { name: "Lưu khoản chi" }).click();
     await tuan.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
 
@@ -264,5 +265,18 @@ test.describe("@slice04 chi tiêu", () => {
     await expect(hung.page.getByLabel("Số tiền")).toHaveValue(/900[.]?000/);
 
     for (const d of [hung, tuan]) await d.context.close();
+  });
+
+  test("lưu xong mở lại 'Thêm khoản chi' bằng nút thì form trống, không giữ số vừa nhập", async ({
+    browser,
+  }) => {
+    const hung = await createTripAsHung(browser);
+    await addExpense(hung.page, hung.slug, { amount: "600000", title: "Bia" });
+    await hung.page.getByRole("link", { name: "Thêm khoản chi" }).click();
+    const form = hung.page.locator("main:visible");
+    await expect(form.getByRole("heading", { name: "Thêm khoản chi" })).toBeVisible();
+    await expect(form.getByLabel("Số tiền")).toHaveValue("");
+    await expect(form.getByLabel("Cho việc gì")).toHaveValue("");
+    await hung.context.close();
   });
 });

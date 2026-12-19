@@ -14,6 +14,12 @@ vi.mock("next/headers", () => ({
   headers: async () => fakeHeaders(),
 }));
 
+// Test gọi thẳng getTripView, không có request của Next: connection() không làm gì.
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  connection: async () => {},
+}));
+
 vi.mock("next/cache", () => ({
   revalidatePath: () => {},
   revalidateTag: () => {},

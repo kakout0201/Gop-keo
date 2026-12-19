@@ -36,6 +36,7 @@ export default async function EditExpensePage({ params }: PageProps<"/k/[slug]/c
       />
       {editable ? (
         <ExpenseForm
+          key={expense.version} // khoản đã sửa ở nơi khác: dựng lại form theo số mới, không giữ state cũ
           slug={slug}
           members={view.members}
           viewerId={viewerId}

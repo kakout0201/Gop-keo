@@ -98,6 +98,9 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
 - (Slice 05) axe `definition-list`: trong `<dl>` mọi thứ (kể cả nút copy) phải nằm trong `<dt>`/`<dd>`.
 - (Slice 05) Component đọc localStorage khi khởi tạo: bọc `dynamic(..., { ssr: false })` trong một component client.
 - (Slice 06) `sort()` mặc định xếp chữ hoa trước chữ thường ("STALE" < "ok"): so mã kết quả bằng đếm, không bằng vị trí.
+- (Sau v1.0) Next 16 giữ trang đã mở (ẩn, `display:none`) cùng state khi chuyển trang: form phải có `key` theo dữ liệu, id
+  dùng `useId`; Playwright `getByLabel` thấy cả bản ẩn → khoanh vùng `main:visible`. Mỗi đoạn route có trang cần
+  `loading.tsx` riêng, Suspense ở layout không phủ khi chuyển trong kèo.
 
 ## Cộng tác với Antigravity
 - File bàn giao chung: `docs/HANDOFF.md` (đọc khi bắt đầu phiên làm việc sửa lỗi/nâng cấp cùng Antigravity).

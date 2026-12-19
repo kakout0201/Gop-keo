@@ -18,7 +18,14 @@ export default async function AddExpensePage({ params }: PageProps<"/k/[slug]/ch
         subtitle={view.trip.title}
       />
       {viewerId ? (
-        <ExpenseForm slug={slug} members={view.members} viewerId={viewerId} initial={null} />
+        // key: Next giữ trang đã mở (ẩn) cùng state; số liệu tiền đổi (vừa lưu khoản này) thì form mới trống.
+        <ExpenseForm
+          key={view.moneyVersion}
+          slug={slug}
+          members={view.members}
+          viewerId={viewerId}
+          initial={null}
+        />
       ) : (
         <PickNameFirst slug={slug} members={view.members} />
       )}

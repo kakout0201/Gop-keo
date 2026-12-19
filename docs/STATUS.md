@@ -8,6 +8,15 @@ Chủ dự án giao **toàn quyền** (2026-12-05; nhắc lại 2026-12-14: "t�
 từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm được (điện thoại thật, app ngân hàng) vẫn ghi ở
 "Đang chờ chủ dự án"; GATE tay được ghi lại là **chưa kiểm chứng** và không chặn slice sau.
 
+### Sau v1.0 — vá theo QA của Antigravity (2026-12-15 → 2026-12-19)
+- PR #13 (UX live, `sin1`) và PR #14 (đổi tên sau khi chốt, báo khóa 24 giờ) đã merge; production ghi nhanh hơn 3–4 lần
+  theo đo của Antigravity (docs/HANDOFF.md vòng #6).
+- Branch `fix/suspense-chuyen-tab` (PR mới): hết cảnh báo `<Suspense>` ở 10 trang kèo; sửa lỗi có sẵn trên production
+  "Thêm khoản chi" giữ số cũ sau khi lưu (Next 16 giữ trang cũ ẩn cùng state, sửa bằng `key={moneyVersion}`);
+  `ExpenseForm` dùng `useId`; `ViewerName` đóng hộp ngay. `check` xanh, `test:int` 161/161, E2E 34/34.
+- **Chưa kiểm chứng:** chuyển tab trên điện thoại thật / mạng chậm (khung xương hiện ngay); bản preview của PR.
+- Việc tiếp theo theo v1.1-proposal.md (cuối file): chờ chủ dự án chốt GATE v1.1.
+
 ### Bước 17 — QA tự động (2026-12-14, branch `chore/qa-step17`)
 - Báo cáo: docs/qa/report.md. check xanh, integration 161/161, E2E 28/28 (360 + 390px, bản build production).
 - E2E mới `tests/e2e/qa.spec.ts` (`@qa`): XSS ở tên, không tràn ngang 8 màn, màn tiền không "nè/nha", không "Đổi vai",

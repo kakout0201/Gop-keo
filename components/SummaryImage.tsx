@@ -79,8 +79,11 @@ const TONE = { receive: "#1f7a4d", pay: "#b4441f", even: MUTED };
 
 async function draw(data: SummaryData): Promise<string> {
   const family = getComputedStyle(document.body).fontFamily || "system-ui, sans-serif";
-  // fonts.ready không tải độ đậm trang chưa dùng: tải đủ các độ đậm canvas vẽ.
-  await Promise.all(["600", "700", "800"].map((w) => document.fonts.load(`${w} 28px ${family}`)));
+  // fonts.ready không tải độ đậm trang chưa dùng: tải đủ các độ đậm canvas vẽ. allSettled: font dự phòng của next/font
+  // là local(Arial), máy không có Arial (Android, Linux) thì load() bị từ chối dù Nunito đã tải xong.
+  await Promise.allSettled(
+    ["600", "700", "800"].map((w) => document.fonts.load(`${w} 28px ${family}`)),
+  );
   const madeAt = `Lập lúc ${formatTime(new Date().toISOString())} · Góp Kèo`;
   const l = summaryLayout(data);
   const scale = 2;

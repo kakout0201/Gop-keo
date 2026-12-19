@@ -46,6 +46,7 @@ function parseAmount(text: string): { value: number | null; error?: string } {
 // Ô số riêng (R3a): như ô số tiền nhưng chỉ cần > 0.
 function parseFixed(text: string): { value: number | null; error?: string } {
   const p = parseAmount(text);
+  if (p.value === 0) return { value: null, error: "Số riêng phải lớn hơn 0" };
   return p.value !== null && p.value >= 1 && p.value <= MAX_VND ? { value: p.value } : p;
 }
 

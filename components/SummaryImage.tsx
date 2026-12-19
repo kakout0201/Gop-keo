@@ -1,18 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BottomSheet } from "@/components/BottomSheet";
+import { formatTime } from "@/lib/domain/text";
 import { PAD, SUMMARY_WIDTH, summaryLayout, type SummaryData } from "@/lib/view/summary-image";
 
 // S8 "Ảnh tổng kết" (slice 09, PRD R14): vẽ PNG dọc bằng canvas, hiện bằng <img> (chạm giữ để lưu trong Zalo)
 // và nút "Lưu ảnh". Dữ liệu đã lọc ở server (summaryData): không số TK, không link.
 export function SummaryImage({ data, fileName }: { data: SummaryData; fileName: string }) {
   const [src, setSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
+  const drawId = useRef(0); // chỉ nhận kết quả của lần vẽ mới nhất
 
   async function show() {
+    const id = ++drawId.current;
     setOpen(true);
-    setSrc(await draw(data));
+    setSrc(null);
+    setFailed(false);
+    try {
+      const url = await draw(data);
+      if (id === drawId.current) setSrc(url);
+    } catch {
+      if (id === drawId.current) setFailed(true);
+    }
   }
 
   return (
@@ -40,30 +51,37 @@ export function SummaryImage({ data, fileName }: { data: SummaryData; fileName: 
               alt={`Ảnh tổng kết kèo ${data.title}`}
               className="max-h-[55vh] w-full rounded-card border border-border object-contain"
             />
+          ) : failed ? (
+            <p role="alert">Không vẽ được ảnh. Đóng lại rồi thử lần nữa.</p>
           ) : (
             <p role="status">Đang vẽ ảnh…</p>
           )}
-          <a
-            href={src ?? undefined}
-            download={fileName}
-            aria-disabled={!src}
-            className="flex h-12 items-center justify-center rounded-full bg-primary font-extrabold text-on-primary aria-disabled:opacity-50"
-          >
-            Lưu ảnh
-          </a>
+          {src ? (
+            <a href={src} download={fileName} className={saveClass}>
+              Lưu ảnh
+            </a>
+          ) : (
+            <button type="button" disabled className={`${saveClass} opacity-50`}>
+              Lưu ảnh
+            </button>
+          )}
         </div>
       </BottomSheet>
     </>
   );
 }
 
+const saveClass =
+  "flex h-12 items-center justify-center rounded-full bg-primary font-extrabold text-on-primary";
 const INK = "#2a1d14";
 const MUTED = "#6b5546";
 const TONE = { receive: "#1f7a4d", pay: "#b4441f", even: MUTED };
 
 async function draw(data: SummaryData): Promise<string> {
-  await document.fonts.ready;
   const family = getComputedStyle(document.body).fontFamily || "system-ui, sans-serif";
+  // fonts.ready không tải độ đậm trang chưa dùng: tải đủ các độ đậm canvas vẽ.
+  await Promise.all(["600", "700", "800"].map((w) => document.fonts.load(`${w} 28px ${family}`)));
+  const madeAt = `Lập lúc ${formatTime(new Date().toISOString())} · Góp Kèo`;
   const l = summaryLayout(data);
   const scale = 2;
   const canvas = document.createElement("canvas");
@@ -98,14 +116,14 @@ async function draw(data: SummaryData): Promise<string> {
 
   ctx.textAlign = "left";
   text(data.progress, PAD, l.progressY, "700 26px", INK, inner);
-  text(data.madeAt, PAD, l.madeAtY, "600 20px", MUTED, inner);
+  text(madeAt, PAD, l.madeAtY, "600 20px", MUTED, inner);
   return canvas.toDataURL("image/png");
 }
 
 // Cắt chữ dài cho vừa max px, thêm "…".
 function fit(ctx: CanvasRenderingContext2D, s: string, max: number): string {
   if (ctx.measureText(s).width <= max) return s;
-  let t = s;
-  while (t.length > 1 && ctx.measureText(`${t}…`).width > max) t = t.slice(0, -1);
-  return `${t}…`;
+  const chars = Array.from(s); // theo ký tự, không cắt đôi emoji
+  while (chars.length > 1 && ctx.measureText(`${chars.join("")}…`).width > max) chars.pop();
+  return `${chars.join("")}…`;
 }

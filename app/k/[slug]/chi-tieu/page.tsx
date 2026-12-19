@@ -71,10 +71,7 @@ export default async function ExpensesPage({ params }: PageProps<"/k/[slug]/chi-
             </ul>
           </section>
           <BalanceList balances={view.balances} nameOf={nameOf} viewerId={viewerId} />
-          <SummaryImage
-            data={summaryData(view, new Date().toISOString())}
-            fileName="gopkeo-tong-ket.png"
-          />
+          <SummaryImage data={summaryData(view)} fileName="gopkeo-tong-ket.png" />
         </>
       )}
 

@@ -1,9 +1,9 @@
 import { formatVnd } from "@/lib/domain/money";
-import { formatTime } from "@/lib/domain/text";
 import { pinnedSummary } from "@/lib/view/sections/closing";
 import type { TripView } from "@/lib/view/types";
 
-// Ảnh tổng kết kèo (slice 09, PRD R14). Thuần: dữ liệu + bố cục; vẽ canvas ở components/SummaryImage.tsx.
+// Ảnh tổng kết kèo (slice 09, PRD R14). Thuần: dữ liệu + bố cục; vẽ canvas ở components/SummaryImage.tsx
+// (dòng "Lập lúc…" tính lúc vẽ, ở máy).
 // Cố ý KHÔNG có số tài khoản, link kèo hay slug: ảnh được gửi lan trong Zalo.
 
 export type SummaryRow = {
@@ -18,10 +18,9 @@ export type SummaryData = {
   total: string; // "Tổng chi: 3.450.000 ₫ · 5 khoản"
   rows: SummaryRow[];
   progress: string; // "Đã trả 2/4 lần chuyển"
-  madeAt: string; // "Lập lúc 21:12 19/12 · Góp Kèo"
 };
 
-export function summaryData(view: TripView, nowIso: string): SummaryData {
+export function summaryData(view: TripView): SummaryData {
   const pinned = pinnedSummary(view);
   const paid = new Map<string, number>();
   for (const e of view.expenses) paid.set(e.payerId, (paid.get(e.payerId) ?? 0) + e.amountVnd);
@@ -47,7 +46,6 @@ export function summaryData(view: TripView, nowIso: string): SummaryData {
       p.totalLines === 0
         ? "Không ai phải chuyển cho ai"
         : `Đã trả ${p.doneLines}/${p.totalLines} lần chuyển`,
-    madeAt: `Lập lúc ${formatTime(nowIso)} · Góp Kèo`,
   };
 }
 

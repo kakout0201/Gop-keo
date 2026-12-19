@@ -153,8 +153,8 @@ export function ExpenseForm({
           });
         }
         setBanner(result.error.message);
-        if (result.error.code === "STALE" || result.error.code === "TRIP_NOT_FOUND")
-          router.refresh();
+        // STALE đã nạp số mới vào form: không refresh, vì form có key theo version sẽ dựng lại và mất câu báo.
+        if (result.error.code === "TRIP_NOT_FOUND") router.refresh();
         return;
       }
       setFlashToast(`Đã lưu khoản ${title.trim()}. Số dư đã được tính lại.`);
@@ -177,7 +177,7 @@ export function ExpenseForm({
       if (!result.ok) {
         if (result.error.code === "STALE") loadCurrent(result.error.details?.current);
         setBanner(result.error.message);
-        router.refresh();
+        if (result.error.code !== "STALE") router.refresh(); // như trên
         return;
       }
       setFlashToast(`Đã xóa khoản ${title.trim() || initial.title}. Số dư đã được tính lại.`);

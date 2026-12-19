@@ -231,6 +231,14 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-23.7** Given Hùng đã nhập tài khoản, When bấm "đổi", Then app hỏi "Đổi sang tên khác?" và báo chọn lại tên Hùng
   phải đợi 24 giờ mới đổi được tài khoản; "Thôi" thì giữ tên. Người chưa nhập tài khoản: đổi luôn, không hỏi.
 
+### US-26 Tạo kèo mới với nhóm này [R13, v1.1]
+- **AC-26.1** Given kèo đã chốt và máy đã chọn tên, Then S6 có link "Tạo kèo mới với nhóm này"; kèo đang vote hoặc máy
+  chưa chọn tên thì không có.
+- **AC-26.2** When Hùng chạm link, Then mở S1 với "Tên của bạn" = Hùng và "Rủ lại nhóm cũ: Tuấn, …".
+- **AC-26.3** Given máy của Tuấn đã chọn tên Tuấn ở kèo cũ, When mở link kèo mới và chạm vote, Then ô "Tên của bạn"
+  điền sẵn "Tuấn", sửa được; chưa có gì được ghi cho tới khi Tuấn bấm "Vào kèo".
+- **AC-26.4** Given máy không thuộc kèo cũ, When mở `/tao?tu=<slug>`, Then form như thường, không có tên nhóm cũ.
+
 ## D. Chung (mọi màn)
 - **AC-G.1** Chấm đỏ không bao giờ hiện trên tab đang mở (E3).
 - **AC-G.2** Ở 360px không có cuộn ngang; số tiền và ₫ không bị tách dòng.

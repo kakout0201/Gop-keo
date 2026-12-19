@@ -238,5 +238,13 @@ describe("lịch sử khoản chi", () => {
     expect(historyChanges(snap({ shares: fixedHung(200_000) }), snap(), nameOf).map(norm)).toEqual([
       "Số riêng của Hùng: 200.000 ₫ → không có",
     ]);
+    // Bỏ hẳn người có số riêng khỏi danh sách chia: hai dòng, chia cho và số riêng.
+    expect(
+      historyChanges(
+        snap({ shares: fixedHung(200_000) }),
+        snap({ shares: [{ memberId: "mai", amountVnd: 600_000 }] }),
+        nameOf,
+      ).map(norm),
+    ).toEqual(["Chia cho: Hùng và Mai → Mai", "Số riêng của Hùng: 200.000 ₫ → không có"]);
   });
 });

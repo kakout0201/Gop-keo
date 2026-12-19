@@ -28,7 +28,9 @@ const ExpenseFields = {
     .refine((ids) => new Set(ids).size === ids.length, "Danh sách chia bị trùng"),
   // R3a: số riêng của vài người trong danh sách chia; không gửi = chia đều.
   fixedShares: z
-    .array(z.object({ memberId: Id, amountVnd: Vnd.min(1, "Số riêng phải lớn hơn 0") }))
+    .array(
+      z.object({ memberId: Id, amountVnd: Vnd.min(1, "Số riêng phải lớn hơn 0").max(500_000_000) }),
+    )
     .max(20)
     .default([]),
 };

@@ -43,6 +43,12 @@ function parseAmount(text: string): { value: number | null; error?: string } {
   return { value };
 }
 
+// Ô số riêng (R3a): như ô số tiền nhưng chỉ cần > 0.
+function parseFixed(text: string): { value: number | null; error?: string } {
+  const p = parseAmount(text);
+  return p.value !== null && p.value >= 1 && p.value <= MAX_VND ? { value: p.value } : p;
+}
+
 // S7 Thêm / sửa khoản chi (US-09, US-11). Xem trước phần chia bằng CÙNG splitWithFixed với server (R3, R3a).
 export function ExpenseForm({
   slug,
@@ -84,7 +90,7 @@ export function ExpenseForm({
   const excluded = members.filter((m) => !chosen.has(m.id));
   const fixedEntries = showFixed
     ? split.flatMap((m) =>
-        (fixedText[m.id] ?? "").trim() === "" ? [] : [{ m, ...parseAmount(fixedText[m.id]) }],
+        (fixedText[m.id] ?? "").trim() === "" ? [] : [{ m, ...parseFixed(fixedText[m.id]) }],
       )
     : [];
   const fixedError = fixedEntries.find((f) => f.error);
@@ -373,6 +379,8 @@ export function ExpenseForm({
                     autoComplete="off"
                     placeholder="chia đều"
                     aria-label={`Số riêng của ${m.name}`}
+                    aria-invalid={errors.split ? true : undefined}
+                    aria-describedby={errors.split ? `${uid}expense-split-error` : undefined}
                     value={fixedText[m.id] ?? ""}
                     onChange={(e) => {
                       const digits = e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");

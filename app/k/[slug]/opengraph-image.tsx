@@ -44,6 +44,7 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
             fontSize: title.length > 36 ? 72 : 88,
             lineHeight: 1.15,
             lineClamp: 3,
+            wordBreak: "break-word",
           }}
         >
           {title}

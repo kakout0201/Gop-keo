@@ -1,5 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { ogText } from "@/lib/view/og-text";
+import { maskMoney, ogText } from "@/lib/view/og-text";
+
+describe("maskMoney", () => {
+  it("che số tiền và số TK người dùng tự gõ", () => {
+    for (const s of [
+      "2.610.000 ₫",
+      "870k",
+      "2,5 triệu",
+      "5 tr",
+      "5000đ",
+      "870000",
+      "0000 1111 2222",
+      "000011112222",
+      "870.000đ",
+    ])
+      expect(maskMoney(`Homestay ${s} Hùng`), s).toBe("Homestay … Hùng");
+  });
+  it("giữ tên kèo thường", () => {
+    for (const s of [
+      "Vũng Tàu 2N1Đ",
+      "Đà Lạt 3N2Đ hè 2026",
+      "Sinh nhật 14/8",
+      "Hội 12A3 họp lớp",
+      "20 trai tráng",
+      "Tết 14.8.2026",
+    ])
+      expect(maskMoney(s)).toBe(s);
+  });
+});
 
 describe("ogText", () => {
   it("giữ nguyên chữ Việt, chữ in hoa có dấu, dạng tổ hợp được gộp lại", () => {

@@ -39,7 +39,8 @@ Không có API công khai nào khác ngoài `/api/health`. Trình duyệt **khô
 
 ### D2. Link kèo là "chìa khóa"
 `/k/{slug}`, slug 16 ký tự base62 ngẫu nhiên (≈ 95 bit) tạo bằng `crypto.getRandomValues`. Không có
-trang liệt kê kèo. Thẻ xem trước (Open Graph) chỉ có tên kèo và "{người tạo} rủ", không có tiền hay số TK.
+trang liệt kê kèo. Thẻ xem trước (Open Graph) chỉ có tên kèo, "{người tạo} rủ" và trạng
+thái chung (R15), không có tiền hay số TK.
 
 ### D3. Logic tiền là hàm thuần trong `lib/domain`
 - `splitEqual(amount, memberIdsTheoThứTựVàoKèo, payerId)` → phần từng người (R3).

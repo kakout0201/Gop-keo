@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db/client";
 import { formatDateRange } from "@/lib/domain/text";
 import { Slug } from "@/lib/schemas";
+import { maskMoney } from "@/lib/view/og-text";
 
 export type TripMeta = { title: string; creatorName: string; status: string };
 
@@ -36,8 +37,8 @@ export async function tripMeta(slug: string): Promise<TripMeta | null> {
       : { data: null },
   ]);
   return {
-    title: trip.title as string,
-    creatorName: (creator?.display_name as string) ?? "",
+    title: maskMoney(trip.title as string),
+    creatorName: maskMoney((creator?.display_name as string) ?? ""),
     status: date
       ? `Đã chốt ${formatDateRange(date.start_date as string, date.end_date as string)}`
       : "Đang chốt ngày & chỗ",

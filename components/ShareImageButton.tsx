@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 
 const noSubscribe = () => () => {};
 // Kiểu tệp quyết định trình duyệt có chia sẻ được không, nội dung thì không: thử bằng một PNG rỗng.
@@ -21,14 +21,20 @@ export function ShareImageButton({
   className: string;
 }) {
   const supported = useSyncExternalStore(noSubscribe, canShareImages, () => false);
+  const busy = useRef(false); // chạm đúp: share() lần hai lỗi InvalidStateError sẽ tự tải ảnh
   if (!supported) return null;
   const share = async () => {
+    if (busy.current) return;
+    busy.current = true;
     const image = await getImage().catch(() => null);
-    if (!image) return;
     try {
+      if (!image) return;
       await navigator.share({ files: [new File([image], fileName, { type: "image/png" })] });
     } catch (e) {
-      if (!(e instanceof DOMException && e.name === "AbortError")) downloadImage(image, fileName);
+      if (image && !(e instanceof DOMException && e.name === "AbortError"))
+        downloadImage(image, fileName);
+    } finally {
+      busy.current = false;
     }
   };
   return (

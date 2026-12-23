@@ -127,7 +127,7 @@ test.describe("@slice05 trả tiền", () => {
     // AC-13.7: máy mới của Khoa → tab Kèo "Xem mình nợ bao nhiêu" → chạm tên → S10.
     const khoa = await device(browser);
     await khoa.context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await fakeShareSheet(khoa.page, true);
+    await fakeShareSheet(khoa.page, "AbortError");
     await khoa.page.goto(`/k/${slug}`);
     await expect(khoa.page.getByText("Bạn là ai trong nhóm?")).toBeVisible();
     await khoa.page.getByRole("button", { name: "Xem mình nợ bao nhiêu" }).click();
@@ -169,7 +169,6 @@ test.describe("@slice05 trả tiền", () => {
       .poll(() => sharedFiles(khoa.page))
       .toEqual([expect.stringMatching(/^gopkeo-qr-.*\.png\|image\/png\|true$/)]);
     await expect(card.getByRole("alert")).toHaveCount(0);
-    expect(extraDownload).toBe(false);
 
     // E2E 8 (AC-22.1, AC-22.2): gộp nợ.
     await khoa.page.getByRole("button", { name: "Xem chi tiết" }).click();
@@ -182,6 +181,8 @@ test.describe("@slice05 trả tiền", () => {
     ).toBeVisible();
     await expect(sheet.getByText("Chuyển cho Hùng 870.000 ₫")).toBeVisible();
     await sheet.getByRole("button", { name: "Đóng" }).click();
+
+    expect(extraDownload).toBe(false); // đã qua vài bước, tải muộn cũng bị bắt
 
     // AC-14.1: đánh dấu đã chuyển → P14.
     await card.getByRole("button", { name: "Mình đã chuyển 870.000 ₫ cho Hùng" }).click();

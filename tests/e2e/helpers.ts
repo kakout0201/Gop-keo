@@ -34,9 +34,10 @@ export async function expectNoSeriousA11y(page: Page, ready: Locator) {
   ).toEqual([]);
 }
 
-// Giả lập bảng chia sẻ của máy (Chromium không có): ghi lại tệp được gửi; cancel = người dùng đóng bảng.
-export async function fakeShareSheet(page: Page, cancel: boolean) {
-  await page.addInitScript((cancelled) => {
+// Giả lập bảng chia sẻ của máy (Chromium không có): ghi lại tệp được gửi; rồi ném lỗi errorName
+// (AbortError = người dùng đóng bảng).
+export async function fakeShareSheet(page: Page, errorName: string) {
+  await page.addInitScript((name) => {
     const w = window as unknown as { shared: string[] };
     w.shared = [];
     Object.assign(Navigator.prototype, {
@@ -44,10 +45,10 @@ export async function fakeShareSheet(page: Page, cancel: boolean) {
       share: async (d: ShareData) => {
         const f = d.files![0];
         w.shared.push(`${f.name}|${f.type}|${f.size > 1000}`);
-        if (cancelled) throw new DOMException("Share canceled", "AbortError");
+        throw new DOMException("fake", name);
       },
     });
-  }, cancel);
+  }, errorName);
 }
 export const sharedFiles = (page: Page) =>
   page.evaluate(() => (window as unknown as { shared: string[] }).shared);

@@ -278,7 +278,8 @@ Nút "Gửi vào Zalo" ở S2 dùng chia sẻ của hệ điều hành (Web Shar
 ### R15. Thẻ xem trước link và "Gửi ảnh" (v1.1, US-28)
 - Dán link kèo vào Zalo/Messenger: ảnh 1200×630 có "Góp Kèo", "{người rủ} rủ đi", tên kèo và trạng thái chung: "Đang chốt
   ngày & chỗ" hoặc "Đã chốt {ngày}". Ai có link cũng xem được nên ảnh và thẻ meta **không bao giờ** có số tiền, số tài
-  khoản, khoản nợ, khoản chi, tên hay giá chỗ ở. Chữ ngoài font (emoji) bị bỏ, không gọi dịch vụ ngoài.
+  khoản, khoản nợ, khoản chi, tên hay giá chỗ ở. Số tiền hay số TK người dùng tự gõ vào tên kèo,
+  tên người cũng bị che thành "…". Chữ ngoài font (emoji) bị bỏ, không gọi dịch vụ ngoài.
 - S10 (mã QR) và ảnh tổng kết: máy hỗ trợ chia sẻ tệp thì có thêm nút "Gửi ảnh"; "Lưu ảnh" và chạm giữ giữ nguyên. Người
   dùng đóng bảng chia sẻ thì không báo gì; chia sẻ lỗi thì tự lưu ảnh.
 

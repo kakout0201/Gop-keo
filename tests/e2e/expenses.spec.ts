@@ -292,7 +292,7 @@ test.describe("@slice09 ảnh tổng kết", () => {
     await addExpense(hung.page, hung.slug, { amount: "600000", title: "Tiền phòng" });
 
     const page = hung.page;
-    await fakeShareSheet(page, false);
+    await fakeShareSheet(page, "NotAllowedError");
     await page.reload();
     await page.getByRole("button", { name: "Ảnh tổng kết" }).click();
     const img = page.getByRole("img", { name: "Ảnh tổng kết kèo Vũng Tàu 2N1Đ" });
@@ -313,7 +313,10 @@ test.describe("@slice09 ảnh tổng kết", () => {
     expect(info.h).toBeGreaterThan(info.w); // ảnh dọc
     const save = page.getByRole("link", { name: "Lưu ảnh" });
     await expect(save).toHaveAttribute("download", "gopkeo-tong-ket.png");
+    // Chia sẻ lỗi (không phải người dùng đóng bảng): tự lưu ảnh như cũ.
+    const saved = page.waitForEvent("download");
     await page.getByRole("button", { name: "Gửi ảnh" }).click();
+    expect((await saved).suggestedFilename()).toBe("gopkeo-tong-ket.png");
     await expect.poll(() => sharedFiles(page)).toEqual(["gopkeo-tong-ket.png|image/png|true"]);
     expect(
       await page.evaluate(

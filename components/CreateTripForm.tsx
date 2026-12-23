@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createTrip, updateTrip } from "@/lib/actions/trip";
+import { AmountSuggestions } from "@/components/AmountSuggestions";
+import { groupDigits } from "@/lib/domain/money";
 import { Calendar, summarizeRanges, toRanges } from "@/components/Calendar";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useHydrated } from "@/components/useHydrated";
@@ -195,6 +197,20 @@ export function CreateTripForm({
                 onChange={(e) =>
                   setPlaces((ps) =>
                     ps.map((p, j) => (j === i ? { ...p, price: e.target.value } : p)),
+                  )
+                }
+                onBlur={() => {
+                  // Toàn số 0 = chưa có giá: xóa trắng cho khỏi tưởng đã nhập.
+                  if (/^[0.\s]+$/.test(place.price))
+                    setPlaces((ps) => ps.map((p, j) => (j === i ? { ...p, price: "" } : p)));
+                }}
+              />
+              <AmountSuggestions
+                text={place.price}
+                max={1_000_000_000}
+                onPick={(value) =>
+                  setPlaces((ps) =>
+                    ps.map((p, j) => (j === i ? { ...p, price: groupDigits(String(value)) } : p)),
                   )
                 }
               />

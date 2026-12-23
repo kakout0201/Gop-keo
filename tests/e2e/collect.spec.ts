@@ -58,7 +58,7 @@ async function homestayAndClose(hung: Device, slug: string) {
 
 async function saveAccount(page: Page, slug: string, accountNumber: string) {
   await page.goto(`/k/${slug}/tra-tien/tai-khoan`);
-  await page.getByLabel("Ngân hàng").selectOption({ label: "MB Bank" });
+  await page.getByRole("radio", { name: "MB Bank" }).click();
   await page.getByLabel("Số tài khoản").fill(accountNumber);
   await page.getByLabel("Tên chủ tài khoản").fill("Nguyễn Văn Hùng");
   await page.getByLabel("Tên chủ tài khoản").blur();

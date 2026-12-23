@@ -19,7 +19,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   dưới ô, dữ liệu đã nhập giữ nguyên.
 - **AC-01.6** Given mạng lỗi khi gửi, Then hiện banner lỗi + "Thử lại", không tạo kèo trùng khi bấm lại.
 - **AC-01.7** Given giá chỗ để trống, "0" hay "000", Then tạo được kèo và không màn nào hiện "0 ₫/đêm"; giá từ 1 đến
-  999 → báo "Giá chỗ ở tối thiểu 1.000 ₫".
+  999 → báo "Giá chỗ ở tối thiểu 1.000 ₫". Gõ toàn số 0 rồi rời ô thì ô tự xóa trắng. Ô giá có gợi ý số tiền như AC-09.9.
 - **AC-01.8** Given trang chưa chạy xong JS, Then nút "Tạo kèo" / "Lưu thay đổi" khóa.
 
 ### US-02 Chia sẻ link
@@ -31,6 +31,11 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   Gửi link để mọi người cùng vào vote nhé!".
 - **AC-02.4** When chạm "Vui vẻ" / "Lịch sự" / "Ngắn gọn" ở S2, Then tin mời đổi theo mẫu R11 ("Lịch sự" không có "nè/nha"),
   sửa được trước khi gửi; gửi hay copy đúng chữ đang hiện.
+- **AC-02.5** Given tin mời không còn link kèo (bị xóa hoặc có chữ dính liền sau link), Then hiện câu nhắc và nút "Chèn lại link
+  kèo"; bấm gửi/copy luôn thì link tự nối vào cuối, ô tin hiện đúng chữ đã gửi.
+- **AC-02.6** Given đã tự sửa tin, When chạm mẫu khác, Then hiện "Đã thay tin bạn vừa sửa." và nút "Lấy lại tin đã sửa" trả về
+  nguyên văn cùng mẫu cũ, kể cả khi đã chạm thử thêm mẫu khác.
+- **AC-02.7** Toast ở mọi màn hiện ngay dưới phần tiêu đề, không che `<h1>` (kể cả tên kèo nhiều dòng) và không chặn chạm.
 
 ### US-03 Mở link không cần nhập gì
 - **AC-03.1** Given máy B chưa từng mở Góp Kèo, When mở link trong trình duyệt Zalo, Then thấy tên kèo,
@@ -100,6 +105,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   mỗi người, riêng Tuấn (người trả) 84.000 ₫."
 - **AC-09.3** When bấm "Lưu khoản chi", Then về S8, toast "Đã lưu khoản Bia. Số dư đã được tính lại."
 - **AC-09.4** Given số tiền < 1.000 ₫, > 500.000.000 ₫, có số lẻ, hoặc không chọn ai để chia, Then không lưu được, báo lỗi tại ô.
+- **AC-09.9** When gõ 1–3 chữ số ở "Số tiền", "Số riêng" hay giá mỗi đêm (vd 15), Then hiện chip 15.000 ₫ · 150.000 ₫ ·
+  1.500.000 ₫ (chỉ mức không quá trần; trần của số riêng là số tiền của khoản), chạm là điền.
 - **AC-09.5** "Ai đã trả?" là hàng chip chọn một người. Mặc định: "Ai đã trả" = tôi, "Chia cho ai" = cả nhóm.
 - **AC-09.6 [R3a, v1.1]** Given Hùng ghi bia 400.000 ₫ chia Hùng, Tuấn, Mai, When bấm "Có người trả số riêng?" và
   nhập Tuấn 200.000, Then thấy "Số riêng: Tuấn 200.000 ₫." và "Còn lại chia đều cho 2 người: 100.000 ₫ mỗi người";
@@ -139,6 +146,10 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 ## C. Trả tiền
 
 ### US-12 Tài khoản nhận tiền
+- **AC-12.8** S9 có 8 chip ngân hàng phổ biến (Vietcombank, MB Bank, Techcombank, ACB, BIDV, VietinBank, VPBank, TPBank) và ô
+  "Tìm ngân hàng": gõ không dấu tên ngắn, tên đầy đủ hoặc mã quen ("vcb", "tcb", "mb", "agri"), Enter chỉ chọn khi đúng mã/tên hoặc còn một kết quả,
+  còn lại phải chạm chip. Cạnh mã QR xem trước ghi rõ ngân hàng đang chọn.
+  Ngân hàng đang chọn luôn hiện.
 - **AC-12.1** Given Hùng được nhận 1.930.000 ₫, When mở S9, chọn MB Bank, nhập "0000 1111 2222",
   tên "Nguyễn Văn Hùng", Then ô tên hiện "NGUYEN VAN HUNG" và có QR xem trước; lưu xong S11 hiện
   "Nhận tiền vào: MB Bank ···2222 · Sửa".

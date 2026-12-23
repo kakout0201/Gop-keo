@@ -57,7 +57,7 @@ async function homestayAndClose(hung: Device, slug: string) {
 
 async function saveAccount(page: Page, slug: string, accountNumber: string) {
   await page.goto(`/k/${slug}/tra-tien/tai-khoan`);
-  await page.getByLabel("Ngân hàng").selectOption({ label: "MB Bank" });
+  await page.getByRole("radio", { name: "MB Bank" }).click();
   await page.getByLabel("Số tài khoản").fill(accountNumber);
   await page.getByLabel("Tên chủ tài khoản").fill("Nguyễn Văn Hùng");
   await page.getByLabel("Tên chủ tài khoản").blur();
@@ -90,7 +90,7 @@ test.describe("@slice05 trả tiền", () => {
     await hung.page.waitForURL(new RegExp(`/k/${slug}/tra-tien/tai-khoan$`));
 
     // AC-12.1, AC-12.2: S9 tự đổi tên sang IN HOA không dấu, có QR xem trước và câu ai thấy số TK.
-    await hung.page.getByLabel("Ngân hàng").selectOption({ label: "MB Bank" });
+    await hung.page.getByRole("radio", { name: "MB Bank" }).click();
     await hung.page.getByLabel("Số tài khoản").fill("0000 1111 2222");
     await hung.page.getByLabel("Tên chủ tài khoản").fill("Nguyễn Văn Hùng");
     await hung.page.getByLabel("Tên chủ tài khoản").blur();

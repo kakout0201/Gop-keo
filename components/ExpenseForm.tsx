@@ -1,12 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition, type ReactNode } from "react";
+import { useId, useState, useTransition } from "react";
 import { createExpense, deleteExpense, updateExpense } from "@/lib/actions/expenses";
-import { formatVnd } from "@/lib/domain/money";
+import { formatVnd, groupDigits } from "@/lib/domain/money";
 import { splitWithFixed } from "@/lib/domain/split";
 import { joinNames } from "@/lib/view/expense-text";
+import { AmountSuggestions } from "@/components/AmountSuggestions";
 import { BottomSheet } from "@/components/BottomSheet";
+import { Chip } from "@/components/Chip";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { setFlashToast } from "@/components/FlashToast";
 import type { AvatarMember } from "@/components/MemberAvatar";
@@ -25,9 +27,6 @@ type FieldErrors = { amount?: string; title?: string; split?: string };
 
 const MIN_VND = 1_000;
 const MAX_VND = 500_000_000;
-
-// "600000" → "600.000" (chấm nghìn, giống formatVnd nhưng không có ₫).
-const groupDigits = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
 // Ô số tiền: chỉ chữ số và dấu chấm nghìn. Có dấu phẩy hoặc nhóm sau dấu chấm không đủ 3 số → số lẻ.
 function parseAmount(text: string): { value: number | null; error?: string } {
@@ -48,51 +47,6 @@ function parseFixed(text: string): { value: number | null; error?: string } {
   const p = parseAmount(text);
   if (p.value === 0) return { value: null, error: "Số riêng phải lớn hơn 0" };
   return p.value !== null && p.value >= 1 && p.value <= MAX_VND ? { value: p.value } : p;
-}
-
-// Ô chọn thật nằm trong suốt phủ cả chip: bàn phím (mũi tên, dấu cách) và trình đọc màn hình chạy sẵn.
-function Chip({
-  type,
-  name,
-  on,
-  onChange,
-  children,
-}: {
-  type: "radio" | "checkbox";
-  name?: string;
-  on: boolean;
-  onChange: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <label
-      className={`relative flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 font-extrabold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${
-        on ? "border-primary bg-primary-soft" : "border-border-strong bg-surface"
-      }`}
-    >
-      <input
-        type={type}
-        name={name}
-        checked={on}
-        onChange={onChange}
-        className="absolute inset-0 cursor-pointer opacity-0"
-      />
-      {on ? (
-        <svg
-          aria-hidden="true"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-        >
-          <path d="M5 12l5 5L20 7" />
-        </svg>
-      ) : null}
-      {children}
-    </label>
-  );
 }
 
 // S7 Thêm / sửa khoản chi (US-09, US-11). Xem trước phần chia bằng CÙNG splitWithFixed với server (R3, R3a).
@@ -339,6 +293,14 @@ export function ExpenseForm({
             ₫
           </span>
         </div>
+        <AmountSuggestions
+          text={amountText}
+          max={MAX_VND}
+          onPick={(value) => {
+            setAmountText(groupDigits(String(value)));
+            setErrors((x) => ({ ...x, amount: undefined }));
+          }}
+        />
         {errors.amount ? (
           <p id={`${uid}expense-amount-error`} className="text-caption font-bold text-danger">
             {errors.amount}
@@ -429,29 +391,39 @@ export function ExpenseForm({
               Nhập số cho người trả riêng. Ô để trống thì chia đều phần còn lại.
             </p>
             {split.map((m) => (
-              <label key={m.id} className="flex items-center justify-between gap-3">
-                <span className="min-w-0 font-bold break-words">{m.name}</span>
-                <span className="relative w-40 shrink-0">
-                  <input
-                    inputMode="numeric"
-                    autoComplete="off"
-                    placeholder="chia đều"
-                    aria-label={`Số riêng của ${m.name}`}
-                    aria-invalid={errors.split ? true : undefined}
-                    aria-describedby={errors.split ? `${uid}expense-split-error` : undefined}
-                    value={fixedText[m.id] ?? ""}
-                    onChange={(e) => {
-                      const digits = e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
-                      setFixedText((t) => ({ ...t, [m.id]: digits ? groupDigits(digits) : "" }));
-                      setErrors((x) => ({ ...x, split: undefined }));
-                    }}
-                    className="h-12 w-full rounded-input border-[1.5px] border-border-strong bg-surface px-3 pr-8 text-right font-extrabold tabular-nums"
-                  />
-                  <span aria-hidden="true" className="absolute top-1/2 right-3 -translate-y-1/2">
-                    ₫
+              <div key={m.id} className="flex flex-col items-end gap-2">
+                <label className="flex w-full items-center justify-between gap-3">
+                  <span className="min-w-0 font-bold break-words">{m.name}</span>
+                  <span className="relative w-40 shrink-0">
+                    <input
+                      inputMode="numeric"
+                      autoComplete="off"
+                      placeholder="chia đều"
+                      aria-label={`Số riêng của ${m.name}`}
+                      aria-invalid={errors.split ? true : undefined}
+                      aria-describedby={errors.split ? `${uid}expense-split-error` : undefined}
+                      value={fixedText[m.id] ?? ""}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+                        setFixedText((t) => ({ ...t, [m.id]: digits ? groupDigits(digits) : "" }));
+                        setErrors((x) => ({ ...x, split: undefined }));
+                      }}
+                      className="h-12 w-full rounded-input border-[1.5px] border-border-strong bg-surface px-3 pr-8 text-right font-extrabold tabular-nums"
+                    />
+                    <span aria-hidden="true" className="absolute top-1/2 right-3 -translate-y-1/2">
+                      ₫
+                    </span>
                   </span>
-                </span>
-              </label>
+                </label>
+                <AmountSuggestions
+                  text={fixedText[m.id] ?? ""}
+                  max={amount.value !== null && !amount.error ? amount.value : MAX_VND}
+                  onPick={(value) => {
+                    setFixedText((t) => ({ ...t, [m.id]: groupDigits(String(value)) }));
+                    setErrors((x) => ({ ...x, split: undefined }));
+                  }}
+                />
+              </div>
             ))}
           </div>
         ) : (

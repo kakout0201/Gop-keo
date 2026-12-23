@@ -231,6 +231,12 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-23.7** Given Hùng đã nhập tài khoản, When bấm "đổi", Then app hỏi "Đổi sang tên khác?" và báo chọn lại tên Hùng
   phải đợi 24 giờ mới đổi được tài khoản; "Thôi" thì giữ tên. Người chưa nhập tài khoản: đổi luôn, không hỏi.
 
+### US-27 Ảnh tổng kết kèo [R14, v1.1]
+- **AC-27.1** Given kèo có ít nhất một khoản chi, Then S8 có nút "Ảnh tổng kết"; chạm → sheet có ảnh và nút "Lưu ảnh".
+- **AC-27.2** Ảnh có tên kèo, ngày/chỗ đã chốt (nếu có), tổng chi, từng người đã chi và nhận/trả, tiến độ, giờ lập.
+- **AC-27.3** Ảnh không có số tài khoản, tên chủ tài khoản, link hay slug của kèo.
+- **AC-27.4** Ảnh là PNG dọc (cao > rộng) ở 360 và 390 px, trang không tràn ngang, axe không lỗi nghiêm trọng.
+
 ## D. Chung (mọi màn)
 - **AC-G.1** Chấm đỏ không bao giờ hiện trên tab đang mở (E3).
 - **AC-G.2** Ở 360px không có cuộn ngang; số tiền và ₫ không bị tách dòng.

@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { ExpenseTitle } from "@/lib/schemas";
+import { CreateTripInput } from "@/lib/trip-input";
+
+// Câu lỗi hiện thẳng dưới ô nhập ở /tao: phải là tiếng Việt, không phải câu mặc định của Zod.
+const errors = (input: unknown) => {
+  const r = CreateTripInput.safeParse(input);
+  return r.success ? {} : z.flattenError(r.error).fieldErrors;
+};
+const range = (i: number) => {
+  const day = `2099-01-${String(i * 2 + 1).padStart(2, "0")}`;
+  return { start: day, end: day };
+};
+const place = { name: "Biển", pricePerNightVnd: null, url: null };
+
+describe("câu lỗi ở màn Tạo kèo", () => {
+  it("để trống", () => {
+    expect(errors({ title: " ", creatorName: "", dateRanges: [], places: [] })).toEqual({
+      title: ["Tên kèo không được để trống"],
+      creatorName: expect.arrayContaining(["Tên của bạn không được để trống"]),
+      dateRanges: ["Chọn ít nhất 1 ngày"],
+    });
+    expect(ExpenseTitle.safeParse("").error!.issues[0].message).toBe(
+      "Tên khoản chi không được để trống",
+    );
+  });
+
+  it("quá dài, quá nhiều, link và giá sai: không còn câu tiếng Anh nào", () => {
+    const found = errors({
+      title: "a".repeat(61),
+      creatorName: "a".repeat(31),
+      dateRanges: Array.from({ length: 11 }, (_, i) => range(i)),
+      places: [
+        ...Array.from({ length: 5 }, () => place),
+        { ...place, name: "", url: "abc" },
+        { name: "a".repeat(81), pricePerNightVnd: 2_000_000_000, url: "http://x.vn" },
+      ],
+    });
+    expect(Object.keys(found).sort()).toEqual(["creatorName", "dateRanges", "places", "title"]);
+    for (const m of Object.values(found).flat()) expect(m).not.toMatch(/expected|invalid|must/i);
+  });
+});

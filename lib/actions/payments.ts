@@ -7,6 +7,7 @@ import { loadTripContext, runAction } from "@/lib/actions/context";
 import { db } from "@/lib/db/client";
 import { loadTripBundle } from "@/lib/db/load-trip";
 import { callRpc } from "@/lib/db/rpc";
+import { getDevice } from "@/lib/device";
 import { can } from "@/lib/domain/permissions";
 import { Id, Slug, Vnd } from "@/lib/schemas";
 import { tripMoney } from "@/lib/view/money";
@@ -45,14 +46,13 @@ async function recordPayment(
   method: Method,
   data: RecordInput,
 ): Promise<ActionResult<{ paymentId: string }>> {
-  const ctx = await loadTripContext(data.slug);
-  if (!ctx) return fail("TRIP_NOT_FOUND");
-  const bundle = await loadTripBundle(data.slug);
-  if (!bundle || bundle.trip.id !== ctx.trip.id) return fail("TRIP_NOT_FOUND");
+  // Bundle đã có kèo và máy ↔ tên: không gọi loadTripContext (đọc trips, member_devices thêm lần nữa).
+  const [bundle, device] = await Promise.all([loadTripBundle(data.slug), getDevice()]);
+  if (!bundle) return fail("TRIP_NOT_FOUND");
   if (!bundle.members.some((m) => m.id === data.otherId)) return fail("TRIP_NOT_FOUND");
-  if (!ctx.deviceId || !ctx.memberId) return fail("NOT_MEMBER");
+  const me = device && bundle.memberDevices.find((d) => d.device_id === device.id)?.member_id;
+  if (!me) return fail("NOT_MEMBER");
 
-  const me = ctx.memberId;
   const [fromId, toId] = method === "sent" ? [me, data.otherId] : [data.otherId, me];
   const findLine = (b: NonNullable<typeof bundle>) =>
     tripMoney(b).lines.find((l) => l.fromId === fromId && l.toId === toId && l.kind === data.kind);
@@ -61,8 +61,8 @@ async function recordPayment(
   if (
     !can(method === "sent" ? "markSent" : "markReceived", {
       viewerId: me,
-      creatorId: ctx.trip.creatorMemberId,
-      tripStatus: ctx.trip.status,
+      creatorId: bundle.trip.creator_member_id,
+      tripStatus: bundle.trip.status,
       line,
     })
   ) {
@@ -73,8 +73,8 @@ async function recordPayment(
   }
 
   const result = await callRpc<{ payment_id: string }>("app_mark_sent", {
-    p_trip_id: ctx.trip.id,
-    p_device_id: ctx.deviceId,
+    p_trip_id: bundle.trip.id,
+    p_device_id: device.id,
     p_from_id: fromId,
     p_to_id: toId,
     p_amount_vnd: line.remainingVnd,

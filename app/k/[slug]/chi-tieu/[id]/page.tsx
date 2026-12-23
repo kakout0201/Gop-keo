@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { ExpenseForm } from "@/components/ExpenseForm";
 import { ExpenseHistory } from "@/components/ExpenseHistory";
 import { PushHeader } from "@/components/PushHeader";
-import { loadExpenseEvents, tripIdBySlug } from "@/lib/db/expense-events";
+import { loadExpenseEvents } from "@/lib/db/expense-events";
 import { formatVnd } from "@/lib/domain/money";
 import { Id } from "@/lib/schemas";
 import { expenseLine } from "@/lib/view/expense-text";
@@ -13,15 +13,11 @@ import { toExpenseEvent } from "@/lib/view/sections/expenses";
 export default async function EditExpensePage({ params }: PageProps<"/k/[slug]/chi-tieu/[id]">) {
   const { slug, id } = await params;
   if (!Id.safeParse(id).success) notFound();
-  const view = await getTripView(slug);
+  const [view, rows] = await Promise.all([getTripView(slug), loadExpenseEvents(slug, id)]);
   if (!view) notFound();
   const expense = view.expenses.find((e) => e.id === id);
   if (!expense) notFound();
-  const tripId = await tripIdBySlug(slug);
-  if (!tripId) notFound();
-  const events = (await loadExpenseEvents(tripId, id))
-    .map(toExpenseEvent)
-    .filter((e) => e !== null);
+  const events = rows.map(toExpenseEvent).filter((e) => e !== null);
 
   const nameOf = (memberId: string) => view.members.find((m) => m.id === memberId)?.name ?? "Ai đó";
   const viewerId = view.viewer.memberId;

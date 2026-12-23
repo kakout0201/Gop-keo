@@ -14,16 +14,19 @@ const INVISIBLE = new RegExp(
 );
 
 // Chuẩn hóa chữ người dùng gõ: NFC, bỏ ký tự điều khiển và ký tự ẩn, gộp khoảng trắng.
-const cleanText = (min: number, max: number) =>
+// label vào câu lỗi: câu mặc định của Zod là tiếng Anh và hiện thẳng dưới ô nhập.
+const cleanText = (label: string, max: number) =>
   z
     .string()
     .transform((s) => s.normalize("NFC").replace(INVISIBLE, "").replace(/\s+/g, " ").trim())
-    .pipe(z.string().min(min).max(max));
+    .pipe(
+      z.string().min(1, `${label} không được để trống`).max(max, `${label} tối đa ${max} ký tự`),
+    );
 
-export const MemberName = cleanText(1, 30).refine(
+export const MemberName = cleanText("Tên của bạn", 30).refine(
   (s) => nameKey(s).length > 0,
   "Tên cần có chữ hoặc số",
 );
-export const TripTitle = cleanText(1, 60);
-export const ExpenseTitle = cleanText(1, 60);
-export const PlaceName = cleanText(1, 80);
+export const TripTitle = cleanText("Tên kèo", 60);
+export const ExpenseTitle = cleanText("Tên khoản chi", 60);
+export const PlaceName = cleanText("Tên chỗ", 80);

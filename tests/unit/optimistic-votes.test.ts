@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withMyVotes } from "@/lib/view/optimistic-votes";
+import { voteView, withMyVotes } from "@/lib/view/optimistic-votes";
 import type { TripView } from "@/lib/view/types";
 
 // Hùng và Tuấn trong kèo; Tuấn đã vote ngày d1.
@@ -43,5 +43,32 @@ describe("withMyVotes", () => {
     const r = withMyVotes(view, null, new Set(["d2"]));
     expect(counts(r)).toEqual([1, 1]);
     expect(r.voteSummary).toEqual({ votedCount: 2, memberCount: 3, notVotedIds: ["hung"] });
+  });
+});
+
+describe("voteView", () => {
+  it("không đưa số TK, số dư, khoản chi hay hoạt động xuống component client", () => {
+    const full = {
+      ...view,
+      trip: { slug: "s", title: "t", status: "voting", createdAt: "" },
+      viewer: { memberId: "tuan", isCreator: false },
+      creatorMemberId: "hung",
+      accounts: { hung: { accountNumber: "000011112222" } },
+      me: { payoutAccount: { accountNumber: "000011112222" } },
+      expenses: [{ id: "e1" }],
+      balances: [],
+      transfers: [],
+      activity: [],
+    } as unknown as TripView;
+    expect(Object.keys(voteView(full)).sort()).toEqual([
+      "creatorMemberId",
+      "dateOptions",
+      "members",
+      "placeOptions",
+      "trip",
+      "viewer",
+      "voteSummary",
+    ]);
+    expect(JSON.stringify(voteView(full))).not.toContain("000011112222");
   });
 });

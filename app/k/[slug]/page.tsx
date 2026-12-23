@@ -8,6 +8,7 @@ import { ViewMyDebtButton } from "@/components/ViewMyDebtButton";
 import { VoteBoard } from "@/components/VoteBoard";
 import { formatVnd } from "@/lib/domain/money";
 import { getTripView } from "@/lib/view/get-trip-view";
+import { voteView } from "@/lib/view/optimistic-votes";
 
 // Tab Kèo. Đang vote: S3 (bảng vote) + nút "Chốt kèo" / "Sửa kèo" cho người tạo.
 // Đã chốt: S6 — thẻ ghim, thẻ "Bạn đang nợ" (P12) hoặc lời mời chọn tên (P18), chi tiêu, tiến độ cả nhóm,
@@ -20,7 +21,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
   if (view.trip.status === "voting") {
     return (
       <main className="flex flex-col gap-5 px-4 py-5">
-        <VoteBoard slug={slug} view={view} />
+        <VoteBoard slug={slug} view={voteView(view)} />
         {view.viewer.isCreator ? (
           <div className="flex flex-col gap-3">
             <Link

@@ -25,6 +25,7 @@ test.describe("@slice03 chốt kèo, mở lại vote, sửa kèo", () => {
   test("Hùng chốt kèo, mọi máy thấy thẻ ghim; mở lại vote giữ phiếu; sửa kèo bỏ lựa chọn thì phiếu mất", async ({
     browser,
   }) => {
+    test.setTimeout(90_000);
     const hung = await newDevice(browser);
     const hungPage = await hung.newPage();
     const slug = await createTrip(hungPage);

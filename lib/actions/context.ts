@@ -16,15 +16,13 @@ export type TripContext = {
 };
 
 export async function loadTripContext(slug: string): Promise<TripContext | null> {
-  const { data: trip, error } = await db()
-    .from("trips")
-    .select("id, slug, status, creator_member_id")
-    .eq("slug", slug)
-    .maybeSingle();
+  const [{ data: trip, error }, device] = await Promise.all([
+    db().from("trips").select("id, slug, status, creator_member_id").eq("slug", slug).maybeSingle(),
+    getDevice(),
+  ]);
   if (error) throw error;
   if (!trip) return null;
 
-  const device = await getDevice();
   let memberId: string | null = null;
   if (device) {
     const { data: link, error: linkError } = await db()

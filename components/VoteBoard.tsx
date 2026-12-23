@@ -5,8 +5,7 @@ import { useState, useTransition } from "react";
 import { setVote } from "@/lib/actions/votes";
 import { formatVnd } from "@/lib/domain/money";
 import { voteReminder } from "@/lib/domain/reminders";
-import { withMyVotes } from "@/lib/view/optimistic-votes";
-import type { TripView } from "@/lib/view/types";
+import { withMyVotes, type VoteView } from "@/lib/view/optimistic-votes";
 import { AvatarStack } from "@/components/MemberAvatar";
 import { copyText } from "@/components/CopyButton";
 import { Toast } from "@/components/Toast";
@@ -17,7 +16,7 @@ type Kind = "date" | "place";
 type Pending = { kind: Kind; optionId: string } | null;
 
 // S3 Tab Kèo đang vote (US-03, US-04, US-05). Chạm là lưu; lần đầu hỏi "Bạn là ai?"; cập nhật lạc quan, lỗi thì quay lại.
-export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
+export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
   const router = useRouter();
   // Lựa chọn của mình = dữ liệu server + thay đổi lạc quan chưa được server xác nhận.
   const [overrides, setOverrides] = useState<Map<string, boolean>>(new Map());
@@ -197,7 +196,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
   );
 }
 
-function myVotes(view: TripView): Set<string> {
+function myVotes(view: VoteView): Set<string> {
   const id = view.viewer.memberId;
   if (!id) return new Set();
   return new Set(
@@ -232,7 +231,7 @@ function OptionCard({
   voters: string[];
   leading: boolean;
   selected: boolean;
-  view: TripView;
+  view: VoteView;
   onTap: () => void;
 }) {
   const voterMembers = voters

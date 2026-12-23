@@ -261,7 +261,7 @@ export function ExpenseForm({
           id={`${uid}expense-payer`}
           value={payerId}
           onChange={(e) => setPayerId(e.target.value)}
-          className={`${inputClass()} h-[52px] font-bold`}
+          className={`${inputClass()} select-chevron h-[52px] pr-12 font-bold`}
         >
           {members.map((m) => (
             <option key={m.id} value={m.id}>

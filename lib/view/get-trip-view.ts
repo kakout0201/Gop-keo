@@ -11,9 +11,8 @@ import type { TripView } from "@/lib/view/types";
 export const getTripView = cache(async (slug: string): Promise<TripView | null> => {
   await connection(); // dữ liệu theo request (cookie, giờ hiện tại), không prerender
   if (!Slug.safeParse(slug).success) return null;
-  const bundle = await loadTripBundle(slug);
+  const [bundle, device] = await Promise.all([loadTripBundle(slug), getDevice()]);
   if (!bundle) return null;
-  const device = await getDevice();
   const link = device
     ? (bundle.memberDevices.find((d) => d.device_id === device.id) ?? null)
     : null;

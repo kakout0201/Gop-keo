@@ -315,7 +315,7 @@ export function ExpenseForm({
       </div>
 
       <fieldset
-        className="flex flex-col gap-2"
+        className="flex min-w-0 flex-col gap-2"
         aria-labelledby={`${uid}expense-split-label`}
         aria-describedby={errors.split ? `${uid}expense-split-error` : undefined}
       >

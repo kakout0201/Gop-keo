@@ -123,6 +123,7 @@ Mỗi test tạo kèo riêng (slug ngẫu nhiên), không phụ thuộc thứ t�
 | I-36 | **Thẻ xem trước (R15):** `tripMeta` chỉ trả tên kèo, người rủ, trạng thái, dù kèo có khoản chi; chốt kèo → "Đã chốt {ngày}" |
 | I-37 | **R12, máy gốc:** Hùng / Khoa đổi → chọn tên Mai → đổi → chọn lại tên mình → `claimed_via='created'`, `savePayoutAccount` ok ngay, không có event `member_new_device` |
 | I-38 | **R12, máy lạ sau khi máy gốc bỏ tên:** máy B chọn Hùng → `NEW_DEVICE_COOLDOWN`; máy gốc quay lại (xác nhận) → sửa được ngay, B vẫn bị khóa |
+| I-39 | **R12, tên thứ hai:** máy gõ tên thứ hai → `savePayoutAccount` ok ngay, `isOriginDevice=false`; đổi rồi chọn lại tên thứ hai → `NEW_DEVICE_COOLDOWN`; chọn lại tên đầu → ok |
 | I-29 | **Quyền hàm SQL:** liệt kê mọi hàm schema `public` (`pg_proc`), gọi `rpc` bằng anon key → tất cả bị từ chối; `has_function_privilege('anon'/'authenticated', f, 'execute')` = false; `service_role` = true |
 | I-15 | Ca P11 đầy đủ qua action: tạo 3 khoản (Bia chia 6) → Mai `markSent` → Tuấn `updateExpense` (chia 5) → `getTripView` của Mai có `unseenChanges` đúng số và dòng hoàn lại 100.000 → `markChangesSeen` → banner mất |
 | I-16 | **R12a:** máy B `claimMember` vào Hùng (đã xác nhận máy mới) → `savePayoutAccount` và `deletePayoutAccount` → `FORBIDDEN` `NEW_DEVICE_COOLDOWN` đúng câu PRD, `payout_accounts` không đổi. Giả lập 24 giờ sau (đặt `member_devices.created_at` lùi 24h) → được. Máy A (`created`) → được ngay |

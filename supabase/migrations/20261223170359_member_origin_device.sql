@@ -5,20 +5,24 @@
 alter table public.members
   add column created_by_device_id uuid references public.devices(id) on delete set null;
 
--- Dữ liệu cũ: dòng 'created' sớm nhất còn gắn với tên; người tạo kèo thì lấy máy đã tạo kèo.
+-- Mỗi máy là máy gốc của TỐI ĐA MỘT tên trong một kèo: tên đầu tiên nó tạo. Máy gõ hộ tên người khác không được
+-- quay lại tên đó mà né khóa 24 giờ.
+-- Dữ liệu cũ: người tạo kèo trước (máy đã tạo kèo), rồi dòng 'created' còn gắn với tên, nếu máy đó chưa là máy gốc.
 -- Tên mà máy gốc đã bấm "đổi" trước đây không còn dấu vết: để null, tức là vẫn khóa 24 giờ như cũ.
+update public.members m
+   set created_by_device_id = t.created_by_device_id
+  from public.trips t
+ where t.id = m.trip_id and t.creator_member_id = m.id;
+
 update public.members m
    set created_by_device_id = d.device_id
   from (select distinct on (trip_id, member_id) trip_id, member_id, device_id
           from public.member_devices
          where claimed_via = 'created'
          order by trip_id, member_id, created_at) d
- where d.trip_id = m.trip_id and d.member_id = m.id;
-
-update public.members m
-   set created_by_device_id = t.created_by_device_id
-  from public.trips t
- where t.id = m.trip_id and t.creator_member_id = m.id and m.created_by_device_id is null;
+ where d.trip_id = m.trip_id and d.member_id = m.id and m.created_by_device_id is null
+   and not exists (select 1 from public.members o
+                    where o.trip_id = m.trip_id and o.created_by_device_id = d.device_id);
 
 create or replace function public.app_create_trip(
   p_slug text,
@@ -122,7 +126,10 @@ begin
   insert into members (id, trip_id, display_name, name_key, join_order, created_by_device_id)
   values (v_member_id, p_trip_id, p_display_name, p_name_key,
           (select coalesce(max(join_order), 0) + 1 from members where trip_id = p_trip_id),
-          p_device_id);
+          -- Chỉ tên đầu tiên của máy này trong kèo; từ tên thứ hai để null (vẫn 'created' cho tới khi bấm "đổi").
+          case when exists (select 1 from members
+                             where trip_id = p_trip_id and created_by_device_id = p_device_id)
+               then null else p_device_id end);
 
   delete from member_devices where trip_id = p_trip_id and device_id = p_device_id;
   insert into member_devices (trip_id, member_id, device_id, claimed_via)

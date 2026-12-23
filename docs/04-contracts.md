@@ -76,7 +76,7 @@ type TripView = {
   trip: { slug: string; title: string; status: "voting" | "closed"; createdAt: string;
           closed?: { dateOptionId: string; placeOptionId: string | null; closedAt: string } };
   viewer: { memberId: string | null; isCreator: boolean;
-            isOriginDevice: boolean };  // máy này đã tạo ra tên đang dùng (R12)
+            isOriginDevice: boolean };  // tên đang dùng là tên đầu tiên máy này tạo trong kèo (R12)
   moneyVersion: number;            // trips.money_version, gửi kèm markSent/markReceived (kiến trúc D10)
   members: { id: string; name: string; joinOrder: number; initials: string; colorIndex: number;
              hasVoted: boolean; hasPayoutAccount: boolean;

@@ -9,9 +9,10 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 "Đang chờ chủ dự án"; GATE tay được ghi lại là **chưa kiểm chứng** và không chặn slice sau.
 
 ### Hoàn thiện UX trước ra mắt & dọn code (2026-12-24)
-- **PR 1** `fix/flow-and-origin-device`: máy gốc không bị khóa 24 giờ khi chọn lại tên mình; lối "Chọn tên của bạn" ở S3/S6;
+- **PR 1** `fix/flow-and-origin-device`: máy gốc không bị khóa 24 giờ khi chọn lại tên mình (chủ dự án chốt: chỉ
+  **tên đầu tiên** mỗi máy tạo trong kèo); lối "Chọn tên của bạn" ở S3/S6;
   phiếu cũ hiện ngay; 4 lỗi (0 ₫/đêm, banner khoản mới, màn "đã copy" cũ, nút Tạo kèo bấm sớm). Có migration
-  `20261223170359_member_origin_device.sql`: **chờ chủ dự án `db push` TRƯỚC khi merge** (code cũ chạy được với DB mới).
+  `20261223170359_member_origin_device.sql`: **chờ chủ dự án `db push` TRƯỚC khi merge** (code cũ chạy được với DB mới; merge trước khi push thì mọi trang kèo 500).
 - **PR 2** `feat/ux-polish-and-cleanup`: làm sau khi PR 1 đã merge.
 
 ### v1.1 — Đợt 2 (2026-12-23)

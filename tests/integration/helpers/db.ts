@@ -37,8 +37,8 @@ export async function createTrip(
       values (${tripId}, ${randomSlug()}, 'Kèo test', ${memberIds[0]}, ${deviceId})`;
     for (const [i, name] of names.entries()) {
       await tx`
-        insert into members (id, trip_id, display_name, name_key, join_order)
-        values (${memberIds[i]}, ${tripId}, ${name}, ${"m" + (i + 1)}, ${i + 1})`;
+        insert into members (id, trip_id, display_name, name_key, join_order, created_by_device_id)
+        values (${memberIds[i]}, ${tripId}, ${name}, ${"m" + (i + 1)}, ${i + 1}, ${i === 0 ? deviceId : null})`;
     }
     await tx`
       insert into member_devices (trip_id, member_id, device_id, claimed_via)

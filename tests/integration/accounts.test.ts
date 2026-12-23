@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { deletePayoutAccount, savePayoutAccount } from "@/lib/actions/accounts";
-import { claimMember, releaseClaim } from "@/lib/actions/members";
+import { claimMember, joinAsNewMember, releaseClaim } from "@/lib/actions/members";
 import { DEVICE_COOKIE } from "@/lib/device";
 import { getTripView } from "@/lib/view/get-trip-view";
 import { connectLocalDb, type Sql } from "./helpers/db";
@@ -209,6 +209,33 @@ describe("R12 — máy gốc nhận lại tên mình (I-37, I-38, AC-23.8)", () 
     putCookie(DEVICE_COOKIE, b);
     expect(code(await savePayoutAccount(account(slug, "999988887777")))).toBe("FORBIDDEN");
   });
+});
+
+describe("R12 — chỉ tên đầu tiên của máy được miễn khóa (I-39, AC-23.9)", () => {
+  it.each(["người tạo kèo", "người vào sau"])(
+    "%s gõ tên thứ hai: nhập TK ngay được; đổi rồi chọn lại tên thứ hai thì khóa, tên đầu thì không",
+    async (who) => {
+      const crew = await vungTau();
+      const { slug } = crew.trip;
+      const first = who === "người tạo kèo" ? "Hùng" : "Khoa";
+      actAs(crew, first);
+      const joined = await joinAsNewMember({ slug, displayName: "Tên Thứ Hai" });
+      if (!joined.ok) throw new Error(joined.error.code);
+      expect(code(await savePayoutAccount(account(slug)))).toBe("ok");
+      // Chọn lại tên này sẽ bị khóa nên giao diện phải báo trước khi "đổi".
+      expect((await getTripView(slug))!.viewer.isOriginDevice).toBe(false);
+
+      expect(code(await releaseClaim({ slug }))).toBe("ok");
+      expect(code(await claimMember({ slug, memberId: joined.data.memberId }))).toBe("ok");
+      const save = await savePayoutAccount(account(slug, "999988887777"));
+      expect(!save.ok && save.error.details).toMatchObject({ reason: "NEW_DEVICE_COOLDOWN" });
+
+      expect(code(await releaseClaim({ slug }))).toBe("ok");
+      expect(code(await claimMember({ slug, memberId: crew.id[first] }))).toBe("ok");
+      expect((await getTripView(slug))!.viewer.isOriginDevice).toBe(true);
+      expect(code(await savePayoutAccount(account(slug)))).toBe("ok");
+    },
+  );
 });
 
 describe("Cảnh báo tài khoản vừa đổi (I-18, I-23, AC-23.4, AC-23.6)", () => {

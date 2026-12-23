@@ -248,8 +248,10 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   hoặc "Hùng vừa xóa tài khoản nhận tiền", không có số TK.
 - **AC-23.7** Given Hùng đã nhập tài khoản và máy này không phải máy gốc của tên Hùng, When bấm "đổi", Then app hỏi "Đổi sang tên khác?" và báo chọn lại tên Hùng
   phải đợi 24 giờ mới đổi được tài khoản; "Thôi" thì giữ tên. Người chưa nhập tài khoản: đổi luôn, không hỏi.
-- **AC-23.8** Given máy A đã tạo ra tên Hùng, When bấm "đổi" (không bị hỏi), chọn tên khác, "đổi" rồi chọn lại Hùng, Then
+- **AC-23.8** Given Hùng là tên đầu tiên máy A tạo trong kèo, When bấm "đổi" (không bị hỏi), chọn tên khác, "đổi" rồi chọn lại Hùng, Then
   lưu/xóa tài khoản ngay được, không có dòng "vừa mở kèo trên một máy khác". Máy B chọn Hùng sau khi A bỏ vẫn theo AC-23.2.
+- **AC-23.9** Given máy A đã tạo tên "Khao" rồi gõ tên thứ hai "Khoa" trong cùng kèo, Then nhập tài khoản cho Khoa được
+  ngay; When bấm "đổi" (đã nhập tài khoản thì được báo trước như AC-23.7) rồi chọn lại Khoa, Then phải đợi 24 giờ.
 
 ### US-26 Tạo kèo mới với nhóm này [R13, v1.1]
 - **AC-26.1** Given kèo đã chốt và máy đã chọn tên, Then S6 có link "Tạo kèo mới với nhóm này"; kèo đang vote hoặc máy

@@ -35,7 +35,9 @@ export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
     viewer: {
       memberId: ctx.viewerMemberId,
       isCreator: ctx.viewerMemberId !== null && ctx.viewerMemberId === trip.creator_member_id,
-      isOriginDevice: ctx.viewerLink?.claimed_via === "created",
+      isOriginDevice: bundle.members.some(
+        (m) => m.id === ctx.viewerMemberId && m.created_by_device_id === ctx.viewerLink?.device_id,
+      ),
     },
     moneyVersion: trip.money_version,
     creatorMemberId: trip.creator_member_id,

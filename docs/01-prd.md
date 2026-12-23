@@ -217,8 +217,10 @@ Vì ai cũng chọn được tên người khác (Q5), kẻ xấu có thể ch�
    (`{giờ}` = lúc hết hạn chờ, dạng "21:05 24/11".)
    Chỉ máy **tạo ra** tên đó (tạo kèo, hoặc gõ tên mới ở "Chưa thấy tên mình?") được đổi ngay. Lý do rộng hơn
    "chỉ khi xác nhận máy mới": nếu chủ tên bấm "đổi" (bỏ gắn) thì tên không còn máy nào, máy lạ chọn vào sẽ không
-   bị hỏi xác nhận; quy tắc này chặn cả ca đó. **Máy gốc** (máy đã tạo ra tên, `members.created_by_device_id`) bấm
-   "đổi" rồi chọn lại đúng tên đó thì không phải đợi (AC-23.8). Máy khác đang giữ một tên đã nhập tài khoản được hỏi
+   bị hỏi xác nhận; quy tắc này chặn cả ca đó. **Máy gốc** (`members.created_by_device_id`: máy đã tạo ra tên, chỉ
+   tính **tên đầu tiên** máy đó tạo trong kèo) bấm "đổi" rồi chọn lại đúng tên đó thì không phải đợi (AC-23.8). Tên thứ
+   hai trở đi (gõ sai rồi gõ lại, gõ hộ người khác) nhập tài khoản được ngay lúc vừa tạo, nhưng đã "đổi" rồi chọn lại
+   thì phải đợi 24 giờ (AC-23.9). Chấp nhận: người dùng chung máy gốc chọn lại tên đầu tiên thì sửa được tài khoản ngay. Máy khác đang giữ một tên đã nhập tài khoản được hỏi
    xác nhận trước khi "đổi" (AC-23.7). Tên mà máy gốc đã "đổi" trước bản này không còn dấu vết nên vẫn đợi 24 giờ.
 2. **Cảnh báo trên thẻ S10 của người nợ** (màu danger, phía trên QR), trong 48 giờ kể từ lần lưu, khi **một trong hai**:
    - (a) tài khoản được **đổi** (lưu lại khi trước đó đã từng có tài khoản, kể cả xóa rồi nhập lại):

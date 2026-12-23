@@ -263,6 +263,19 @@ test.describe("@slice04 chi tiêu", () => {
     await expect(hung.page.getByText("Số liệu vừa thay đổi. Mình đã tải số mới.")).toBeVisible();
     await expect(hung.page).toHaveURL(new RegExp(`${editUrl}$`));
     await expect(hung.page.getByLabel("Số tiền")).toHaveValue(/900[.]?000/);
+    // Trang tự tải lại (lịch sử hiện lần sửa của A) mà câu báo còn nguyên.
+    await expect(hung.page.getByText(/600\.000\s₫ → 900\.000\s₫/)).toBeVisible();
+    await expect(hung.page.getByText("Số liệu vừa thay đổi. Mình đã tải số mới.")).toBeVisible();
+
+    // B gõ tiếp, trang tải lại lần nữa (quay lại tab): số đang gõ không bị xóa, lưu được với version mới.
+    await hung.page.getByLabel("Số tiền").fill("950000");
+    const reloaded = hung.page.waitForResponse((r) => r.url().includes("_rsc="));
+    await hung.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await (await reloaded).finished();
+    await expect(hung.page.getByLabel("Số tiền")).toHaveValue("950.000");
+    await hung.page.getByRole("button", { name: "Lưu khoản chi" }).click();
+    await hung.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
+    await expect(hung.page.getByText(/950\.000\s₫/).first()).toBeVisible();
 
     for (const d of [hung, tuan]) await d.context.close();
   });

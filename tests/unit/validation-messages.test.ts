@@ -38,6 +38,14 @@ describe("câu lỗi ở màn Tạo kèo", () => {
       ],
     });
     expect(Object.keys(found).sort()).toEqual(["creatorName", "dateRanges", "places", "title"]);
+    const huge = (v: number) =>
+      errors({
+        title: "a",
+        creatorName: "a",
+        dateRanges: [range(1)],
+        places: [{ ...place, pricePerNightVnd: v }],
+      });
+    for (const v of [1e17, Infinity, 1.5]) expect(huge(v).places?.[0]).toBe("Số tiền không hợp lệ");
     for (const m of Object.values(found).flat()) expect(m).not.toMatch(/expected|invalid|must/i);
   });
 });

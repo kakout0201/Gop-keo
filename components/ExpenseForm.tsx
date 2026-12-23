@@ -116,6 +116,9 @@ export function ExpenseForm({
     if (Array.isArray(c.splitMemberIds)) setChosen(new Set(c.splitMemberIds));
     if (typeof c.version === "number") setVersion(c.version);
   };
+  // Trang tải lại mang về bản mới hơn bản form đang giữ (khoản vừa được sửa ở nơi khác): nạp số mới. Bản bằng nhau thì
+  // giữ nguyên thứ người dùng đang gõ, kể cả ngay sau khi báo STALE.
+  if (initial && initial.version > version) loadCurrent(initial);
 
   const save = () => {
     const next: FieldErrors = {};
@@ -130,7 +133,7 @@ export function ExpenseForm({
       title,
       amountVnd: amount.value,
       payerId,
-      splitMemberIds: split.map((m) => m.id),
+      splitMemberIds: [...chosen], // không lọc theo members: sau STALE có thể có người vừa vào kèo, chưa có chip
     };
     startTransition(async () => {
       let result;
@@ -153,8 +156,9 @@ export function ExpenseForm({
           });
         }
         setBanner(result.error.message);
-        // STALE đã nạp số mới vào form: không refresh, vì form có key theo version sẽ dựng lại và mất câu báo.
-        if (result.error.code === "TRIP_NOT_FOUND") router.refresh();
+        // STALE: form đã nạp số mới; tải lại để có thành viên, lịch sử và quyền mới.
+        if (result.error.code === "STALE" || result.error.code === "TRIP_NOT_FOUND")
+          router.refresh();
         return;
       }
       setFlashToast(`Đã lưu khoản ${title.trim()}. Số dư đã được tính lại.`);
@@ -177,7 +181,7 @@ export function ExpenseForm({
       if (!result.ok) {
         if (result.error.code === "STALE") loadCurrent(result.error.details?.current);
         setBanner(result.error.message);
-        if (result.error.code !== "STALE") router.refresh(); // như trên
+        router.refresh();
         return;
       }
       setFlashToast(`Đã xóa khoản ${title.trim() || initial.title}. Số dư đã được tính lại.`);

@@ -4,7 +4,10 @@ import { nameKey } from "@/lib/domain/text";
 // Zod dùng chung cho Server Action (04-contracts §1).
 export const Slug = z.string().regex(/^[A-Za-z0-9]{16}$/);
 export const Id = z.uuid();
-export const Vnd = z.number().int().refine(Number.isSafeInteger, "Số tiền không hợp lệ");
+export const Vnd = z
+  .number("Số tiền không hợp lệ")
+  .int("Số tiền không hợp lệ")
+  .refine(Number.isSafeInteger, "Số tiền không hợp lệ");
 export const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 // Ký tự điều khiển và ký tự ẩn (zero-width, đổi chiều chữ, BOM): viết bằng chuỗi escape để file không chứa ký tự ẩn.

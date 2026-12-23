@@ -1,5 +1,5 @@
 import { expect as baseExpect, test, type Page } from "@playwright/test";
-import { expectNoSeriousA11y, newDevice } from "./helpers";
+import { expectNoSeriousA11y, newDevice, voteAndSave } from "./helpers";
 
 // Gói "Hoàn thiện UX trước ra mắt" PR 1: đổi tên rồi chọn lại không mất gì, giá 0, nút khóa tới khi JS chạy.
 const expect = baseExpect.configure({ timeout: 15_000 });
@@ -46,8 +46,7 @@ test.describe("@identity đổi tên rồi chọn lại", () => {
     const slug = await createTrip(page);
     await page.goto(`/k/${slug}`);
     const [first, second] = [main.getByRole("checkbox").first(), main.getByRole("checkbox").nth(1)];
-    await first.click();
-    await expect(page.getByText("Đã lưu vote của Hùng!")).toBeVisible();
+    await voteAndSave(page, () => first.click());
 
     let pickAgain = await changeAndPickAgain(page, "Hùng");
     await expect(main.getByRole("link", { name: "Chốt kèo" })).toHaveCount(0);

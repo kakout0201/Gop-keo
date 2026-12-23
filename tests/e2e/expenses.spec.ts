@@ -108,7 +108,10 @@ test.describe("@slice04 chi tiêu", () => {
 
     // AC-09.5: mặc định Ai đã trả = tôi, Chia cho ai = cả nhóm (7 người).
     await openAddExpense(hung.page, slug);
-    await expect(hung.page.getByLabel("Ai đã trả?").locator("option:checked")).toHaveText("Hùng");
+    const payer = hung.page.getByRole("radiogroup", { name: "Ai đã trả?" });
+    await expect(payer.getByRole("radio", { checked: true })).toHaveAccessibleName("Hùng");
+    await payer.getByRole("radio", { name: "Mai" }).click();
+    await expect(payer.getByRole("radio", { checked: true })).toHaveAccessibleName("Mai"); // chỉ chọn được một người
     await expect(splitGroup(hung.page).getByRole("checkbox", { checked: true })).toHaveCount(7);
     await expectNoSeriousA11y(hung.page, hung.page.getByRole("button", { name: "Lưu khoản chi" }));
     await expect(hung.page.getByRole("navigation", { name: "Trang kèo" })).toHaveCount(0); // S7 không có tab

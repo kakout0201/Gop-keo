@@ -4,7 +4,7 @@ import { useState } from "react";
 
 const WEEK = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 const pad = (n: number) => String(n).padStart(2, "0");
-export const isoDay = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
+const isoDay = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
 
 // Lịch tháng chọn nhiều ngày (S1, G12: sang được tháng sau). Ngày trước `minDate` không chọn mới được.
 export function Calendar({

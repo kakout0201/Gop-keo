@@ -6,7 +6,7 @@ import { expectNoSeriousA11y, newDevice } from "./helpers";
 
 async function createTripAsHung(page: Page): Promise<string> {
   await page.goto("/tao");
-  await expect(page.getByRole("heading", { name: "Rủ cả nhóm đi chơi nè!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tạo kèo mới" })).toBeVisible();
   await expectNoSeriousA11y(page, page.getByRole("button", { name: "Tạo kèo" }));
   await page.getByLabel("Tên kèo").fill("Vũng Tàu 2N1Đ");
   await page.getByLabel("Tên của bạn").fill("Hùng");
@@ -19,12 +19,17 @@ async function createTripAsHung(page: Page): Promise<string> {
   await page.waitForURL(/\/k\/[A-Za-z0-9]{16}\/chia-se$/);
   const slug = page.url().split("/k/")[1].split("/")[0];
   await expect(page.getByText("Kèo của bạn đã sẵn sàng")).toBeVisible();
+  await expect(page.getByLabel("Tin mời (sửa được)")).toHaveValue(
+    /^Hùng rủ đi Vũng Tàu 2N1Đ nè! Chạm link chọn ngày với chỗ/,
+  );
   await expect(
-    page.getByText(/Hùng rủ đi Vũng Tàu 2N1Đ nè! Chạm link chọn ngày với chỗ/),
+    page.getByText("Đã có bạn (Hùng) · Gửi link để mọi người cùng vào vote nhé!"),
   ).toBeVisible();
-  await expect(page.getByText("Chưa ai vào kèo. Gửi link vào nhóm nhé!")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Trang kèo" })).toHaveCount(0); // S2 không có thanh tab
-  await expectNoSeriousA11y(page, page.getByText("Chưa ai vào kèo. Gửi link vào nhóm nhé!"));
+  await expectNoSeriousA11y(
+    page,
+    page.getByText("Đã có bạn (Hùng) · Gửi link để mọi người cùng vào vote nhé!"),
+  );
   return slug;
 }
 

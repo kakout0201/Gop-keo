@@ -1,5 +1,5 @@
 // Khung xương khi đang tải (nền surface-muted, tokens.md).
-export function Skeleton({ className = "" }: { className?: string }) {
+function Skeleton({ className = "" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"

@@ -33,8 +33,18 @@ export function individualReminders(r: DebtReminder): { name: string; text: stri
   }));
 }
 
-// Màn S2, S3 (không phải màn tiền): giọng bạn bè.
-export function inviteText(senderName: string, tripTitle: string, link: string): string {
+// Màn S2, S3 (không phải màn tiền): giọng bạn bè; mẫu "Lịch sự" không dùng "nè/nha".
+export type InviteStyle = "fun" | "polite" | "short";
+
+export function inviteText(
+  style: InviteStyle,
+  senderName: string,
+  tripTitle: string,
+  link: string,
+): string {
+  if (style === "polite")
+    return `${senderName} mời cả nhóm chọn ngày và chỗ cho kèo ${tripTitle}. Mở link để bình chọn, không cần đăng ký: ${link}`;
+  if (style === "short") return `Kèo ${tripTitle}, vote ngày và chỗ tại đây: ${link}`;
   return `${senderName} rủ đi ${tripTitle} nè! Chạm link chọn ngày với chỗ, không cần đăng ký: ${link}`;
 }
 

@@ -18,7 +18,7 @@ export type Expense = {
   shares: Share[];
 };
 
-export type VoidReason = "undo" | "disputed";
+type VoidReason = "undo" | "disputed";
 
 export type Payment = {
   id: string;

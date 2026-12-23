@@ -159,6 +159,7 @@ export function WhoAreYouSheet({
                 onChange={(e) => setNewName(e.target.value)}
                 maxLength={30}
                 autoComplete="given-name"
+                placeholder="VD: Tuấn"
                 className="h-12 rounded-input border-[1.5px] border-border-strong px-4 text-body outline-none focus:border-primary"
               />
               {suggestedName && newName === suggestedName ? (

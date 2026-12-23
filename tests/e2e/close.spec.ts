@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectNoSeriousA11y, newDevice } from "./helpers";
+import { expectNoSeriousA11y, newDevice, voteAndSave } from "./helpers";
 
 // Slice 03 (US-06, US-07, US-08): Hùng tạo kèo 2 lựa chọn ngày + 1 chỗ → Tuấn vote 21–22 → Hùng chốt (S5 chọn sẵn
 // nhiều phiếu nhất) → cả hai thấy thẻ ghim (S6) → mở lại vote (phiếu còn) → sửa kèo bỏ lựa chọn 21–22 (phiếu mất).
@@ -38,7 +38,9 @@ test.describe("@slice03 chốt kèo, mở lại vote, sửa kèo", () => {
     await page.getByLabel("Tên của bạn").fill("Tuấn");
     await page.getByRole("button", { name: "Vào kèo" }).click();
     await expect(page.getByText("Đã lưu vote của Tuấn!")).toBeVisible();
-    await page.getByRole("checkbox", { name: /Homestay Biển Xanh/ }).click();
+    await voteAndSave(page, () =>
+      page.getByRole("checkbox", { name: /Homestay Biển Xanh/ }).click(),
+    );
     await expect(page.getByRole("checkbox", { name: /Homestay Biển Xanh/ })).toHaveAttribute(
       "aria-checked",
       "true",

@@ -188,11 +188,12 @@ export function ReceivableList({
               </li>
             ))}
           </ul>
-          <p className="text-caption text-text-muted">
-            &quot;Đã chuyển&quot; do người trả tự đánh dấu. Bạn nên kiểm tra lại trong app ngân
-            hàng.
-          </p>
         </section>
+      ) : null}
+      {rows.some((r) => r.paidVnd > 0 && r.last?.method === "sent") ? (
+        <p className="text-caption text-text-muted">
+          &quot;Đã chuyển&quot; do người trả tự đánh dấu. Bạn nên kiểm tra lại trong app ngân hàng.
+        </p>
       ) : null}
 
       <ConfirmDialog

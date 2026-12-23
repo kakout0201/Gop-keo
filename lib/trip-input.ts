@@ -10,12 +10,12 @@ const DAY_MS = 86_400_000;
 const days = (start: string, end: string) =>
   Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / DAY_MS);
 
-export const DateRange = z
+const DateRange = z
   .object({ start: IsoDate, end: IsoDate })
   .refine((r) => days(r.start, r.end) >= 0, "Ngày kết thúc phải sau ngày bắt đầu")
   .refine((r) => days(r.start, r.end) <= 13, "Mỗi lựa chọn dài tối đa 14 ngày");
 
-export const PlaceInput = z.object({
+const PlaceInput = z.object({
   name: PlaceName,
   pricePerNightVnd: Vnd.min(1000, "Giá chỗ ở tối thiểu 1.000 ₫")
     .max(1_000_000_000, "Giá chỗ ở tối đa 1 tỷ đồng")
@@ -36,8 +36,6 @@ export const CreateTripInput = z
     places: z.array(PlaceInput).max(6, "Tối đa 6 chỗ"),
   })
   .superRefine((data, ctx) => checkOverlap(data.dateRanges, ctx, todayVn()));
-
-export type CreateTripInputType = z.input<typeof CreateTripInput>;
 
 // Các khoảng ngày không chồng nhau (dùng chung cho tạo và sửa kèo).
 function checkOverlap(

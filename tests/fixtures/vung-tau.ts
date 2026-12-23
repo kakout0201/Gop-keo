@@ -15,9 +15,9 @@ export const JOIN_ORDER: ReadonlyMap<MemberId, number> = new Map(
   MEMBERS.map((m) => [m.id, m.joinOrder]),
 );
 
-export const ALL = MEMBERS.map((m) => m.id);
-export const BIA_5 = ["hung", "linh", "tuan", "nam", "khoa"];
-export const BIA_6 = ["hung", "linh", "tuan", "mai", "nam", "khoa"];
+const ALL = MEMBERS.map((m) => m.id);
+const BIA_5 = ["hung", "linh", "tuan", "nam", "khoa"];
+const BIA_6 = ["hung", "linh", "tuan", "mai", "nam", "khoa"];
 
 const each = (ids: string[], amount: number) =>
   ids.map((memberId) => ({ memberId, amountVnd: amount }));

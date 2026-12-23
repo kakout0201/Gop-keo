@@ -12,7 +12,7 @@ export type Sql = ReturnType<typeof connectLocalDb>;
 
 const BASE62 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
-export function randomSlug(): string {
+function randomSlug(): string {
   return Array.from(randomBytes(16), (b) => BASE62[b % 62]).join("");
 }
 

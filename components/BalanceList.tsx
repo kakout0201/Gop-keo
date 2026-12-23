@@ -1,7 +1,7 @@
 import { formatVnd } from "@/lib/domain/money";
 
 // "Số dư từng người" ở S8 (PRD R4, AC-10.1): dương = nhận, âm = nợ. Không dùng dấu trừ.
-export function balanceText(balanceVnd: number): string {
+function balanceText(balanceVnd: number): string {
   if (balanceVnd > 0) return `nhận ${formatVnd(balanceVnd)}`;
   if (balanceVnd < 0) return `nợ ${formatVnd(-balanceVnd)}`;
   return "không nợ ai";

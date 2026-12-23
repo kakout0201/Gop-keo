@@ -62,7 +62,7 @@ test.describe("@live-ux lỗi từ test thật", () => {
     await hung.getByRole("button", { name: "Copy link" }).click();
     await expectToastClear(hung, "Đã copy link kèo.", [
       hung.getByRole("link", { name: "Xem trang kèo" }),
-      hung.getByRole("button", { name: "Gửi vào Zalo" }),
+      hung.getByRole("button", { name: /gửi (vào )?Zalo/i }),
     ]);
 
     const khoa = await (await newDevice(browser)).newPage();
@@ -173,8 +173,12 @@ test.describe("@live-ux lỗi từ test thật", () => {
     await option.click();
     await expect(option).toContainText("1 phiếu", { timeout: 2_000 });
     await expect(page.getByText("Bạn rủ · 1/1 đã vote")).toBeVisible({ timeout: 2_000 });
+    const saving = page.getByText("Đang lưu…");
+    await expect(saving).toBeVisible();
     release();
-    await expect(page.getByText("Đã lưu vote của Hùng!")).toBeVisible();
+    await expect(saving).toBeHidden();
+    await expect(page.getByText(/Đã lưu vote/)).toHaveCount(0); // vote thường không hiện toast
+    await expect(option).toContainText("1 phiếu");
 
     const guest = await (await newDevice(browser)).newPage();
     await join(guest, slug, "Khoa");

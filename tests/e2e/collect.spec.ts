@@ -207,6 +207,8 @@ test.describe("@slice06 người được nợ", () => {
       .click();
     const tuanPaid = paidList(hung.page).getByRole("listitem").filter({ hasText: "Tuấn" });
     await expect(tuanPaid.getByText("✓ Đã nhận")).toBeVisible();
+    // AC-15.1: không ai tự đánh dấu "Đã chuyển" thì không có câu nhắc kiểm tra.
+    await expect(hung.page.getByText(/do người trả tự đánh dấu/)).toHaveCount(0);
     await expect(tuanPaid.getByRole("button", { name: "Chưa nhận được" })).toHaveCount(0);
     await tuanPaid.getByRole("button", { name: "Hoàn tác" }).click();
     await hung.page

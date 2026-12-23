@@ -55,9 +55,14 @@ describe("tin soạn sẵn (PRD R11)", () => {
     }
   });
   it("tin mời và nhắc vote (S2, S3)", () => {
-    expect(inviteText("Hùng", "Vũng Tàu 2N1Đ", "L")).toBe(
+    expect(inviteText("fun", "Hùng", "Vũng Tàu 2N1Đ", "L")).toBe(
       "Hùng rủ đi Vũng Tàu 2N1Đ nè! Chạm link chọn ngày với chỗ, không cần đăng ký: L",
     );
+    for (const style of ["polite", "short"] as const) {
+      const text = inviteText(style, "Hùng", "Vũng Tàu 2N1Đ", "L");
+      expect(text).toMatch(/Vũng Tàu 2N1Đ.*: L$/);
+      expect(text).not.toMatch(/(^|\s)(nè|nha)/u);
+    }
     expect(voteReminder(["Khoa"], "Vũng Tàu 2N1Đ", "L")).toBe(
       "Còn Khoa chưa vote kèo Vũng Tàu 2N1Đ nè! Chạm link chọn ngày với chỗ, 1 phút thôi: L",
     );

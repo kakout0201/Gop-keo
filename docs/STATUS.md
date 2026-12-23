@@ -12,8 +12,9 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 - **PR 1** `fix/flow-and-origin-device`: máy gốc không bị khóa 24 giờ khi chọn lại tên mình (chủ dự án chốt: chỉ
   **tên đầu tiên** mỗi máy tạo trong kèo); lối "Chọn tên của bạn" ở S3/S6;
   phiếu cũ hiện ngay; 4 lỗi (0 ₫/đêm, banner khoản mới, màn "đã copy" cũ, nút Tạo kèo bấm sớm). Có migration
-  `20261223170359_member_origin_device.sql`: **chờ chủ dự án `db push` TRƯỚC khi merge** (code cũ chạy được với DB mới; merge trước khi push thì mọi trang kèo 500).
-- **PR 2** `feat/ux-polish-and-cleanup`: làm sau khi PR 1 đã merge.
+  `20261223170359_member_origin_device.sql`: đã `db push` (10/10), PR #22 đã merge, production `8167253` smoke 4/4.
+- **PR 2** `feat/ux-polish-and-cleanup` (không đổi DB): vote không toast + gộp chạm 250ms, 3 mẫu tin mời, chip "Ai đã trả?",
+  câu chữ và placeholder, dọn export thừa. Chờ chủ dự án duyệt merge.
 
 ### v1.1 — Đợt 2 (2026-12-23)
 - Đã merge và lên production: #15, #19 (CI e2e), #18 (ảnh tổng kết), #17 (tạo kèo với nhóm này). Smoke 4/4.

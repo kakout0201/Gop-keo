@@ -15,7 +15,7 @@ export type ErrorCode =
   | "RATE_LIMITED"
   | "INTERNAL";
 
-export type ActionError = {
+type ActionError = {
   code: ErrorCode;
   message: string;
   details?: Record<string, unknown>;
@@ -24,7 +24,7 @@ export type ActionError = {
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: ActionError };
 
 // Câu mặc định hiện cho người dùng; action có thể truyền câu riêng (vd tên người, giờ).
-export const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
+const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   VALIDATION: "Thông tin chưa đúng, bạn kiểm tra lại nhé.",
   TRIP_NOT_FOUND: "Không tìm thấy kèo này. Kiểm tra lại link trong Zalo.",
   NOT_MEMBER: "Chọn tên của bạn trước nhé.",

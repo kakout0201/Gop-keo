@@ -87,6 +87,13 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-09.3** When bấm "Lưu khoản chi", Then về S8, toast "Đã lưu khoản Bia. Số dư đã được tính lại."
 - **AC-09.4** Given số tiền < 1.000 ₫, > 500.000.000 ₫, có số lẻ, hoặc không chọn ai để chia, Then không lưu được, báo lỗi tại ô.
 - **AC-09.5** Mặc định: "Ai đã trả" = tôi, "Chia cho ai" = cả nhóm.
+- **AC-09.6 [R3a, v1.1]** Given Hùng ghi bia 400.000 ₫ chia Hùng, Tuấn, Mai, When bấm "Có người trả số riêng?" và
+  nhập Tuấn 200.000, Then thấy "Số riêng: Tuấn 200.000 ₫." và "Còn lại chia đều cho 2 người: 100.000 ₫ mỗi người";
+  lưu xong số dư Tuấn −200.000 ₫. Màn mặc định không có ô số riêng.
+- **AC-09.7 [R3a]** Given số riêng vượt số tiền, hết tiền cho người còn lại, hoặc ai cũng có số riêng mà tổng lệch,
+  Then không lưu được, báo câu R3a ở ô "Chia cho ai?".
+- **AC-09.8 [R3a]** Given khoản có số riêng, When mở sửa, Then ô số riêng hiện sẵn; bỏ số riêng rồi lưu → lịch sử có
+  "Số riêng của Tuấn: 200.000 ₫ → không có".
 
 ### US-10 Bảng chi tiêu
 - **AC-10.1** Given 3 khoản dữ liệu mẫu, Then S8 hiện "Chi tiêu · 3 khoản · 5.850.000 ₫", từng khoản

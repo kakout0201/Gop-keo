@@ -259,10 +259,12 @@ test.describe("@slice04 chi tiêu", () => {
 
     // Máy B (Hùng) đang gõ dở thì trang tự tải lại (quay lại tab): lịch sử có lần sửa của A, chữ đang gõ còn nguyên.
     const edited = hung.page.getByText(/600\.000\s₫ → 900\.000\s₫/);
-    await hung.page.getByLabel("Cho việc gì").fill("Bia tối");
+    const fixed = hung.page.getByLabel("Số riêng của Tuấn");
+    await hung.page.getByRole("button", { name: "Có người trả số riêng?" }).click();
+    await fixed.fill("200000");
     await hung.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await expect(edited).toBeVisible();
-    await expect(hung.page.getByLabel("Cho việc gì")).toHaveValue("Bia tối");
+    await expect(fixed).toHaveValue("200.000");
     await expect(hung.page.getByLabel("Số tiền")).toHaveValue("600.000");
 
     // B lưu với bản cũ → báo STALE và form hiện số của A.
@@ -290,6 +292,57 @@ test.describe("@slice04 chi tiêu", () => {
     await expect(form.getByLabel("Số tiền")).toHaveValue("");
     await expect(form.getByLabel("Cho việc gì")).toHaveValue("");
     await hung.context.close();
+  });
+});
+
+test.describe("@slice07 nhập số riêng", () => {
+  test("AC-09.6 Tuấn 2 suất bia: nhập số riêng, xem trước đúng, lưu, sửa lại thấy số riêng, lịch sử có dòng số riêng", async ({
+    browser,
+  }) => {
+    test.setTimeout(90_000);
+    const hung = await createTripAsHung(browser);
+    const { slug, page } = hung;
+    const tuan = await joinAs(browser, slug, "Tuấn");
+    const mai = await joinAs(browser, slug, "Mai");
+
+    await openAddExpense(page, slug);
+    // Màn mặc định không có ô số riêng (một chạm vẫn là chia đều).
+    await expect(page.getByLabel("Số riêng của Tuấn")).toHaveCount(0);
+    await page.getByLabel("Số tiền").fill("400000");
+    await page.getByLabel("Cho việc gì").fill("Bia");
+    await page.getByRole("button", { name: "Có người trả số riêng?" }).click();
+    await page.getByLabel("Số riêng của Tuấn").fill("200000");
+    await expect(page.getByText("Số riêng: Tuấn 200.000 ₫.")).toBeVisible();
+    await expect(page.getByText("Còn lại chia đều cho 2 người: 100.000 ₫ mỗi người")).toBeVisible();
+    await expectNoSeriousA11y(page, page.getByLabel("Số riêng của Tuấn"));
+
+    // Số riêng vượt tổng → báo lỗi, không lưu.
+    await page.getByLabel("Số riêng của Tuấn").fill("500000");
+    await page.getByRole("button", { name: "Lưu khoản chi" }).click();
+    await expect(
+      page.getByText(/^Tổng số riêng 500\.000\s₫ lớn hơn số tiền 400\.000\s₫\.$/),
+    ).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/chi-tieu/them$`));
+
+    await page.getByLabel("Số riêng của Tuấn").fill("200000");
+    await page.getByRole("button", { name: "Lưu khoản chi" }).click();
+    await page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
+    await expect(balanceRow(page, /Tuấn/)).toContainText(/200\.000\s₫/);
+
+    // Mở sửa: ô số riêng hiện sẵn; bỏ số riêng → lịch sử có dòng "Số riêng của Tuấn".
+    await page.getByRole("link", { name: "Sửa khoản Bia" }).click();
+    const form = page.locator("main:visible");
+    await expect(form.getByLabel("Số riêng của Tuấn")).toHaveValue("200.000");
+    await form.getByLabel("Số riêng của Tuấn").fill("");
+    await expect(form.getByText(/Chia lẻ nên làm tròn/)).toBeVisible();
+    await form.getByRole("button", { name: "Lưu khoản chi" }).click();
+    await page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
+    await page.getByRole("link", { name: "Sửa khoản Bia" }).click();
+    await expect(
+      page.locator("main:visible").getByText(/Số riêng của Tuấn: 200\.000\s₫ → không có/),
+    ).toBeVisible();
+
+    for (const d of [hung, tuan, mai]) await d.context.close();
   });
 });
 

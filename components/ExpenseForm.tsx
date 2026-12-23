@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { createExpense, deleteExpense, updateExpense } from "@/lib/actions/expenses";
 import { formatVnd } from "@/lib/domain/money";
-import { splitEqual } from "@/lib/domain/split";
+import { splitWithFixed } from "@/lib/domain/split";
 import { joinNames } from "@/lib/view/expense-text";
 import { BottomSheet } from "@/components/BottomSheet";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -18,6 +18,7 @@ export type ExpenseDraft = {
   amountVnd: number;
   payerId: string;
   splitMemberIds: string[];
+  fixedShares: { memberId: string; amountVnd: number }[]; // R3a: số riêng
   version: number;
 };
 type FieldErrors = { amount?: string; title?: string; split?: string };
@@ -42,7 +43,14 @@ function parseAmount(text: string): { value: number | null; error?: string } {
   return { value };
 }
 
-// S7 Thêm / sửa khoản chi (US-09, US-11). Xem trước phần chia bằng CÙNG splitEqual với server (R3).
+// Ô số riêng (R3a): như ô số tiền nhưng chỉ cần > 0.
+function parseFixed(text: string): { value: number | null; error?: string } {
+  const p = parseAmount(text);
+  if (p.value === 0) return { value: null, error: "Số riêng phải lớn hơn 0" };
+  return p.value !== null && p.value >= 1 && p.value <= MAX_VND ? { value: p.value } : p;
+}
+
+// S7 Thêm / sửa khoản chi (US-09, US-11). Xem trước phần chia bằng CÙNG splitWithFixed với server (R3, R3a).
 export function ExpenseForm({
   slug,
   members,
@@ -63,6 +71,13 @@ export function ExpenseForm({
   const [chosen, setChosen] = useState<Set<string>>(
     new Set(initial?.splitMemberIds ?? members.map((m) => m.id)),
   );
+  // R3a "Nhập số riêng": mở khi bấm, hoặc khi khoản đang sửa đã có số riêng. Ô trống = chia đều.
+  const [fixedText, setFixedText] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      (initial?.fixedShares ?? []).map((f) => [f.memberId, groupDigits(String(f.amountVnd))]),
+    ),
+  );
+  const [showFixed, setShowFixed] = useState((initial?.fixedShares.length ?? 0) > 0);
   // Bản khoản chi mà form đang dựa vào: số trong form khác base tức là người dùng đang sửa dở.
   const [base, setBase] = useState(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -75,9 +90,27 @@ export function ExpenseForm({
   const amount = parseAmount(amountText);
   const split = members.filter((m) => chosen.has(m.id));
   const excluded = members.filter((m) => !chosen.has(m.id));
-  const preview =
-    amount.value !== null && !amount.error && split.length > 0
-      ? splitEqual(amount.value, split, payerId)
+  const fixedEntries = showFixed
+    ? split.flatMap((m) =>
+        (fixedText[m.id] ?? "").trim() === "" ? [] : [{ m, ...parseFixed(fixedText[m.id]) }],
+      )
+    : [];
+  const fixedError = fixedEntries.find((f) => f.error);
+  const fixedShares = fixedEntries.map((f) => ({ memberId: f.m.id, amountVnd: f.value ?? 0 }));
+  const computed =
+    amount.value !== null && !amount.error && split.length > 0 && !fixedError
+      ? splitWithFixed(
+          amount.value,
+          split,
+          payerId,
+          new Map(fixedShares.map((f) => [f.memberId, f.amountVnd])),
+        )
+      : null;
+  const preview = computed && !("error" in computed) ? computed : null;
+  const splitError = fixedError
+    ? `Số riêng của ${fixedError.m.name}: ${fixedError.error!.toLowerCase()}`
+    : computed && "error" in computed
+      ? computed.error
       : null;
   const toS8 = `/k/${slug}/chi-tieu`;
 
@@ -115,6 +148,14 @@ export function ExpenseForm({
     if (typeof c.title === "string") setTitle(c.title);
     if (typeof c.payerId === "string") setPayerId(c.payerId);
     if (Array.isArray(c.splitMemberIds)) setChosen(new Set(c.splitMemberIds));
+    if (Array.isArray(c.fixedShares)) {
+      setFixedText(
+        Object.fromEntries(
+          c.fixedShares.map((f) => [f.memberId, groupDigits(String(f.amountVnd))]),
+        ),
+      );
+      setShowFixed(c.fixedShares.length > 0);
+    }
     setBase((b) => (b ? { ...b, ...c } : b));
     setErrors({});
   };
@@ -124,7 +165,9 @@ export function ExpenseForm({
       title !== base.title ||
       payerId !== base.payerId ||
       chosen.size !== base.splitMemberIds.length ||
-      base.splitMemberIds.some((id) => !chosen.has(id)));
+      base.splitMemberIds.some((id) => !chosen.has(id)) ||
+      fixedEntries.length !== base.fixedShares.length ||
+      base.fixedShares.some((f) => fixedText[f.memberId] !== groupDigits(String(f.amountVnd))));
   // Trang tải lại mang về bản mới hơn (khoản vừa được sửa ở nơi khác). Đang sửa dở hoặc đang hỏi xóa thì giữ nguyên cả
   // version cũ, để server báo STALE thay vì âm thầm thay số dưới tay người dùng.
   if (initial && base && initial.version > base.version && !dirty && !confirmDelete) {
@@ -136,6 +179,7 @@ export function ExpenseForm({
     if (amount.error) next.amount = amount.error;
     if (title.trim() === "") next.title = "Nhập khoản này cho việc gì";
     if (split.length === 0) next.split = "Chọn ít nhất 1 người để chia";
+    else if (splitError) next.split = splitError;
     setErrors(next);
     setBanner(null);
     if (Object.keys(next).length > 0 || amount.value === null) return;
@@ -145,6 +189,13 @@ export function ExpenseForm({
       amountVnd: amount.value,
       payerId,
       splitMemberIds: [...chosen], // không lọc theo members: sau STALE có thể có người vừa vào kèo, chưa có chip
+      fixedShares: [
+        ...fixedShares,
+        // số riêng của người chưa có chip (như trên)
+        ...(base?.fixedShares ?? []).filter(
+          (f) => chosen.has(f.memberId) && !members.some((m) => m.id === f.memberId),
+        ),
+      ],
     };
     startTransition(async () => {
       let result;
@@ -163,7 +214,7 @@ export function ExpenseForm({
           setErrors({
             amount: fields.amountVnd?.[0],
             title: fields.title?.[0],
-            split: fields.splitMemberIds?.[0],
+            split: fields.splitMemberIds?.[0] ?? fields.fixedShares?.[0],
           });
         }
         setBanner(result.error.message);
@@ -293,7 +344,7 @@ export function ExpenseForm({
       </div>
 
       <fieldset
-        className="flex flex-col gap-2"
+        className="flex min-w-0 flex-col gap-2"
         aria-labelledby={`${uid}expense-split-label`}
         aria-describedby={errors.split ? `${uid}expense-split-error` : undefined}
       >
@@ -344,6 +395,46 @@ export function ExpenseForm({
             );
           })}
         </div>
+        {showFixed ? (
+          <div className="flex flex-col gap-2 rounded-card border border-border bg-surface px-3 py-3">
+            <p className="text-caption text-text-muted">
+              Nhập số cho người trả riêng. Ô để trống thì chia đều phần còn lại.
+            </p>
+            {split.map((m) => (
+              <label key={m.id} className="flex items-center justify-between gap-3">
+                <span className="min-w-0 font-bold break-words">{m.name}</span>
+                <span className="relative w-40 shrink-0">
+                  <input
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="chia đều"
+                    aria-label={`Số riêng của ${m.name}`}
+                    aria-invalid={errors.split ? true : undefined}
+                    aria-describedby={errors.split ? `${uid}expense-split-error` : undefined}
+                    value={fixedText[m.id] ?? ""}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+                      setFixedText((t) => ({ ...t, [m.id]: digits ? groupDigits(digits) : "" }));
+                      setErrors((x) => ({ ...x, split: undefined }));
+                    }}
+                    className="h-12 w-full rounded-input border-[1.5px] border-border-strong bg-surface px-3 pr-8 text-right font-extrabold tabular-nums"
+                  />
+                  <span aria-hidden="true" className="absolute top-1/2 right-3 -translate-y-1/2">
+                    ₫
+                  </span>
+                </span>
+              </label>
+            ))}
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowFixed(true)}
+            className="min-h-11 self-start font-bold text-primary-text underline"
+          >
+            Có người trả số riêng?
+          </button>
+        )}
         {errors.split ? (
           <p id={`${uid}expense-split-error`} className="text-caption font-bold text-danger">
             {errors.split}
@@ -356,15 +447,24 @@ export function ExpenseForm({
           className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-3"
           aria-live="polite"
         >
+          {fixedShares.length > 0 ? (
+            <p>
+              Số riêng:{" "}
+              {joinNames(fixedEntries.map((f) => `${f.m.name} ${formatVnd(f.value ?? 0)}`))}.
+            </p>
+          ) : null}
           {preview.roundingNote ? (
             <p>{preview.roundingNote}</p>
-          ) : (
+          ) : preview.shares.some((s) => !s.fixed) ? (
             <p>
-              Chia đều cho {split.length} người:{" "}
-              <strong className="tabular-nums">{formatVnd(preview.shares[0].amountVnd)}</strong> mỗi
-              người
+              {fixedShares.length > 0 ? "Còn lại chia đều" : "Chia đều"} cho{" "}
+              {split.length - fixedShares.length} người:{" "}
+              <strong className="tabular-nums">
+                {formatVnd(preview.shares.find((s) => !s.fixed)!.amountVnd)}
+              </strong>{" "}
+              mỗi người
             </p>
-          )}
+          ) : null}
           {excluded.length > 0 ? (
             <p className="text-caption text-text-muted">
               {joinNames(excluded.map((m) => m.name))} không bị tính khoản này.

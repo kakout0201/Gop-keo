@@ -42,6 +42,9 @@ export default async function EditExpensePage({ params }: PageProps<"/k/[slug]/c
             amountVnd: expense.amountVnd,
             payerId: expense.payerId,
             splitMemberIds: expense.shares.map((s) => s.memberId),
+            fixedShares: expense.shares
+              .filter((s) => s.fixed)
+              .map(({ memberId, amountVnd }) => ({ memberId, amountVnd })),
             version: expense.version,
           }}
         />

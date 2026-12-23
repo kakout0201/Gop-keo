@@ -162,7 +162,7 @@ export function AccountForm({
           value={bankBin}
           disabled={blocked}
           onChange={(e) => setBankBin(e.target.value)}
-          className={`${inputClass(errors.bankBin)} font-bold`}
+          className={`${inputClass(errors.bankBin)} select-chevron pr-12 font-bold`}
         >
           <option value="">Chọn ngân hàng</option>
           {SORTED_BANKS.map((b) => (

@@ -17,8 +17,14 @@ export const DateRange = z
 
 export const PlaceInput = z.object({
   name: PlaceName,
-  pricePerNightVnd: Vnd.min(0).max(1_000_000_000).nullable(),
-  url: z.url().startsWith("https://").max(500).nullable(),
+  pricePerNightVnd: Vnd.min(0, "Giá chỗ ở không được âm")
+    .max(1_000_000_000, "Giá chỗ ở tối đa 1 tỷ đồng")
+    .nullable(),
+  url: z
+    .url("Link chỗ ở chưa đúng, cần bắt đầu bằng https://")
+    .startsWith("https://", "Link chỗ ở cần bắt đầu bằng https://")
+    .max(500, "Link chỗ ở tối đa 500 ký tự")
+    .nullable(),
 });
 
 // 04-contracts §3.1 createTrip (PRD R2: tối đa 10 lựa chọn ngày, không chọn ngày đã qua, không chồng nhau; 0–6 chỗ).
@@ -26,8 +32,8 @@ export const CreateTripInput = z
   .object({
     title: TripTitle,
     creatorName: MemberName,
-    dateRanges: z.array(DateRange).min(1, "Chọn ít nhất 1 ngày").max(10),
-    places: z.array(PlaceInput).max(6),
+    dateRanges: z.array(DateRange).min(1, "Chọn ít nhất 1 ngày").max(10, "Tối đa 10 lựa chọn ngày"),
+    places: z.array(PlaceInput).max(6, "Tối đa 6 chỗ"),
   })
   .superRefine((data, ctx) => checkOverlap(data.dateRanges, ctx, todayVn()));
 
@@ -64,7 +70,7 @@ export const UpdateTripInput = z
   .object({
     slug: Slug,
     title: TripTitle,
-    dateRanges: z.array(DateRange).min(1, "Chọn ít nhất 1 ngày").max(10),
-    places: z.array(PlaceInput.extend({ id: Id.optional() })).max(6),
+    dateRanges: z.array(DateRange).min(1, "Chọn ít nhất 1 ngày").max(10, "Tối đa 10 lựa chọn ngày"),
+    places: z.array(PlaceInput.extend({ id: Id.optional() })).max(6, "Tối đa 6 chỗ"),
   })
   .superRefine((data, ctx) => checkOverlap(data.dateRanges, ctx, null));

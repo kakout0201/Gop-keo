@@ -1,12 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import { setVote } from "@/lib/actions/votes";
 import { formatVnd } from "@/lib/domain/money";
 import { voteReminder } from "@/lib/domain/reminders";
-import { withMyVotes } from "@/lib/view/optimistic-votes";
-import type { TripView } from "@/lib/view/types";
+import { withMyVotes, type VoteView } from "@/lib/view/optimistic-votes";
 import { AvatarStack } from "@/components/MemberAvatar";
 import { copyText } from "@/components/CopyButton";
 import { Toast } from "@/components/Toast";
@@ -17,7 +16,7 @@ type Kind = "date" | "place";
 type Pending = { kind: Kind; optionId: string } | null;
 
 // S3 Tab Kèo đang vote (US-03, US-04, US-05). Chạm là lưu; lần đầu hỏi "Bạn là ai?"; cập nhật lạc quan, lỗi thì quay lại.
-export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
+export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
   const router = useRouter();
   // Lựa chọn của mình = dữ liệu server + thay đổi lạc quan chưa được server xác nhận.
   const [overrides, setOverrides] = useState<Map<string, boolean>>(new Map());
@@ -198,7 +197,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: TripView }) {
   );
 }
 
-function myVotes(view: TripView): Set<string> {
+function myVotes(view: VoteView): Set<string> {
   const id = view.viewer.memberId;
   if (!id) return new Set();
   return new Set(
@@ -217,6 +216,8 @@ function withOverrides(base: Set<string>, overrides: Map<string, boolean>): Set<
   return next;
 }
 
+const noSubscribe = () => () => {};
+
 function OptionCard({
   title,
   detail,
@@ -233,9 +234,15 @@ function OptionCard({
   voters: string[];
   leading: boolean;
   selected: boolean;
-  view: TripView;
+  view: VoteView;
   onTap: () => void;
 }) {
+  // Chạm trước khi JS tải xong thì cú chạm mất hẳn: khóa ô tới lúc đó thay vì để trông như bấm được.
+  const ready = useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
   const voterMembers = voters
     .map((id) => view.members.find((m) => m.id === id))
     .filter((m) => m !== undefined);
@@ -250,8 +257,8 @@ function OptionCard({
         role="checkbox"
         aria-checked={selected}
         onClick={onTap}
-        disabled={view.trip.status !== "voting"}
-        className="flex min-h-11 w-full items-center gap-3 text-left"
+        disabled={!ready || view.trip.status !== "voting"}
+        className="flex min-h-11 w-full items-center gap-3 text-left disabled:opacity-60"
       >
         <span
           aria-hidden="true"

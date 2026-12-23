@@ -267,6 +267,14 @@ Nút "Gửi vào Zalo" ở S2 dùng chia sẻ của hệ điều hành (Web Shar
 - Bất kỳ kèo nào: máy chưa chọn tên ở kèo đó mà đã từng chọn tên ở kèo khác → ô "Tên của bạn" trong hộp "Bạn là ai?"
   điền sẵn tên gần nhất máy đó đã dùng (sửa được). Chỉ là gợi ý của chính máy đó.
 
+### R14. Ảnh tổng kết kèo (v1.1, slice 09, US-27)
+- S8 (đã có khoản chi): nút "Ảnh tổng kết" mở sheet có ảnh PNG dọc (rộng 1440 px, tối thiểu 3:4, Nunito) vẽ bằng
+  `<canvas>` ngay trên máy, hiện bằng `<img>` (chạm giữ để lưu trong Zalo) và nút "Lưu ảnh" (tải `gopkeo-tong-ket.png`).
+- Nội dung: tên kèo; "Đã chốt: {ngày} · {chỗ}" nếu đã chốt; "Tổng chi: x ₫ · n khoản"; mỗi người một dòng
+  "Đã chi a ₫" và "Nhận b ₫" / "Trả b ₫" / "Không nợ ai"; "Đã trả x/y lần chuyển" (không ai nợ ai: "Không ai phải chuyển cho ai"); "Lập lúc HH:MM d/M · Góp Kèo" (giờ
+  bấm vẽ ảnh).
+- **Không** có số tài khoản, tên chủ tài khoản, link kèo hay slug (ảnh bị chuyển tiếp ra ngoài nhóm). Tên dài cắt "…".
+
 ## 5. Màn hình và trạng thái
 Bố cục, câu chữ, màu theo prototype ([design/screens/README.md](design/screens/README.md)). Trạng thái
 trống/đang tải/lỗi theo nội dung wireframe, vẽ lại theo tokens.

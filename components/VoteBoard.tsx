@@ -258,7 +258,7 @@ function OptionCard({
         aria-checked={selected}
         onClick={onTap}
         disabled={!ready || view.trip.status !== "voting"}
-        className="flex min-h-11 w-full items-center gap-3 text-left"
+        className="flex min-h-11 w-full items-center gap-3 text-left disabled:opacity-60"
       >
         <span
           aria-hidden="true"

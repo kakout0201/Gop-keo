@@ -63,7 +63,8 @@ export function ExpenseForm({
   const [chosen, setChosen] = useState<Set<string>>(
     new Set(initial?.splitMemberIds ?? members.map((m) => m.id)),
   );
-  const [version, setVersion] = useState(initial?.version ?? 1);
+  // Bản khoản chi mà form đang dựa vào: số trong form khác base tức là người dùng đang sửa dở.
+  const [base, setBase] = useState(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -114,8 +115,21 @@ export function ExpenseForm({
     if (typeof c.title === "string") setTitle(c.title);
     if (typeof c.payerId === "string") setPayerId(c.payerId);
     if (Array.isArray(c.splitMemberIds)) setChosen(new Set(c.splitMemberIds));
-    if (typeof c.version === "number") setVersion(c.version);
+    setBase((b) => (b ? { ...b, ...c } : b));
+    setErrors({});
   };
+  const dirty =
+    base !== null &&
+    (amountText !== groupDigits(String(base.amountVnd)) ||
+      title !== base.title ||
+      payerId !== base.payerId ||
+      chosen.size !== base.splitMemberIds.length ||
+      base.splitMemberIds.some((id) => !chosen.has(id)));
+  // Trang tải lại mang về bản mới hơn (khoản vừa được sửa ở nơi khác). Đang sửa dở hoặc đang hỏi xóa thì giữ nguyên cả
+  // version cũ, để server báo STALE thay vì âm thầm thay số dưới tay người dùng.
+  if (initial && base && initial.version > base.version && !dirty && !confirmDelete) {
+    loadCurrent(initial);
+  }
 
   const save = () => {
     const next: FieldErrors = {};
@@ -130,13 +144,13 @@ export function ExpenseForm({
       title,
       amountVnd: amount.value,
       payerId,
-      splitMemberIds: split.map((m) => m.id),
+      splitMemberIds: [...chosen], // không lọc theo members: sau STALE có thể có người vừa vào kèo, chưa có chip
     };
     startTransition(async () => {
       let result;
       try {
         result = initial
-          ? await updateExpense({ ...input, expenseId: initial.id, expectedVersion: version })
+          ? await updateExpense({ ...input, expenseId: initial.id, expectedVersion: base!.version })
           : await createExpense(input);
       } catch {
         setBanner("Mất kết nối, chưa lưu được. Bạn thử lại nhé.");
@@ -153,10 +167,13 @@ export function ExpenseForm({
           });
         }
         setBanner(result.error.message);
+        // STALE: form đã nạp số mới; tải lại để có thành viên, lịch sử và quyền mới.
         if (result.error.code === "STALE" || result.error.code === "TRIP_NOT_FOUND")
           router.refresh();
         return;
       }
+      // Next giữ trang này (ẩn) cùng state: ghi nhận bản vừa lưu để lần mở lại không bị coi là đang sửa dở.
+      if ("version" in result.data) loadCurrent({ ...input, version: result.data.version });
       setFlashToast(`Đã lưu khoản ${title.trim()}. Số dư đã được tính lại.`);
       router.push(toS8);
     });
@@ -167,7 +184,11 @@ export function ExpenseForm({
     startTransition(async () => {
       let result;
       try {
-        result = await deleteExpense({ slug, expenseId: initial.id, expectedVersion: version });
+        result = await deleteExpense({
+          slug,
+          expenseId: initial.id,
+          expectedVersion: base!.version,
+        });
       } catch {
         setConfirmDelete(false);
         setBanner("Mất kết nối, chưa xóa được. Bạn thử lại nhé.");
@@ -261,7 +282,7 @@ export function ExpenseForm({
           id={`${uid}expense-payer`}
           value={payerId}
           onChange={(e) => setPayerId(e.target.value)}
-          className={`${inputClass()} h-[52px] font-bold`}
+          className={`${inputClass()} select-chevron h-[52px] pr-12 font-bold`}
         >
           {members.map((m) => (
             <option key={m.id} value={m.id}>

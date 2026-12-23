@@ -257,12 +257,24 @@ test.describe("@slice04 chi tiêu", () => {
     await tuan.page.getByRole("button", { name: "Lưu khoản chi" }).click();
     await tuan.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
 
-    // Máy B (Hùng) lưu sau với số cũ → báo STALE và form hiện số của A.
+    // Máy B (Hùng) đang gõ dở thì trang tự tải lại (quay lại tab): lịch sử có lần sửa của A, chữ đang gõ còn nguyên.
+    const edited = hung.page.getByText(/600\.000\s₫ → 900\.000\s₫/);
     await hung.page.getByLabel("Cho việc gì").fill("Bia tối");
+    await hung.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(edited).toBeVisible();
+    await expect(hung.page.getByLabel("Cho việc gì")).toHaveValue("Bia tối");
+    await expect(hung.page.getByLabel("Số tiền")).toHaveValue("600.000");
+
+    // B lưu với bản cũ → báo STALE và form hiện số của A.
     await hung.page.getByRole("button", { name: "Lưu khoản chi" }).click();
     await expect(hung.page.getByText("Số liệu vừa thay đổi. Mình đã tải số mới.")).toBeVisible();
     await expect(hung.page).toHaveURL(new RegExp(`${editUrl}$`));
     await expect(hung.page.getByLabel("Số tiền")).toHaveValue(/900[.]?000/);
+    // B sửa tiếp trên số mới và lưu được.
+    await hung.page.getByLabel("Số tiền").fill("950000");
+    await hung.page.getByRole("button", { name: "Lưu khoản chi" }).click();
+    await hung.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
+    await expect(hung.page.getByText(/950\.000\s₫/).first()).toBeVisible();
 
     for (const d of [hung, tuan]) await d.context.close();
   });

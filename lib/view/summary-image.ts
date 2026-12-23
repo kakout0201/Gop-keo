@@ -6,7 +6,7 @@ import type { TripView } from "@/lib/view/types";
 // (dòng "Lập lúc…" tính lúc vẽ, ở máy).
 // Cố ý KHÔNG có số tài khoản, link kèo hay slug: ảnh được gửi lan trong Zalo.
 
-export type SummaryRow = {
+type SummaryRow = {
   name: string;
   paid: string;
   result: string;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useId, useState, useTransition, type ReactNode } from "react";
 import { createExpense, deleteExpense, updateExpense } from "@/lib/actions/expenses";
 import { formatVnd } from "@/lib/domain/money";
 import { splitWithFixed } from "@/lib/domain/split";
@@ -48,6 +48,51 @@ function parseFixed(text: string): { value: number | null; error?: string } {
   const p = parseAmount(text);
   if (p.value === 0) return { value: null, error: "Số riêng phải lớn hơn 0" };
   return p.value !== null && p.value >= 1 && p.value <= MAX_VND ? { value: p.value } : p;
+}
+
+// Ô chọn thật nằm trong suốt phủ cả chip: bàn phím (mũi tên, dấu cách) và trình đọc màn hình chạy sẵn.
+function Chip({
+  type,
+  name,
+  on,
+  onChange,
+  children,
+}: {
+  type: "radio" | "checkbox";
+  name?: string;
+  on: boolean;
+  onChange: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <label
+      className={`relative flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 font-extrabold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${
+        on ? "border-primary bg-primary-soft" : "border-border-strong bg-surface"
+      }`}
+    >
+      <input
+        type={type}
+        name={name}
+        checked={on}
+        onChange={onChange}
+        className="absolute inset-0 cursor-pointer opacity-0"
+      />
+      {on ? (
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+        >
+          <path d="M5 12l5 5L20 7" />
+        </svg>
+      ) : null}
+      {children}
+    </label>
+  );
 }
 
 // S7 Thêm / sửa khoản chi (US-09, US-11). Xem trước phần chia bằng CÙNG splitWithFixed với server (R3, R3a).
@@ -315,7 +360,7 @@ export function ExpenseForm({
           }}
           aria-invalid={errors.title ? true : undefined}
           aria-describedby={errors.title ? `${uid}expense-title-error` : undefined}
-          placeholder="Ví dụ: Bia, Homestay"
+          placeholder="VD: Bia, Homestay"
           className={`${inputClass(errors.title)} h-[52px]`}
         />
         {errors.title ? (
@@ -325,22 +370,27 @@ export function ExpenseForm({
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${uid}expense-payer`} className="font-extrabold">
+      <div className="flex flex-col gap-2">
+        <span id={`${uid}expense-payer`} className="font-extrabold">
           Ai đã trả?
-        </label>
-        <select
-          id={`${uid}expense-payer`}
-          value={payerId}
-          onChange={(e) => setPayerId(e.target.value)}
-          className={`${inputClass()} select-chevron h-[52px] pr-12 font-bold`}
+        </span>
+        <div
+          role="radiogroup"
+          aria-labelledby={`${uid}expense-payer`}
+          className="flex flex-wrap gap-2"
         >
           {members.map((m) => (
-            <option key={m.id} value={m.id}>
+            <Chip
+              key={m.id}
+              type="radio"
+              name={`${uid}payer`}
+              on={payerId === m.id}
+              onChange={() => setPayerId(m.id)}
+            >
               {m.name}
-            </option>
+            </Chip>
           ))}
-        </select>
+        </div>
       </div>
 
       <fieldset
@@ -367,31 +417,9 @@ export function ExpenseForm({
           {members.map((m) => {
             const on = chosen.has(m.id);
             return (
-              <button
-                key={m.id}
-                type="button"
-                role="checkbox"
-                aria-checked={on}
-                onClick={() => toggle(m.id)}
-                className={`flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 font-extrabold ${
-                  on ? "border-primary bg-primary-soft" : "border-border-strong bg-surface"
-                }`}
-              >
-                {on ? (
-                  <svg
-                    aria-hidden="true"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                  >
-                    <path d="M5 12l5 5L20 7" />
-                  </svg>
-                ) : null}
+              <Chip key={m.id} type="checkbox" on={on} onChange={() => toggle(m.id)}>
                 {m.name}
-              </button>
+              </Chip>
             );
           })}
         </div>

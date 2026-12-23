@@ -12,12 +12,19 @@ import {
 // Lý do: giới hạn tần suất theo IP (10 kèo/giờ, 30 máy/giờ — lib/rate-limit.ts). Mọi context dùng chung IP máy chạy test
 // thì chạy lặp (--repeat-each) sẽ chạm giới hạn và ca tạo kèo đỏ ở bước chờ link. Ở máy (next start) header này đi thẳng
 // vào app; trên Vercel nền tảng ghi đè header nên không có tác dụng — preview vẫn bị giới hạn thật, chạy ít lần thôi.
-export function testIp(): string {
+function testIp(): string {
   return `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`;
 }
 
 export function newDevice(browser: Browser): Promise<BrowserContext> {
   return browser.newContext({ extraHTTPHeaders: { "x-real-ip": testIp() } });
+}
+
+// Chạm vote gộp trong 250ms rồi mới gửi (AC-04.12): chờ Server Action lưu xong rồi mới đi tiếp.
+export async function voteAndSave(page: Page, tap: () => Promise<unknown>) {
+  const saved = page.waitForResponse((r) => r.request().method() === "POST");
+  await tap();
+  expect((await saved).ok()).toBe(true);
 }
 
 // Axe chỉ quét khi trang đã render xong: chờ một phần tử cụ thể của màn (ready) và hết khung xương "Đang tải kèo".

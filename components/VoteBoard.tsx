@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { setVote } from "@/lib/actions/votes";
 import { formatVnd } from "@/lib/domain/money";
 import { voteReminder } from "@/lib/domain/reminders";
@@ -41,29 +41,63 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pendingVote, setPendingVote] = useState<Pending>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [, startTransition] = useTransition();
+  const [saving, startTransition] = useTransition();
 
   const { dateOptions, placeOptions, voteSummary } =
     viewerId || claimedName ? withMyVotes(view, meId, mine) : view;
 
   const closeToast = () => setToast(null);
 
-  const vote = (kind: Kind, optionId: string, on: boolean, name = me?.name ?? claimedName) => {
+  // Lần chạm chưa gửi của từng lựa chọn, và lần chạm mới nhất (kể cả đang gửi).
+  const queue = useRef(new Map<string, (send: boolean) => void>());
+  const latest = useRef(new Map<string, symbol>());
+  useEffect(() => {
+    // Rời trang, ẩn app hay khóa máy khi chưa hết thời gian gộp: gửi luôn, không để mất phiếu.
+    const flush = () => queue.current.forEach((settle) => settle(true));
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      flush();
+    };
+  }, []);
+
+  // Giao diện đổi ngay; chạm liên tiếp một lựa chọn trong 250ms chỉ gửi trạng thái cuối.
+  // joinedAs: phiếu đầu ngay sau khi chọn tên, gửi luôn và có toast báo đã lưu cho ai (AC-04.2).
+  const vote = (kind: Kind, optionId: string, on: boolean, joinedAs?: string) => {
+    queue.current.get(optionId)?.(false);
+    const token = Symbol();
+    latest.current.set(optionId, token);
     // Đặt lựa chọn tạm NGOÀI transition: cập nhật trong startTransition(async) chỉ hiện khi cả action
     // (kể cả router.refresh) xong, nên chạm lần hai ngay sau đó sẽ đọc nhầm trạng thái cũ.
     setOverrides((prev) => new Map(prev).set(optionId, on));
+    const send = new Promise<boolean>((resolve) => {
+      const timer = window.setTimeout(() => settle(true), joinedAs ? 0 : 250);
+      const settle = (value: boolean) => {
+        window.clearTimeout(timer);
+        queue.current.delete(optionId);
+        resolve(value);
+      };
+      queue.current.set(optionId, settle);
+    });
+    const undo = () => {
+      if (latest.current.get(optionId) !== token) return; // đã chạm tiếp: để lần chạm mới quyết định
+      // Bỏ thay đổi lạc quan để hiện đúng theo server, không đoán trạng thái cũ.
+      setOverrides((prev) => new Map([...prev].filter(([id]) => id !== optionId)));
+    };
     startTransition(async () => {
-      let result: Awaited<ReturnType<typeof setVote>>;
-      try {
-        result = await setVote({ slug, kind, optionId, on });
-      } catch {
+      if (!(await send)) return;
+      const result = await setVote({ slug, kind, optionId, on }).catch(() => null);
+      if (!result) {
         // Mất mạng: quay lại lựa chọn cũ và báo (AC-04.5).
-        setOverrides((prev) => new Map(prev).set(optionId, !on));
+        undo();
         setToast("Mất kết nối, chưa lưu được. Bạn thử lại nhé.");
         return;
       }
       if (!result.ok) {
-        setOverrides((prev) => new Map(prev).set(optionId, !on));
+        undo();
         if (result.error.code === "NOT_MEMBER") {
           setClaimedName(null);
           setPendingVote(on ? { kind, optionId } : null); // cú chạm bỏ phiếu không được thành phiếu mới của tên khác
@@ -71,9 +105,10 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
           return;
         }
         setToast(result.error.message);
+        router.refresh(); // vd kèo vừa được chốt ở máy khác
         return;
       }
-      if (on && name) setToast(`Đã lưu vote của ${name}!`);
+      if (joinedAs) setToast(`Đã lưu vote của ${joinedAs}!`);
       router.refresh();
     });
   };
@@ -122,21 +157,28 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
 
       <section className="flex flex-col gap-2">
         <h2 className="text-heading font-extrabold">Bạn đi được hôm nào nè?</h2>
-        {me ? (
-          <ViewerName
-            slug={slug}
-            label="Bạn đang vote với tên"
-            name={me.name}
-            hasPayoutAccount={me.hasPayoutAccount}
-            isOriginDevice={view.viewer.isOriginDevice}
-            onReleased={() => {
-              setClaimedName(null);
-              setOverrides(new Map());
-            }}
-          />
-        ) : (
-          <p className="text-caption text-text-muted">Chọn nhiều cũng được, chạm là lưu</p>
-        )}
+        <div className="flex items-start justify-between gap-2 text-caption text-text-muted">
+          {me ? (
+            <ViewerName
+              slug={slug}
+              label="Bạn đang vote với tên"
+              name={me.name}
+              hasPayoutAccount={me.hasPayoutAccount}
+              isOriginDevice={view.viewer.isOriginDevice}
+              disabled={saving}
+              onReleased={() => {
+                setClaimedName(null);
+                setOverrides(new Map());
+              }}
+            />
+          ) : (
+            <p>Chọn nhiều cũng được, chạm là lưu</p>
+          )}
+          {/* Luôn chiếm chỗ để bảng vote không nhảy. */}
+          <span role="status" className={`shrink-0 ${saving ? "" : "invisible"}`}>
+            Đang lưu…
+          </span>
+        </div>
         {dateOptions.map((o) => (
           <OptionCard
             key={o.id}

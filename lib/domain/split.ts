@@ -55,7 +55,7 @@ export function splitEqual(
   };
 }
 
-export type FixedShare = Share & { fixed: boolean };
+type FixedShare = Share & { fixed: boolean };
 export type FixedSplitResult = { shares: FixedShare[]; roundingNote: string | null };
 
 // "Nhập số riêng" (PRD R3a, slice 07): người có số riêng trả đúng số đó; phần còn lại chia đều cho những người còn

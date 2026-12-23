@@ -14,6 +14,7 @@ export function ViewerName({
   name,
   hasPayoutAccount,
   isOriginDevice,
+  disabled = false,
   onReleased,
 }: {
   slug: string;
@@ -21,6 +22,7 @@ export function ViewerName({
   name: string;
   hasPayoutAccount: boolean;
   isOriginDevice: boolean;
+  disabled?: boolean; // phiếu đang lưu: đổi tên lúc này thì phiếu rơi sang tên khác
   onReleased?: () => void;
 }) {
   const router = useRouter();
@@ -49,7 +51,7 @@ export function ViewerName({
         <button
           type="button"
           className="underline disabled:no-underline"
-          disabled={pending}
+          disabled={pending || disabled}
           onClick={hasPayoutAccount && !isOriginDevice ? () => setAsking(true) : release}
         >
           {pending ? "đang đổi…" : "đổi"}

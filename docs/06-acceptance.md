@@ -26,8 +26,11 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-02.1** Given vừa tạo kèo, When ở S2, Then thấy tin mời "Hùng rủ đi Vũng Tàu 2N1Đ nè! Chạm link chọn
   ngày với chỗ, không cần đăng ký: {link}" và nút "Copy link".
 - **AC-02.2** When bấm "Gửi vào Zalo" trên điện thoại có chia sẻ hệ thống, Then bảng chia sẻ mở với tin mời;
-  máy không có thì tin mời được copy và báo "Đã copy".
-- **AC-02.3** Given đã có Linh, Tuấn, Mai vào kèo, Then S2 hiện avatar và "3 người đã vào kèo".
+  máy không có thì nút là "Copy tin mời gửi Zalo", tin được copy và báo "Đã copy".
+- **AC-02.3** Given đã có Linh, Tuấn, Mai vào kèo, Then S2 hiện avatar và "3 người đã vào kèo". Chưa có ai thì hiện "Đã có bạn (Hùng) ·
+  Gửi link để mọi người cùng vào vote nhé!".
+- **AC-02.4** When chạm "Vui vẻ" / "Lịch sự" / "Ngắn gọn" ở S2, Then tin mời đổi theo mẫu R11 ("Lịch sự" không có "nè/nha"),
+  sửa được trước khi gửi; gửi hay copy đúng chữ đang hiện.
 
 ### US-03 Mở link không cần nhập gì
 - **AC-03.1** Given máy B chưa từng mở Góp Kèo, When mở link trong trình duyệt Zalo, Then thấy tên kèo,
@@ -62,6 +65,10 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   chọn tên · Chọn tên của bạn"; When chọn lại tên cũ, Then phiếu cũ hiện đúng như trước, không thêm hay bỏ phiếu, và
   người tạo thấy lại "Chốt kèo"/"Sửa kèo" (S3), "Mở lại vote" (S6) mà không tải lại trang. Ở S6 đã có khoản chi, cả thẻ
   "Bạn là ai trong nhóm?" chạm được.
+- **AC-04.12** Given đã chọn tên, When chạm một lựa chọn nhiều lần liên tiếp, Then ô và số phiếu đổi ngay từng lần, chỉ gửi
+  trạng thái cuối một lần sau 250 ms, hiện "Đang lưu…" cạnh dòng tên và không có toast (toast chỉ khi lỗi hoặc AC-04.2);
+  sang trang khác trong app, ẩn app hay khóa máy khi chưa hết 250 ms vẫn lưu. Đang lưu thì chưa bấm được "đổi".
+  Mất mạng giữa nhiều lần chạm thì ô quay về đúng trạng thái trên server.
 
 ### US-05 Ai chưa vote
 - **AC-05.1** Given 6/7 đã vote, Then người tạo thấy "Bạn rủ · 6/7 đã vote · còn Khoa".
@@ -93,7 +100,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   mỗi người, riêng Tuấn (người trả) 84.000 ₫."
 - **AC-09.3** When bấm "Lưu khoản chi", Then về S8, toast "Đã lưu khoản Bia. Số dư đã được tính lại."
 - **AC-09.4** Given số tiền < 1.000 ₫, > 500.000.000 ₫, có số lẻ, hoặc không chọn ai để chia, Then không lưu được, báo lỗi tại ô.
-- **AC-09.5** Mặc định: "Ai đã trả" = tôi, "Chia cho ai" = cả nhóm.
+- **AC-09.5** "Ai đã trả?" là hàng chip chọn một người. Mặc định: "Ai đã trả" = tôi, "Chia cho ai" = cả nhóm.
 - **AC-09.6 [R3a, v1.1]** Given Hùng ghi bia 400.000 ₫ chia Hùng, Tuấn, Mai, When bấm "Có người trả số riêng?" và
   nhập Tuấn 200.000, Then thấy "Số riêng: Tuấn 200.000 ₫." và "Còn lại chia đều cho 2 người: 100.000 ₫ mỗi người";
   lưu xong số dư Tuấn −200.000 ₫. Màn mặc định không có ô số riêng.
@@ -175,7 +182,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-15.1** Given Nam đã trả 870.000 ₫, Khoa và Tuấn chưa, Then Hùng thấy "Bạn được nhận 1.930.000 ₫" (một
   dòng, không ngắt), "Bạn đã nhận 870.000 ₫ · Còn 1.060.000 ₫ từ 2 người", "Chưa trả bạn (2)": Khoa 870.000 ₫,
   Tuấn 190.000 ₫, "Đã trả bạn (1)": Nam 870.000 ₫ Đã chuyển, và câu "'Đã chuyển' do người trả tự đánh dấu.
-  Bạn nên kiểm tra lại trong app ngân hàng."
+  Bạn nên kiểm tra lại trong app ngân hàng." Không dòng nào có lần chuyển gần nhất do người trả tự đánh dấu
+  thì không có câu này.
 - **AC-15.2** Given mọi người đã trả đủ, Then "Mọi người đã trả đủ cho bạn."
 
 ### US-16 Tin nhắc

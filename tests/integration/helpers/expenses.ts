@@ -19,7 +19,7 @@ export type Crew = {
 };
 
 // Thêm người vào một kèo có sẵn (người tạo là trip.creatorId với tên creatorName).
-export async function joinCrew(
+async function joinCrew(
   trip: TestTrip,
   names: readonly string[],
   creatorName = "Hùng",
@@ -108,7 +108,7 @@ export async function seedVungTau(
 
 // Dùng cho ma trận quyền: kèo có Hùng (người tạo), Linh (người ghi), Tuấn (người trả), Khoa (thành viên khác) và
 // khoản "Bia" do Linh ghi, Tuấn trả, chia 4. Lưu theo tripId để phần act của dòng ma trận lấy lại.
-export const matrixExpenses = new Map<string, { crew: Crew; expenseId: string }>();
+const matrixExpenses = new Map<string, { crew: Crew; expenseId: string }>();
 
 export async function prepareMatrixExpense(trip: TestTrip): Promise<Crew> {
   const crew = await joinCrew(trip, ["Hùng", "Linh", "Tuấn", "Khoa"]);

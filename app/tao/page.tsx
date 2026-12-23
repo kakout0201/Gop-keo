@@ -13,9 +13,9 @@ export default function CreateTripPage({ searchParams }: PageProps<"/tao">) {
   return (
     <main className="flex flex-col gap-4 px-4 py-5">
       <header className="flex flex-col gap-1">
-        <h1 className="text-title font-extrabold">Rủ cả nhóm đi chơi nè!</h1>
+        <h1 className="text-title font-extrabold">Tạo kèo mới</h1>
         <p className="text-caption text-text-muted">
-          Không cần đăng ký. Tạo xong gửi link vào Zalo.
+          Chọn vài ngày hoặc chỗ để cả nhóm cùng bình chọn.
         </p>
       </header>
       <Suspense fallback={<TripSkeleton label="Đang tải" />}>

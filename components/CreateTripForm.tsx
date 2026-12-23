@@ -120,7 +120,7 @@ export function CreateTripForm({
           className={input}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Ví dụ Vũng Tàu 2N1Đ"
+          placeholder="VD: Vũng Tàu 2N1Đ"
           maxLength={60}
         />
         {fieldError("title")}
@@ -141,7 +141,7 @@ export function CreateTripForm({
             className={input}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ví dụ Hùng"
+            placeholder="VD: Hùng"
             maxLength={30}
             autoComplete="given-name"
           />
@@ -174,7 +174,7 @@ export function CreateTripForm({
               <input
                 className={input}
                 aria-label={`Tên chỗ ${i + 1}`}
-                placeholder="Tên chỗ, ví dụ Homestay Biển Xanh"
+                placeholder="VD: Homestay Biển Xanh"
                 value={place.name}
                 maxLength={80}
                 onChange={(e) =>
@@ -183,10 +183,13 @@ export function CreateTripForm({
                   )
                 }
               />
+              <span aria-hidden="true" className="text-caption text-text-muted">
+                Giá mỗi đêm
+              </span>
               <input
                 className={input}
                 aria-label={`Giá mỗi đêm chỗ ${i + 1}`}
-                placeholder="Giá/đêm (không bắt buộc), ví dụ 2800000"
+                placeholder="VD: 2.800.000 (không bắt buộc)"
                 inputMode="numeric"
                 value={place.price}
                 onChange={(e) =>
@@ -198,7 +201,7 @@ export function CreateTripForm({
               <input
                 className={input}
                 aria-label={`Link chỗ ${i + 1}`}
-                placeholder="Link https:// (không bắt buộc)"
+                placeholder="https://... (không bắt buộc)"
                 inputMode="url"
                 value={place.url}
                 onChange={(e) =>

@@ -185,6 +185,7 @@ export function AccountForm({
           value={accountNumber}
           disabled={blocked}
           onChange={(e) => setAccountNumber(e.target.value)}
+          placeholder="VD: 0123456789"
           className={`${inputClass(errors.accountNumber)} tabular-nums`}
         />
         {errors.accountNumber ? <p className="text-danger">{errors.accountNumber}</p> : null}
@@ -200,6 +201,7 @@ export function AccountForm({
           value={accountName}
           disabled={blocked}
           onChange={(e) => setAccountName(e.target.value)}
+          placeholder="VD: NGUYEN VAN HUNG"
           onBlur={() => setAccountName(toBankName(accountName))}
           aria-describedby="account-name-hint"
           className={`${inputClass(errors.accountName)} font-bold`}

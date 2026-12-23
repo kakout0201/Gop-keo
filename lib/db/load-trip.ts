@@ -4,7 +4,7 @@ import { db } from "@/lib/db/client";
 // Đọc mọi bảng của một kèo (các truy vấn chạy song song, luôn lọc trip_id). Chỉ dùng ở server: có device id
 // và số TK; lib/view/* quyết định phần nào được đưa xuống client.
 
-export type TripRow = {
+type TripRow = {
   id: string;
   slug: string;
   title: string;
@@ -16,7 +16,7 @@ export type TripRow = {
   money_version: number;
   created_at: string;
 };
-export type MemberRow = {
+type MemberRow = {
   id: string;
   display_name: string;
   join_order: number;
@@ -29,16 +29,16 @@ export type MemberDeviceRow = {
   claimed_via: "created" | "claimed";
   created_at: string;
 };
-export type DateOptionRow = { id: string; start_date: string; end_date: string };
-export type PlaceOptionRow = {
+type DateOptionRow = { id: string; start_date: string; end_date: string };
+type PlaceOptionRow = {
   id: string;
   name: string;
   price_per_night_vnd: number | null;
   url: string | null;
   position: number;
 };
-export type VoteRow = { option_id: string; member_id: string };
-export type ExpenseRow = {
+type VoteRow = { option_id: string; member_id: string };
+type ExpenseRow = {
   id: string;
   title: string;
   amount_vnd: number;
@@ -48,13 +48,13 @@ export type ExpenseRow = {
   created_at: string;
   updated_at: string;
 };
-export type ShareRow = {
+type ShareRow = {
   expense_id: string;
   member_id: string;
   amount_vnd: number;
   fixed: boolean;
 };
-export type PaymentRow = {
+type PaymentRow = {
   id: string;
   from_member_id: string;
   to_member_id: string;

@@ -189,7 +189,7 @@ Xem chi tiết". Mở ra (bottom sheet) thấy:
 - (Q13) Người được nợ bấm "Đã nhận" ở dòng "Chưa trả bạn" → ghi 1 lần chuyển như trên,
   ghi rõ "Hùng đánh dấu đã nhận".
 - Dòng chuyển đã trả hết hiện "Đã chuyển · giờ" ở cả hai phía. Nhãn nhắc ở S11: "'Đã chuyển' do người
-  trả tự đánh dấu. Bạn nên kiểm tra lại trong app ngân hàng."
+  trả tự đánh dấu. Bạn nên kiểm tra lại trong app ngân hàng." (chỉ khi có ít nhất một dòng mà lần chuyển gần nhất do người trả tự đánh dấu)
 
 ### R7. Tiến độ cả nhóm
 "Cả nhóm đã trả a/b lần chuyển · x / y ₫": b = số dòng trong kế hoạch (kể cả dòng hoàn lại),
@@ -250,7 +250,8 @@ Vì ai cũng chọn được tên người khác (Q5), kẻ xấu có thể ch�
 Mọi thay đổi chi tiêu và tiền ghi vào **hoạt động** của kèo (ai, lúc nào, trước/sau), ai cũng xem được.
 
 ### R10. Thông báo trong trang (không gửi ra ngoài)
-- Toast sau khi lưu: "Đã lưu vote của Tuấn!", "Đã lưu khoản Bia. Số dư đã được tính lại."
+- Toast sau khi lưu: "Đã lưu vote của Tuấn!" (chỉ phiếu đầu ngay sau khi chọn tên; vote thường chỉ hiện "Đang lưu…" cạnh
+  dòng tên), "Đã lưu khoản Bia. Số dư đã được tính lại."
 - Banner thay đổi (P11): khi có khoản chi được **thêm, sửa hoặc xóa bởi người khác** làm thay đổi phần của tôi
   (phần tôi phải trả, hoặc số tôi được nhận vì tôi là người trả) kể từ lần tôi bấm "Đã hiểu" gần nhất. Gồm: ai làm,
   lúc nào, khoản nào, phần của tôi trước/sau, đã chuyển bao nhiêu, được hoàn/còn phải trả, thay đổi với người khác (chỉ
@@ -267,7 +268,9 @@ Mọi thay đổi chi tiêu và tiền ghi vào **hoạt động** của kèo (a
 Màn tiền không dùng "nè/nha".
 | Tin | Mẫu |
 |---|---|
-| Mời (S2) | {tôi} rủ đi {kèo} nè! Chạm link chọn ngày với chỗ, không cần đăng ký: {link} |
+| Mời (S2) · vui vẻ (mặc định) | {tôi} rủ đi {kèo} nè! Chạm link chọn ngày với chỗ, không cần đăng ký: {link} |
+| Mời (S2) · lịch sự | {tôi} mời cả nhóm chọn ngày và chỗ cho kèo {kèo}. Mở link để bình chọn, không cần đăng ký: {link} |
+| Mời (S2) · ngắn gọn | Kèo {kèo}, vote ngày và chỗ tại đây: {link} |
 | Nhắc vote (S3) | Còn {A, B} chưa vote kèo {kèo} nè! Chạm link chọn ngày với chỗ, 1 phút thôi: {link} |
 | Đòi tiền · cả nhóm · nhẹ nhàng (P20) | Nhắc nhẹ kèo {kèo}: {A} còn {x}, {B} còn {y}, chuyển cho {tôi} giúp mình nhé. Mở link để quét mã QR, số tiền đã điền sẵn: {link} |
 | Đòi tiền · cả nhóm · ngắn gọn | Kèo {kèo}, còn chờ chuyển cho {tôi}: {A} {x}, {B} {y}. Mã QR có sẵn số tiền: {link} |
@@ -275,7 +278,7 @@ Màn tiền không dùng "nè/nha".
 | Đòi tiền · riêng · ngắn gọn | {A}: kèo {kèo}, bạn còn {x} chuyển cho {tôi}. Mã QR có sẵn số tiền: {link} |
 | Hoàn lại (người nhận thừa nhắc người phải hoàn) | Dùng mẫu đòi tiền, thay "chuyển cho" bằng "hoàn lại cho" |
 Tin sửa được trước khi copy; sửa không lưu lại. Copy xong: "Đã copy. Mở Zalo và dán vào nhóm."
-Nút "Gửi vào Zalo" ở S2 dùng chia sẻ của hệ điều hành (Web Share) nếu có; không có thì copy.
+Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điều hành (Web Share); không có thì "Copy tin mời gửi Zalo".
 
 ### R13. Tạo kèo mới với nhóm này (v1.1, slice 08, US-26)
 - S6 (kèo đã chốt), máy đã chọn tên: link "Tạo kèo mới với nhóm này" → `/tao?tu=<slug>`.
@@ -309,7 +312,7 @@ trống/đang tải/lỗi theo nội dung wireframe, vẽ lại theo tokens.
 |---|---|---|---|
 | — | Trang chủ | `/` | Giới thiệu 1 câu + nút "Tạo kèo" |
 | S1 | Tạo kèo / sửa kèo | `/tao`, `/k/[slug]/sua` | Nút quay khi gửi; lỗi giữ nguyên dữ liệu đã nhập |
-| S2 | Chia sẻ link | `/k/[slug]/chia-se` | Chưa ai vào: "Chưa ai vào kèo" |
+| S2 | Chia sẻ link | `/k/[slug]/chia-se` | Chưa ai vào: "Đã có bạn ({người tạo}) · Gửi link để mọi người cùng vào vote nhé!" |
 | S3 | Tab Kèo, đang vote | `/k/[slug]` | Khung xương khi tải; lỗi mạng: banner + "Thử lại" |
 | S4 | Bạn là ai? (bottom sheet) | trên S3, S6, S10 | Lỗi lưu: giữ sheet, báo lỗi |
 | S5 | Chốt kèo | `/k/[slug]/chot` | Chưa ai vote: vẫn chốt được, mặc định lựa chọn đầu |

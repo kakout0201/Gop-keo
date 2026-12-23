@@ -27,7 +27,11 @@ export default async function AddExpensePage({ params }: PageProps<"/k/[slug]/ch
           initial={null}
         />
       ) : (
-        <PickNameFirst slug={slug} members={view.members} />
+        <PickNameFirst
+          slug={slug}
+          members={view.members}
+          suggestedName={view.viewer.suggestedName}
+        />
       )}
     </main>
   );

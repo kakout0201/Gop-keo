@@ -23,6 +23,7 @@ export function WhoAreYouSheet({
   members,
   purpose,
   onDone,
+  suggestedName = "",
 }: {
   open: boolean;
   onClose: () => void;
@@ -30,8 +31,9 @@ export function WhoAreYouSheet({
   members: Member[];
   purpose: "vote" | "debt" | "expense";
   onDone: (name: string) => void;
+  suggestedName?: string; // slice 08: tên máy này đã dùng ở kèo khác, sửa được
 }) {
-  const [newName, setNewName] = useState("");
+  const [newName, setNewName] = useState(suggestedName);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -46,7 +48,7 @@ export function WhoAreYouSheet({
       }
       if (result.ok) {
         setConfirm(null);
-        setNewName("");
+        setNewName(suggestedName);
         onDone(name);
         return;
       }
@@ -67,7 +69,7 @@ export function WhoAreYouSheet({
       }
       if (result.ok) {
         // Sheet vẫn gắn trên trang sau khi đóng: xóa tên để lần mở sau (bấm "đổi") không còn tên cũ.
-        setNewName("");
+        setNewName(suggestedName);
         onDone(newName.trim());
         return;
       }
@@ -157,6 +159,11 @@ export function WhoAreYouSheet({
                 autoComplete="given-name"
                 className="h-12 rounded-input border-[1.5px] border-border-strong px-4 text-body outline-none focus:border-primary"
               />
+              {suggestedName && newName === suggestedName ? (
+                <span className="text-caption text-text-muted">
+                  Gợi ý từ máy này, sửa nếu không phải bạn.
+                </span>
+              ) : null}
             </label>
             <button
               type="submit"

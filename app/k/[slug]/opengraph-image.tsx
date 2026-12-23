@@ -17,6 +17,7 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
   const { slug } = await params;
   const meta = await tripMeta(slug);
   if (!meta) return new Response(null, { status: 404 });
+  const title = ogText(meta.title, "Kèo đi chơi");
   const [latin, vietnamese] = await Promise.all([font("latin"), font("vietnamese")]);
   return new ImageResponse(
     <div
@@ -37,8 +38,15 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
         <div style={{ fontSize: 44, color: "#6b5546" }}>
           {`${ogText(meta.creatorName, "Bạn của bạn")} rủ đi`}
         </div>
-        <div style={{ display: "block", fontSize: 88, lineHeight: 1.15, lineClamp: 2 }}>
-          {ogText(meta.title, "Kèo đi chơi")}
+        <div
+          style={{
+            display: "block",
+            fontSize: title.length > 36 ? 72 : 88,
+            lineHeight: 1.15,
+            lineClamp: 3,
+          }}
+        >
+          {title}
         </div>
       </div>
       <div style={{ display: "flex" }}>

@@ -8,6 +8,13 @@ Chủ dự án giao **toàn quyền** (2026-12-05; nhắc lại 2026-12-14: "t�
 từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm được (điện thoại thật, app ngân hàng) vẫn ghi ở
 "Đang chờ chủ dự án"; GATE tay được ghi lại là **chưa kiểm chứng** và không chặn slice sau.
 
+### v1.1 — Đợt 2 (2026-12-23)
+- Đã merge và lên production: #15, #19 (CI e2e), #18 (ảnh tổng kết), #17 (tạo kèo với nhóm này). Smoke 4/4.
+- **Đang chờ chủ dự án:** PR #16 (số riêng) cần `npx supabase db push` TRƯỚC khi merge, làm ngược lại thì mọi trang kèo lỗi 500.
+- Chờ duyệt merge: PR #20 (hiệu năng, câu lỗi tiếng Việt), PR `feat/zalo-og-and-share` (ảnh xem trước link, "Gửi ảnh").
+- Đã chốt: không khóa 24 giờ cho "Đã nhận" / "Chưa nhận được".
+- **Chưa kiểm chứng:** thẻ xem trước và "Gửi ảnh" trong Zalo trên điện thoại thật.
+
 ### Sau v1.0 — vá theo QA của Antigravity (2026-12-15 → 2026-12-19)
 - PR #13 (UX live, `sin1`) và PR #14 (đổi tên sau khi chốt, báo khóa 24 giờ) đã merge; production ghi nhanh hơn 3–4 lần
   theo đo của Antigravity (docs/HANDOFF.md vòng #6).

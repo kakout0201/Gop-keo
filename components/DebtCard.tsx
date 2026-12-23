@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { CopyField } from "@/components/CopyField";
+import { downloadImage, ShareImageButton } from "@/components/ShareImageButton";
 import { markSent } from "@/lib/actions/payments";
 import { formatVnd } from "@/lib/domain/money";
 
@@ -139,7 +140,10 @@ export function DebtCard({
               />
               <button
                 type="button"
-                onClick={() => saveQrImage(data)}
+                onClick={async () => {
+                  const image = await qrImage(data);
+                  if (image) downloadImage(image, qrFileName(data));
+                }}
                 className="flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-border-strong font-extrabold"
               >
                 <svg
@@ -155,6 +159,11 @@ export function DebtCard({
                 </svg>
                 Lưu ảnh QR
               </button>
+              <ShareImageButton
+                getImage={() => qrImage(data)}
+                fileName={qrFileName(data)}
+                className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-border-strong font-bold"
+              />
               <ol className="flex list-decimal flex-col gap-1 pl-6">
                 <li>
                   Bấm <strong>Lưu ảnh QR</strong> (hoặc chạm giữ vào mã).
@@ -211,8 +220,8 @@ export function DebtCard({
 }
 
 // Ảnh PNG để lưu: mã QR + số tiền + người nhận (AC-13.3). Dựng bằng canvas từ ảnh QR có sẵn, không gọi mạng.
-async function saveQrImage(data: DebtCardData) {
-  if (!data.qrSrc || !data.account) return;
+async function qrImage(data: DebtCardData): Promise<Blob | null> {
+  if (!data.qrSrc || !data.account) return null;
   const qr = new Image();
   qr.src = data.qrSrc;
   await qr.decode();
@@ -221,7 +230,7 @@ async function saveQrImage(data: DebtCardData) {
   canvas.width = width;
   canvas.height = 760;
   const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  if (!ctx) return null;
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#2a1d14";
@@ -237,14 +246,8 @@ async function saveQrImage(data: DebtCardData) {
   ctx.font = "600 20px Nunito, system-ui, sans-serif";
   ctx.fillText("Góp Kèo · quét bằng app ngân hàng", width / 2, 716);
 
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-  if (!blob) return;
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `gopkeo-qr-${data.note.toLowerCase().replace(/\s+/g, "-")}.png`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
+
+const qrFileName = (data: DebtCardData) =>
+  `gopkeo-qr-${data.note.toLowerCase().replace(/\s+/g, "-")}.png`;

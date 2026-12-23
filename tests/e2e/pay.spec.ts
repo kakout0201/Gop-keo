@@ -5,7 +5,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { expectNoSeriousA11y, newDevice } from "./helpers";
+import { expectNoSeriousA11y, fakeShareSheet, newDevice, sharedFiles } from "./helpers";
 
 // Slice 05 — trả tiền (05-test-plan §4 mục 3, 8, 9; 06-acceptance AC-12, AC-13, AC-14, AC-22, AC-23).
 // Nhóm nhỏ 3 người để chạy nhanh: Hùng trả Homestay 2.610.000 ₫ chia 3 → Khoa và Tuấn mỗi người nợ Hùng 870.000 ₫.
@@ -106,9 +106,28 @@ test.describe("@slice05 trả tiền", () => {
     await hung.page.waitForURL(new RegExp(`/k/${slug}/tra-tien$`));
     await expect(hung.page.getByText(/Nhận tiền vào: MB Bank ···2222/)).toBeVisible();
 
+    // Thẻ xem trước công khai: kèo đang có tiền và số TK, người lạ chỉ thấy tên kèo, người rủ, trạng thái.
+    const stranger = await newDevice(browser);
+    const html = await (await stranger.request.get(`/k/${slug}`)).text();
+    const meta = (html.match(/<meta [^>]*>/g) ?? []).filter((m) =>
+      /og:|twitter:|description/.test(m),
+    );
+    expect(meta.join("\n")).toContain("Hùng rủ đi Vũng Tàu 2N1Đ");
+    expect(meta.join("\n")).not.toMatch(/₫|870|2610|2\.610|0000 ?1111|Homestay|MB Bank|nợ/);
+    const ogUrl = new URL(/property="og:image" content="([^"]+)"/.exec(meta.join("\n"))![1]);
+    const og = await stranger.request.get(ogUrl.pathname + ogUrl.search.replaceAll("&amp;", "&"));
+    expect(og.headers()["content-type"]).toBe("image/png");
+    expect(og.headers()["cache-control"]).not.toContain("immutable");
+    const png = await og.body();
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    const missing = await stranger.request.get(ogUrl.pathname.replace(slug, "A".repeat(16)));
+    expect(missing.status()).toBe(404);
+    await stranger.close();
+
     // AC-13.7: máy mới của Khoa → tab Kèo "Xem mình nợ bao nhiêu" → chạm tên → S10.
     const khoa = await device(browser);
     await khoa.context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await fakeShareSheet(khoa.page, true);
     await khoa.page.goto(`/k/${slug}`);
     await expect(khoa.page.getByText("Bạn là ai trong nhóm?")).toBeVisible();
     await khoa.page.getByRole("button", { name: "Xem mình nợ bao nhiêu" }).click();
@@ -141,6 +160,16 @@ test.describe("@slice05 trả tiền", () => {
     const download = khoa.page.waitForEvent("download");
     await card.getByRole("button", { name: "Lưu ảnh QR" }).click();
     expect((await download).suggestedFilename()).toMatch(/\.png$/);
+
+    // "Gửi ảnh": đóng bảng chia sẻ thì không báo lỗi, không tự tải ảnh.
+    let extraDownload = false;
+    khoa.page.on("download", () => (extraDownload = true));
+    await card.getByRole("button", { name: "Gửi ảnh" }).click();
+    await expect
+      .poll(() => sharedFiles(khoa.page))
+      .toEqual([expect.stringMatching(/^gopkeo-qr-.*\.png\|image\/png\|true$/)]);
+    await expect(card.getByRole("alert")).toHaveCount(0);
+    expect(extraDownload).toBe(false);
 
     // E2E 8 (AC-22.1, AC-22.2): gộp nợ.
     await khoa.page.getByRole("button", { name: "Xem chi tiết" }).click();

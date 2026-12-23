@@ -5,7 +5,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { expectNoSeriousA11y, newDevice } from "./helpers";
+import { expectNoSeriousA11y, fakeShareSheet, newDevice, sharedFiles } from "./helpers";
 
 // Slice 04 — chi tiêu (05-test-plan §4 mục 2 và phần chi tiêu của mục 5; 06-acceptance AC-09..AC-11).
 // Mỗi máy là một browser context với IP riêng (newDevice). Dữ liệu dựng qua giao diện như người dùng thật:
@@ -292,6 +292,8 @@ test.describe("@slice09 ảnh tổng kết", () => {
     await addExpense(hung.page, hung.slug, { amount: "600000", title: "Tiền phòng" });
 
     const page = hung.page;
+    await fakeShareSheet(page, false);
+    await page.reload();
     await page.getByRole("button", { name: "Ảnh tổng kết" }).click();
     const img = page.getByRole("img", { name: "Ảnh tổng kết kèo Vũng Tàu 2N1Đ" });
     await expect(img).toBeVisible();
@@ -311,6 +313,8 @@ test.describe("@slice09 ảnh tổng kết", () => {
     expect(info.h).toBeGreaterThan(info.w); // ảnh dọc
     const save = page.getByRole("link", { name: "Lưu ảnh" });
     await expect(save).toHaveAttribute("download", "gopkeo-tong-ket.png");
+    await page.getByRole("button", { name: "Gửi ảnh" }).click();
+    await expect.poll(() => sharedFiles(page)).toEqual(["gopkeo-tong-ket.png|image/png|true"]);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

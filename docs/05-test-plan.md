@@ -114,6 +114,7 @@ Mỗi test tạo kèo riêng (slug ngẫu nhiên), không phụ thuộc thứ t�
 | I-14 | Dùng **anon key** gọi REST Supabase vào mọi bảng → bị từ chối (RLS + revoke) |
 | I-27 | **Đồng thời markSent:** 2 lệnh `markSent` song song cho cùng dòng Khoa → Hùng → đúng 1 payment được ghi; lệnh kia `STALE` (hoặc `NOTHING_TO_PAY`); `money_version` tăng đúng 1 |
 | I-28 | **Đồng thời updateExpense:** 2 lệnh `updateExpense` song song cùng `expectedVersion` → đúng 1 thành công, 1 `STALE`; `expense_shares` khớp bản thắng |
+| I-34 | **Gợi ý tên (R13):** máy của Tuấn (kèo A) mở kèo B chưa chọn tên → `viewer.suggestedName` = Tuấn, không thêm `member_devices`; thành viên / máy mới → không gợi ý; lấy lần chọn gần nhất |
 | I-29 | **Quyền hàm SQL:** liệt kê mọi hàm schema `public` (`pg_proc`), gọi `rpc` bằng anon key → tất cả bị từ chối; `has_function_privilege('anon'/'authenticated', f, 'execute')` = false; `service_role` = true |
 | I-15 | Ca P11 đầy đủ qua action: tạo 3 khoản (Bia chia 6) → Mai `markSent` → Tuấn `updateExpense` (chia 5) → `getTripView` của Mai có `unseenChanges` đúng số và dòng hoàn lại 100.000 → `markChangesSeen` → banner mất |
 | I-16 | **R12a:** máy B `claimMember` vào Hùng (đã xác nhận máy mới) → `savePayoutAccount` và `deletePayoutAccount` → `FORBIDDEN` `NEW_DEVICE_COOLDOWN` đúng câu PRD, `payout_accounts` không đổi. Giả lập 24 giờ sau (đặt `member_devices.created_at` lùi 24h) → được. Máy A (`created`) → được ngay |

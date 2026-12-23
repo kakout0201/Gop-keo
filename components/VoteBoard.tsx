@@ -182,6 +182,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
         onClose={() => setSheetOpen(false)}
         slug={slug}
         members={view.members}
+        suggestedName={view.viewer.suggestedName}
         purpose="vote"
         onDone={(name) => {
           setSheetOpen(false);

@@ -101,6 +101,11 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
 - (Sau v1.0) Next 16 giữ trang đã mở (ẩn, `display:none`) cùng state khi chuyển trang: form phải có `key` theo dữ liệu, id
   dùng `useId`; Playwright `getByLabel` thấy cả bản ẩn → khoanh vùng `main:visible`. Mỗi đoạn route có trang cần
   `loading.tsx` riêng, Suspense ở layout không phủ khi chuyển trong kèo.
+- (Đợt 2) Form có `key` theo version thì mỗi lần trang tự tải lại là mất số đang gõ: để `key` theo id, nạp số mới khi version
+  tăng. Zod mặc định báo lỗi tiếng Anh: mọi `min/max/int` hiện ra ô nhập phải kèm câu tiếng Việt.
+- (Đợt 2) Chạm trước khi JS tải xong thì mất cú chạm: nút chính của trang mở từ link phải `disabled` tới khi hydrate.
+- (Đợt 2) next/og gặp chữ thiếu trong font sẽ gọi Google Fonts/CDN emoji kèm chữ đó: lọc chữ trước (`lib/view/og-text.ts`).
+  `document.fonts.load()` bị từ chối nếu máy không có Arial (font dự phòng của next/font): dùng `allSettled`.
 
 ## Cộng tác với Antigravity
 - File bàn giao chung: `docs/HANDOFF.md` (đọc khi bắt đầu phiên làm việc sửa lỗi/nâng cấp cùng Antigravity).

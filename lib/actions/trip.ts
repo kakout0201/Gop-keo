@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { nameKey } from "@/lib/domain/text";
 import { fail, ok, type ActionResult } from "@/lib/actions/result";
@@ -88,6 +88,7 @@ export async function updateTrip(input: unknown): Promise<ActionResult<{ ok: tru
       return fail(result.code);
     }
     revalidatePath(`/k/${data.slug}`, "layout");
+    updateTag(`trip-meta:${data.slug}`); // ảnh và thẻ xem trước link
     return ok({ ok: true as const });
   });
 }
@@ -109,6 +110,7 @@ export async function closeTrip(input: unknown): Promise<ActionResult<{ ok: true
       return fail(result.code);
     }
     revalidatePath(`/k/${data.slug}`, "layout");
+    updateTag(`trip-meta:${data.slug}`); // ảnh và thẻ xem trước link
     return ok({ ok: true as const });
   });
 }
@@ -124,6 +126,7 @@ export async function reopenVoting(input: unknown): Promise<ActionResult<{ ok: t
     });
     if (!result.ok) return fail(result.code);
     revalidatePath(`/k/${data.slug}`, "layout");
+    updateTag(`trip-meta:${data.slug}`); // ảnh và thẻ xem trước link
     return ok({ ok: true as const });
   });
 }

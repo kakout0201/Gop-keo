@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { BottomSheet } from "@/components/BottomSheet";
+import { ShareImageButton } from "@/components/ShareImageButton";
 import { formatTime } from "@/lib/domain/text";
 import { PAD, SUMMARY_WIDTH, summaryLayout, type SummaryData } from "@/lib/view/summary-image";
 
@@ -57,9 +58,16 @@ export function SummaryImage({ data, fileName }: { data: SummaryData; fileName: 
             <p role="status">Đang vẽ ảnh…</p>
           )}
           {src ? (
-            <a href={src} download={fileName} className={saveClass}>
-              Lưu ảnh
-            </a>
+            <>
+              <a href={src} download={fileName} className={saveClass}>
+                Lưu ảnh
+              </a>
+              <ShareImageButton
+                getImage={async () => pngBlob(src)}
+                fileName={fileName}
+                className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-border-strong font-bold"
+              />
+            </>
           ) : (
             <button type="button" disabled className={`${saveClass} opacity-50`}>
               Lưu ảnh
@@ -69,6 +77,12 @@ export function SummaryImage({ data, fileName }: { data: SummaryData; fileName: 
       </BottomSheet>
     </>
   );
+}
+
+// data: URL → Blob tại chỗ (CSP connect-src chặn fetch data:).
+function pngBlob(dataUrl: string): Blob {
+  const bytes = Uint8Array.from(atob(dataUrl.split(",")[1]), (c) => c.charCodeAt(0));
+  return new Blob([bytes], { type: "image/png" });
 }
 
 const saveClass =

@@ -33,3 +33,22 @@ export async function expectNoSeriousA11y(page: Page, ready: Locator) {
     serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
   ).toEqual([]);
 }
+
+// Giả lập bảng chia sẻ của máy (Chromium không có): ghi lại tệp được gửi; rồi ném lỗi errorName
+// (AbortError = người dùng đóng bảng).
+export async function fakeShareSheet(page: Page, errorName: string) {
+  await page.addInitScript((name) => {
+    const w = window as unknown as { shared: string[] };
+    w.shared = [];
+    Object.assign(Navigator.prototype, {
+      canShare: (d?: ShareData) => !!d?.files?.length,
+      share: async (d: ShareData) => {
+        const f = d.files![0];
+        w.shared.push(`${f.name}|${f.type}|${f.size > 1000}`);
+        throw new DOMException("fake", name);
+      },
+    });
+  }, errorName);
+}
+export const sharedFiles = (page: Page) =>
+  page.evaluate(() => (window as unknown as { shared: string[] }).shared);

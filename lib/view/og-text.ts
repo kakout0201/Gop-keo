@@ -1,0 +1,19 @@
+// Chữ vẽ được bằng Nunito latin + vietnamese (assets/fonts). Ký tự khác (emoji, chữ Hán…) phải bỏ: gặp chữ thiếu,
+// next/og tự gọi Google Fonts / CDN emoji kèm chính chữ đó, tức là gửi tên kèo ra ngoài.
+const NOT_IN_FONT = /[^ -~\u00a0-\u00ffĂăĐđĨĩŨũƠơƯư\u1ea0-\u1ef9–—‘’“”…]/gu;
+
+// Người dùng có thể tự gõ số tiền hay số TK vào tên kèo, tên mình; thẻ xem trước là công khai nên che đi.
+// "2.610.000", "0000 1111 2222", dãy ≥ 6 số, "870k", "2,5 triệu", "5000đ". Không đụng "3N2Đ", "2026", "14/8".
+const MONEY = [
+  /(?<!\d)\d{1,3}(?:[.,\u00a0 ]\d{3}(?!\d))+(?:\s?[₫đ])?/giu,
+  /(?<!\d)\d{4}(?: \d{3,4}(?!\d))+/gu,
+  /\d{6,}(?:\s?[₫đ])?/giu,
+  /\d+(?:[.,]\d+)?\s?(?:k|tr|triệu|nghìn|ngàn|củ|vnd|vnđ|₫)(?![\p{L}\p{N}])/giu,
+  /\d{4,}\s?đ(?![\p{L}\p{N}])/giu,
+];
+export const maskMoney = (text: string) => MONEY.reduce((s, re) => s.replace(re, "…"), text);
+
+export function ogText(text: string, fallback: string): string {
+  const kept = text.normalize("NFC").replace(NOT_IN_FONT, "").replace(/\s+/g, " ").trim();
+  return /[\p{L}\p{N}]/u.test(kept) ? kept : fallback;
+}

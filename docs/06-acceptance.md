@@ -252,6 +252,12 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-27.3** Ảnh không có số tài khoản, tên chủ tài khoản, link hay slug của kèo.
 - **AC-27.4** Ảnh là PNG dọc (cao > rộng) ở 360 và 390 px, trang không tràn ngang, axe không lỗi nghiêm trọng.
 
+### US-28 Thẻ xem trước link và "Gửi ảnh" [R15, v1.1]
+- **AC-28.1** Given kèo đã có khoản chi và tài khoản, When máy lạ tải trang kèo, Then thẻ `og:` và ảnh chỉ có tên kèo,
+  người rủ, trạng thái; không có số tiền, số TK, tên khoản chi, tên chỗ. Slug không tồn tại → ảnh 404.
+- **AC-28.2** Given máy chia sẻ được tệp, Then có nút "Gửi ảnh" gửi đúng PNG; đóng bảng chia sẻ thì không có câu lỗi và không
+  tự tải ảnh. Máy không hỗ trợ thì không có nút, "Lưu ảnh" như cũ.
+
 ## D. Chung (mọi màn)
 - **AC-G.1** Chấm đỏ không bao giờ hiện trên tab đang mở (E3).
 - **AC-G.2** Ở 360px không có cuộn ngang; số tiền và ₫ không bị tách dòng.

@@ -5,7 +5,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { expectNoSeriousA11y, newDevice } from "./helpers";
+import { expectNoSeriousA11y, fakeShareSheet, newDevice, sharedFiles } from "./helpers";
 
 // Slice 04 — chi tiêu (05-test-plan §4 mục 2 và phần chi tiêu của mục 5; 06-acceptance AC-09..AC-11).
 // Mỗi máy là một browser context với IP riêng (newDevice). Dữ liệu dựng qua giao diện như người dùng thật:
@@ -257,12 +257,26 @@ test.describe("@slice04 chi tiêu", () => {
     await tuan.page.getByRole("button", { name: "Lưu khoản chi" }).click();
     await tuan.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
 
-    // Máy B (Hùng) lưu sau với số cũ → báo STALE và form hiện số của A.
-    await hung.page.getByLabel("Cho việc gì").fill("Bia tối");
+    // Máy B (Hùng) đang gõ dở thì trang tự tải lại (quay lại tab): lịch sử có lần sửa của A, chữ đang gõ còn nguyên.
+    const edited = hung.page.getByText(/600\.000\s₫ → 900\.000\s₫/);
+    const fixed = hung.page.getByLabel("Số riêng của Tuấn");
+    await hung.page.getByRole("button", { name: "Có người trả số riêng?" }).click();
+    await fixed.fill("200000");
+    await hung.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(edited).toBeVisible();
+    await expect(fixed).toHaveValue("200.000");
+    await expect(hung.page.getByLabel("Số tiền")).toHaveValue("600.000");
+
+    // B lưu với bản cũ → báo STALE và form hiện số của A.
     await hung.page.getByRole("button", { name: "Lưu khoản chi" }).click();
     await expect(hung.page.getByText("Số liệu vừa thay đổi. Mình đã tải số mới.")).toBeVisible();
     await expect(hung.page).toHaveURL(new RegExp(`${editUrl}$`));
     await expect(hung.page.getByLabel("Số tiền")).toHaveValue(/900[.]?000/);
+    // B sửa tiếp trên số mới và lưu được.
+    await hung.page.getByLabel("Số tiền").fill("950000");
+    await hung.page.getByRole("button", { name: "Lưu khoản chi" }).click();
+    await hung.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
+    await expect(hung.page.getByText(/950\.000\s₫/).first()).toBeVisible();
 
     for (const d of [hung, tuan]) await d.context.close();
   });
@@ -343,6 +357,8 @@ test.describe("@slice09 ảnh tổng kết", () => {
     await addExpense(hung.page, hung.slug, { amount: "600000", title: "Tiền phòng" });
 
     const page = hung.page;
+    await fakeShareSheet(page, "NotAllowedError");
+    await page.reload();
     await page.getByRole("button", { name: "Ảnh tổng kết" }).click();
     const img = page.getByRole("img", { name: "Ảnh tổng kết kèo Vũng Tàu 2N1Đ" });
     await expect(img).toBeVisible();
@@ -362,6 +378,11 @@ test.describe("@slice09 ảnh tổng kết", () => {
     expect(info.h).toBeGreaterThan(info.w); // ảnh dọc
     const save = page.getByRole("link", { name: "Lưu ảnh" });
     await expect(save).toHaveAttribute("download", "gopkeo-tong-ket.png");
+    // Chia sẻ lỗi (không phải người dùng đóng bảng): tự lưu ảnh như cũ.
+    const saved = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Gửi ảnh" }).click();
+    expect((await saved).suggestedFilename()).toBe("gopkeo-tong-ket.png");
+    await expect.poll(() => sharedFiles(page)).toEqual(["gopkeo-tong-ket.png|image/png|true"]);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

@@ -21,6 +21,8 @@ vi.mock("next/server", async (importOriginal) => ({
 }));
 
 vi.mock("next/cache", () => ({
+  cacheLife: () => {},
+  cacheTag: () => {},
   revalidatePath: () => {},
   revalidateTag: () => {},
 }));

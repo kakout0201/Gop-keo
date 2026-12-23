@@ -1,14 +1,8 @@
-import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, expect, it } from "vitest";
 import { tripMeta } from "@/lib/trip-meta";
 import { connectLocalDb, type Sql } from "./helpers/db";
 import { addExpense, crewByAction } from "./helpers/expenses";
 import { cleanupTrip } from "./helpers/trips";
-
-vi.mock("next/cache", async (original) => ({
-  ...(await original<typeof import("next/cache")>()),
-  cacheLife: () => {},
-  cacheTag: () => {},
-}));
 
 let sql: Sql;
 const created: string[] = [];
@@ -40,6 +34,6 @@ it("tripMeta chỉ có tên kèo, người rủ, trạng thái; không tiền, k
   await sql`update trips set status = 'closed', closed_at = now(),
     closed_date_option_id = (select id from date_options where trip_id = ${tripId} order by start_date limit 1)
     where id = ${tripId}`;
-  expect((await tripMeta(slug))!.status).toMatch(/^Đã chốt (T\d|CN).* \d{1,2}\/\d{1,2}$/);
+  expect((await tripMeta(slug))!.status).toMatch(/^Đã chốt (T\d|CN)[^ ]* [\d–/]+$/);
   expect(await tripMeta("khong-hop-le")).toBeNull();
 });

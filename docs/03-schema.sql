@@ -79,6 +79,7 @@ create table public.member_devices (
   foreign key (trip_id, member_id) references public.members (trip_id, id) on delete cascade
 );
 create index member_devices_member_idx on public.member_devices (member_id);
+create index idx_member_devices_device_created on public.member_devices (device_id, created_at desc); -- R13, v1.1
 
 -- ---------------------------------------------------------------------------
 -- Lựa chọn ngày / chỗ và phiếu

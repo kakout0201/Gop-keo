@@ -157,7 +157,11 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
           Trả {formatVnd(debt.totalVnd)} cho {debt.names}
         </Link>
       ) : !view.me && view.expenses.length > 0 ? (
-        <ViewMyDebtButton slug={slug} members={view.members} />
+        <ViewMyDebtButton
+          slug={slug}
+          members={view.members}
+          suggestedName={view.viewer.suggestedName}
+        />
       ) : (
         <Link
           href={`/k/${slug}/chi-tieu/them`}
@@ -167,6 +171,14 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
         </Link>
       )}
       <ReopenVoting slug={slug} canReopen={view.viewer.isCreator} justClosed={justClosed} />
+      {me ? (
+        <Link
+          href={`/tao?tu=${slug}`}
+          className="flex min-h-11 items-center justify-center font-bold text-primary-text underline"
+        >
+          Tạo kèo mới với nhóm này
+        </Link>
+      ) : null}
     </main>
   );
 }

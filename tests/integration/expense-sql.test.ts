@@ -53,6 +53,20 @@ describe("hàm SQL chi tiêu tự kiểm (D10)", () => {
     expect(await fingerprint(sql, crew.trip.tripId)).toBe(before);
   });
 
+  it("Σ phần chia ≠ số tiền → VALIDATION (không ném lỗi trigger), DB không đổi", async () => {
+    const tuan = await deviceOf(crew, "Tuấn");
+    const t = crew.trip.tripId;
+    const before = await fingerprint(sql, t);
+    const names = ["Hùng", "Linh", "Tuấn"];
+    for (const bad of [shares(crew, names, 199_999), shares(crew, names, 200_001)]) {
+      const [row] = await sql<{ c: { code: string }; u: { code: string } }[]>`
+        select app_create_expense(${t}, ${tuan}, 'X', 600000, ${crew.id["Tuấn"]}, ${bad}) as c,
+               app_update_expense(${t}, ${tuan}, ${bia}, 1, 'Bia', 600000, ${crew.id["Tuấn"]}, ${bad}) as u`;
+      expect([row.c.code, row.u.code]).toEqual(["VALIDATION", "VALIDATION"]);
+    }
+    expect(await fingerprint(sql, t)).toBe(before);
+  });
+
   it("máy của kèo khác → NOT_MEMBER cho cả 4 hàm", async () => {
     const mai = await deviceOf(other, "Mai");
     const t = crew.trip.tripId;

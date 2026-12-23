@@ -30,6 +30,7 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
         <PickNameFirst
           slug={slug}
           members={view.members}
+          suggestedName={view.viewer.suggestedName}
           purpose="debt"
           text="Chọn tên của bạn để xem bạn cần trả bao nhiêu. Không cần mật khẩu."
         />

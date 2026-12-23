@@ -5,6 +5,10 @@
 
 alter table public.expense_shares add column fixed boolean not null default false;
 
+-- Gợi ý tên máy đã dùng (R13) tìm theo device_id; khóa chính là (trip_id, device_id) nên không dùng được.
+create index if not exists idx_member_devices_device_created
+  on public.member_devices (device_id, created_at desc);
+
 create or replace function public.app_expense_snapshot(p_expense_id uuid)
 returns jsonb
 language sql
@@ -79,6 +83,11 @@ begin
     return jsonb_build_object('ok', false, 'code', 'TRIP_NOT_FOUND');
   end if;
 
+  -- Σ phần chia phải bằng số tiền: báo lỗi sạch ở đây; trigger check_expense_shares_sum vẫn là chốt cuối.
+  if (select sum((x->>'amountVnd')::bigint) from jsonb_array_elements(p_shares) x) is distinct from p_amount_vnd then
+    return jsonb_build_object('ok', false, 'code', 'VALIDATION');
+  end if;
+
   select count(*) into v_count from expenses where trip_id = p_trip_id and deleted_at is null;
   if v_count >= 200 then
     return jsonb_build_object('ok', false, 'code', 'LIMIT_REACHED', 'limit', 'expenses_per_trip');
@@ -132,6 +141,11 @@ begin
 
   if not app_expense_members_ok(p_trip_id, p_payer_id, p_shares) then
     return jsonb_build_object('ok', false, 'code', 'TRIP_NOT_FOUND');
+  end if;
+
+  -- Σ phần chia phải bằng số tiền: báo lỗi sạch ở đây; trigger check_expense_shares_sum vẫn là chốt cuối.
+  if (select sum((x->>'amountVnd')::bigint) from jsonb_array_elements(p_shares) x) is distinct from p_amount_vnd then
+    return jsonb_build_object('ok', false, 'code', 'VALIDATION');
   end if;
 
   v_before := app_expense_snapshot(p_expense_id);

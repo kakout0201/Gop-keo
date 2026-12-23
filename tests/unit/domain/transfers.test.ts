@@ -287,7 +287,7 @@ describe("planTransfers — property test", () => {
           expect(receive - give).toBe((balances.get(m.id) ?? 0) + net);
         }
       }),
-      { numRuns: 1_000 },
+      { numRuns: 5_000 },
     );
   });
 
@@ -330,7 +330,7 @@ describe("planTransfers — property test", () => {
           expect(after.some((l) => l.kind === "refund")).toBe(false);
         },
       ),
-      { numRuns: 1_000 },
+      { numRuns: 5_000 },
     );
   });
 
@@ -355,7 +355,7 @@ describe("planTransfers — property test", () => {
           seen.add(k);
         }
       }),
-      { numRuns: 1_000 },
+      { numRuns: 5_000 },
     );
   });
 });

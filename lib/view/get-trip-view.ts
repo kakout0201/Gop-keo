@@ -1,6 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { cache } from "react";
+import { lastNameOnDevice } from "@/lib/db/device-name";
 import { loadTripBundle } from "@/lib/db/load-trip";
 import { getDevice } from "@/lib/device";
 import { Slug } from "@/lib/schemas";
@@ -17,9 +18,15 @@ export const getTripView = cache(async (slug: string): Promise<TripView | null> 
   const link = device
     ? (bundle.memberDevices.find((d) => d.device_id === device.id) ?? null)
     : null;
-  return buildTripView(bundle, {
+  const view = buildTripView(bundle, {
     viewerMemberId: link?.member_id ?? null,
     viewerLink: link,
     now: new Date(),
   });
+  if (device && !link) {
+    const name = await lastNameOnDevice(device.id);
+    // Tên đã có người dùng ở kèo này (vd. vừa bấm "đổi") thì không gợi ý, tránh dẫn tới "Bạn là X này à?".
+    if (name && !view.members.some((m) => m.name === name)) view.viewer.suggestedName = name;
+  }
+  return view;
 });

@@ -70,6 +70,7 @@ export default async function AccountPage({ params }: PageProps<"/k/[slug]/tra-t
         <PickNameFirst
           slug={slug}
           members={view.members}
+          suggestedName={view.viewer.suggestedName}
           purpose="debt"
           text="Chọn tên của bạn trước để nhập tài khoản nhận tiền. Không cần mật khẩu."
         />

@@ -373,8 +373,8 @@ export function ExpenseForm({
             </p>
             {split.map((m) => (
               <label key={m.id} className="flex items-center justify-between gap-3">
-                <span className="font-bold">{m.name}</span>
-                <span className="relative w-40">
+                <span className="min-w-0 font-bold break-words">{m.name}</span>
+                <span className="relative w-40 shrink-0">
                   <input
                     inputMode="numeric"
                     autoComplete="off"

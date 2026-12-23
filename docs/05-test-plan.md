@@ -118,6 +118,8 @@ Mỗi test tạo kèo riêng (slug ngẫu nhiên), không phụ thuộc thứ t�
 | I-31 | **Số riêng sai:** vượt tổng / hết tiền cho người còn lại / ai cũng có số riêng mà thiếu / người ngoài danh sách / trùng / 0 / số lẻ → `VALIDATION`, DB không đổi |
 | I-32 | **Sửa số riêng:** thêm rồi bỏ; `STALE` trả `current.fixedShares` |
 | I-33 | **IDOR số riêng:** id thành viên kèo khác trong `fixedShares` → `VALIDATION`; cả danh sách chia của kèo khác → `TRIP_NOT_FOUND`; DB không đổi |
+| I-34 | **Gợi ý tên (R13):** máy của Tuấn (kèo A) mở kèo B chưa chọn tên → `viewer.suggestedName` = Tuấn, không thêm `member_devices`; thành viên / máy mới → không gợi ý; lấy lần chọn gần nhất |
+| I-35 | **Σ phần chia ≠ số tiền** (gọi thẳng `app_create_expense` / `app_update_expense`) → `VALIDATION`, DB không đổi |
 | I-29 | **Quyền hàm SQL:** liệt kê mọi hàm schema `public` (`pg_proc`), gọi `rpc` bằng anon key → tất cả bị từ chối; `has_function_privilege('anon'/'authenticated', f, 'execute')` = false; `service_role` = true |
 | I-15 | Ca P11 đầy đủ qua action: tạo 3 khoản (Bia chia 6) → Mai `markSent` → Tuấn `updateExpense` (chia 5) → `getTripView` của Mai có `unseenChanges` đúng số và dòng hoàn lại 100.000 → `markChangesSeen` → banner mất |
 | I-16 | **R12a:** máy B `claimMember` vào Hùng (đã xác nhận máy mới) → `savePayoutAccount` và `deletePayoutAccount` → `FORBIDDEN` `NEW_DEVICE_COOLDOWN` đúng câu PRD, `payout_accounts` không đổi. Giả lập 24 giờ sau (đặt `member_devices.created_at` lùi 24h) → được. Máy A (`created`) → được ngay |

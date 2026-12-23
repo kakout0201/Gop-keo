@@ -331,3 +331,43 @@ test.describe("@slice07 nhập số riêng", () => {
     for (const d of [hung, tuan, mai]) await d.context.close();
   });
 });
+
+// Slice 09 — "Ảnh tổng kết" (PRD R14, AC-27.1..27.4): PNG dọc hợp lệ, không tràn ngang, axe.
+test.describe("@slice09 ảnh tổng kết", () => {
+  test("S8 → Ảnh tổng kết: ảnh PNG dọc, có nút Lưu ảnh, không tràn ngang, axe sạch", async ({
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    const hung = await createTripAsHung(browser);
+    const tuan = await joinAs(browser, hung.slug, "Tuấn");
+    await addExpense(hung.page, hung.slug, { amount: "600000", title: "Tiền phòng" });
+
+    const page = hung.page;
+    await page.getByRole("button", { name: "Ảnh tổng kết" }).click();
+    const img = page.getByRole("img", { name: "Ảnh tổng kết kèo Vũng Tàu 2N1Đ" });
+    await expect(img).toBeVisible();
+    const info = await img.evaluate(async (el: HTMLImageElement) => {
+      await el.decode();
+      const bytes = atob(el.src.split(",")[1]).slice(0, 8);
+      return {
+        src: el.src.slice(0, 22),
+        sig: [...bytes].map((c) => c.charCodeAt(0)),
+        w: el.naturalWidth,
+        h: el.naturalHeight,
+      };
+    });
+    expect(info.src).toBe("data:image/png;base64,");
+    expect(info.sig).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+    expect(info.w).toBe(1440);
+    expect(info.h).toBeGreaterThan(info.w); // ảnh dọc
+    const save = page.getByRole("link", { name: "Lưu ảnh" });
+    await expect(save).toHaveAttribute("download", "gopkeo-tong-ket.png");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+    await expectNoSeriousA11y(page, img);
+    for (const d of [hung, tuan]) await d.context.close();
+  });
+});

@@ -48,3 +48,39 @@ jobs:
       - run: npm run test:int
       - if: always()
         run: npx supabase stop --no-backup < /dev/null
+
+  e2e:
+    name: e2e (360 + 390)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Phiên bản Playwright (khóa cache trình duyệt)
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      # E2E chỉ dùng Chromium (Pixel 5). Cache trúng thì chỉ cài thư viện hệ thống.
+      - if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - run: npx supabase start < /dev/null
+      # playwright.config tự build + start app trỏ Supabase local (không cần secret).
+      - run: npm run test:e2e -- --workers=2
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
+      - if: always()
+        run: npx supabase stop --no-backup < /dev/null

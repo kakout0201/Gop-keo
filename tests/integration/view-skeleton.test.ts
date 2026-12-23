@@ -36,7 +36,7 @@ describe("TripView khung (slice 02a)", () => {
   it("người chưa chọn tên: không có me, không có số TK, không có token/device id", async () => {
     const view = await getTripView(slug);
     expect(view).not.toBeNull();
-    expect(view!.viewer).toEqual({ memberId: null, isCreator: false });
+    expect(view!.viewer).toEqual({ memberId: null, isCreator: false, isOriginDevice: false });
     expect(view!.me).toBeNull();
     expect(view!.accounts).toEqual({});
     expect(view!.members.map((m) => [m.name, m.initials, m.colorIndex])).toEqual([
@@ -56,7 +56,11 @@ describe("TripView khung (slice 02a)", () => {
   it("máy của người tạo: viewer là Hùng, có me với giá trị mặc định", async () => {
     putCookie(DEVICE_COOKIE, creatorToken);
     const view = await getTripView(slug);
-    expect(view!.viewer).toEqual({ memberId: trip.memberIds[0], isCreator: true });
+    expect(view!.viewer).toEqual({
+      memberId: trip.memberIds[0],
+      isCreator: true,
+      isOriginDevice: true,
+    });
     // Chưa vote (kèo trống) → chấm đỏ tab Kèo (slice 02b).
     expect(view!.me).toMatchObject({
       toPay: [],

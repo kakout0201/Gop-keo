@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { createTrip, updateTrip } from "@/lib/actions/trip";
 import { Calendar, summarizeRanges, toRanges } from "@/components/Calendar";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { useHydrated } from "@/components/useHydrated";
 
 type PlaceDraft = { id?: string; name: string; price: string; url: string };
 
@@ -48,6 +49,7 @@ export function CreateTripForm({
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [pending, startTransition] = useTransition();
+  const ready = useHydrated();
   const ranges = toRanges(days);
 
   const toggle = (day: string) =>
@@ -65,7 +67,7 @@ export function CreateTripForm({
     const placeInput = filled.map((p) => ({
       ...(p.id ? { id: p.id } : {}),
       name: p.name,
-      pricePerNightVnd: p.price.trim() ? Number(p.price.replace(/\D/g, "")) : null,
+      pricePerNightVnd: Number(p.price.replace(/\D/g, "")) || null, // bỏ trống hoặc toàn số 0 = chưa có giá
       url: p.url.trim() ? p.url.trim() : null,
     }));
     startTransition(async () => {
@@ -90,6 +92,7 @@ export function CreateTripForm({
       }
       const fields = (result.error.details?.fieldErrors ?? {}) as Record<string, string[]>;
       setFieldErrors(fields);
+      if (fields.places) setEditingPlaces(true); // câu lỗi của chỗ nằm trong khung đang thu gọn
       setError(
         result.error.code === "VALIDATION"
           ? "Kiểm tra lại các ô được đánh dấu nhé."
@@ -247,7 +250,7 @@ export function CreateTripForm({
       {error ? <ErrorBanner message={error} /> : null}
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || !ready}
         className="flex h-14 w-full items-center justify-center rounded-full bg-primary text-[18px] font-extrabold text-on-primary disabled:opacity-70"
       >
         {edit ? (pending ? "Đang lưu…" : "Lưu thay đổi") : pending ? "Đang tạo…" : "Tạo kèo"}

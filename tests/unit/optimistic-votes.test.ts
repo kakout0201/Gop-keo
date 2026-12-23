@@ -51,7 +51,7 @@ describe("voteView", () => {
     const full = {
       ...view,
       trip: { slug: "s", title: "t", status: "voting", createdAt: "" },
-      viewer: { memberId: "tuan", isCreator: false },
+      viewer: { memberId: "tuan", isCreator: false, isOriginDevice: true },
       creatorMemberId: "hung",
       accounts: { hung: { accountNumber: "000011112222" } },
       me: { payoutAccount: { accountNumber: "000011112222" } },

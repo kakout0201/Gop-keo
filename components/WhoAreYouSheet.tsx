@@ -29,7 +29,7 @@ export function WhoAreYouSheet({
   onClose: () => void;
   slug: string;
   members: Member[];
-  purpose: "vote" | "debt" | "expense";
+  purpose: "vote" | "debt" | "expense" | "identity";
   onDone: (name: string) => void;
   suggestedName?: string; // slice 08: tên máy này đã dùng ở kèo khác, sửa được
 }) {
@@ -120,7 +120,9 @@ export function WhoAreYouSheet({
               ? "Chạm tên mình để lưu vote nha. Không cần mật khẩu."
               : purpose === "expense"
                 ? "Chạm tên mình để ghi khoản chi. Không cần mật khẩu."
-                : "Chạm tên mình để xem bạn cần trả bao nhiêu. Không cần mật khẩu."}
+                : purpose === "identity"
+                  ? "Chạm tên mình trong nhóm. Không cần mật khẩu."
+                  : "Chạm tên mình để xem bạn cần trả bao nhiêu. Không cần mật khẩu."}
           </p>
           {members.length ? (
             <div className="flex flex-wrap gap-2">

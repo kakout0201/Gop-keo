@@ -93,10 +93,13 @@ ngân hàng, không chat, không đặt phòng/bản đồ, không ngoại tệ/
   Gõ tên mới trùng tên đã có → gợi ý "Bạn là Tuấn này à?" thay vì tạo tên thứ hai.
 - "đổi" (dòng "Bạn đang vote với tên … · đổi" ở S3, "Bạn đang xem với tên … · đổi" ở S6) = bỏ gắn tên trên máy này
   rồi chọn lại. Có cả sau khi chốt kèo, vì nhiều người dùng chung máy.
+- Máy chưa chọn tên: đầu S3 và S6 có dòng "Bạn chưa chọn tên · Chọn tên của bạn", mở "Bạn là ai?" chỉ để gắn tên
+  (không thêm hay bỏ phiếu). Chọn xong thấy ngay phiếu cũ và quyền của tên đó, không cần tải lại trang.
 - Màu avatar theo thứ tự vào kèo, 7 màu trong tokens; (Q10) từ người thứ 8 lặp lại từ đầu.
   Chữ trên avatar: chữ cái đầu; trùng chữ đầu với người khác thì 2 chữ ("Th").
 
 ### R2. Vote và chốt
+- Giá chỗ ở không bắt buộc, tối thiểu 1.000 ₫/đêm. Bỏ trống hoặc gõ toàn số 0 = chưa có giá, không hiện giá.
 - Mỗi khoảng ngày liên tiếp được chọn ở lịch là **một lựa chọn ngày** (14 và 15 → "T7–CN 14–15/11"),
   tối đa 10 lựa chọn ngày, mỗi lựa chọn dài tối đa 14 ngày, không chọn ngày trong quá khứ.
 - Vote nhiều lựa chọn được, chạm lại để bỏ. Lưu ngay mỗi lần chạm.
@@ -214,8 +217,9 @@ Vì ai cũng chọn được tên người khác (Q5), kẻ xấu có thể ch�
    (`{giờ}` = lúc hết hạn chờ, dạng "21:05 24/11".)
    Chỉ máy **tạo ra** tên đó (tạo kèo, hoặc gõ tên mới ở "Chưa thấy tên mình?") được đổi ngay. Lý do rộng hơn
    "chỉ khi xác nhận máy mới": nếu chủ tên bấm "đổi" (bỏ gắn) thì tên không còn máy nào, máy lạ chọn vào sẽ không
-   bị hỏi xác nhận; quy tắc này chặn cả ca đó. Đánh đổi: tự bấm "đổi" rồi chọn lại tên mình cũng phải đợi 24 giờ,
-   nên người đã nhập tài khoản được hỏi xác nhận trước khi "đổi" (AC-23.7).
+   bị hỏi xác nhận; quy tắc này chặn cả ca đó. **Máy gốc** (máy đã tạo ra tên, `members.created_by_device_id`) bấm
+   "đổi" rồi chọn lại đúng tên đó thì không phải đợi (AC-23.8). Máy khác đang giữ một tên đã nhập tài khoản được hỏi
+   xác nhận trước khi "đổi" (AC-23.7). Tên mà máy gốc đã "đổi" trước bản này không còn dấu vết nên vẫn đợi 24 giờ.
 2. **Cảnh báo trên thẻ S10 của người nợ** (màu danger, phía trên QR), trong 48 giờ kể từ lần lưu, khi **một trong hai**:
    - (a) tài khoản được **đổi** (lưu lại khi trước đó đã từng có tài khoản, kể cả xóa rồi nhập lại):
      "Hùng vừa đổi tài khoản nhận tiền lúc 21:05 23/11, hãy hỏi lại Hùng trong Zalo trước khi chuyển."
@@ -247,7 +251,8 @@ Mọi thay đổi chi tiêu và tiền ghi vào **hoạt động** của kèo (a
 - Toast sau khi lưu: "Đã lưu vote của Tuấn!", "Đã lưu khoản Bia. Số dư đã được tính lại."
 - Banner thay đổi (P11): khi có khoản chi được **thêm, sửa hoặc xóa bởi người khác** làm thay đổi phần của tôi
   (phần tôi phải trả, hoặc số tôi được nhận vì tôi là người trả) kể từ lần tôi bấm "Đã hiểu" gần nhất. Gồm: ai làm,
-  lúc nào, khoản nào, phần của tôi trước/sau, đã chuyển bao nhiêu, được hoàn/còn phải trả, thay đổi với người khác.
+  lúc nào, khoản nào, phần của tôi trước/sau, đã chuyển bao nhiêu, được hoàn/còn phải trả, thay đổi với người khác (chỉ
+  tính khoản **sửa/xóa**, khoản mới thêm không tính).
   Nhiều thay đổi thì liệt kê từng dòng, mới nhất trên cùng. Khoản mới: "Linh vừa thêm khoản Cà phê 140.000 ₫ (20:05):
   phần của bạn 20.000 ₫." Khoản do chính tôi thêm/sửa không vào banner của tôi.
 - **Chấm đỏ** (chỉ trên tab **khác** tab đang mở, E3):

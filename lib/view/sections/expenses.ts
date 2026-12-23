@@ -107,12 +107,13 @@ export function toExpenseEvent(e: EventRow): ExpenseEvent | null {
   ) {
     return null;
   }
-  if (!e.actor_member_id) return null;
+  if (!e.actor_member_id || !e.expense_id) return null;
   const before = toSnapshot(e.payload.before);
   const after = toSnapshot(e.payload.after);
   if (!before && !after) return null;
   return {
     id: Number(e.id),
+    expenseId: e.expense_id,
     kind: e.kind,
     actorId: e.actor_member_id,
     at: e.created_at,

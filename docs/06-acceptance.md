@@ -18,6 +18,9 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-01.5** Given tên kèo để trống hoặc chưa chọn ngày nào, When bấm "Tạo kèo", Then nút báo lỗi ngay
   dưới ô, dữ liệu đã nhập giữ nguyên.
 - **AC-01.6** Given mạng lỗi khi gửi, Then hiện banner lỗi + "Thử lại", không tạo kèo trùng khi bấm lại.
+- **AC-01.7** Given giá chỗ để trống, "0" hay "000", Then tạo được kèo và không màn nào hiện "0 ₫/đêm"; giá từ 1 đến
+  999 → báo "Giá chỗ ở tối thiểu 1.000 ₫".
+- **AC-01.8** Given trang chưa chạy xong JS, Then nút "Tạo kèo" / "Lưu thay đổi" khóa.
 
 ### US-02 Chia sẻ link
 - **AC-02.1** Given vừa tạo kèo, When ở S2, Then thấy tin mời "Hùng rủ đi Vũng Tàu 2N1Đ nè! Chạm link chọn
@@ -55,6 +58,10 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-04.8** Given kèo đã đủ 20 người [Q10], When gõ tên mới, Then báo "Kèo đã đủ 20 người."
 - **AC-04.10** Given kèo đã chốt và máy đã chọn tên Khoa, Then S6 có dòng "Bạn đang xem với tên Khoa · đổi"; bấm "đổi"
   thì máy trở lại chưa chọn tên.
+- **AC-04.11** Given máy chưa chọn tên (hoặc vừa bấm "đổi"), Then đầu S3 và S6 (kể cả khi chưa có khoản chi) có "Bạn chưa
+  chọn tên · Chọn tên của bạn"; When chọn lại tên cũ, Then phiếu cũ hiện đúng như trước, không thêm hay bỏ phiếu, và
+  người tạo thấy lại "Chốt kèo"/"Sửa kèo" (S3), "Mở lại vote" (S6) mà không tải lại trang. Ở S6 đã có khoản chi, cả thẻ
+  "Bạn là ai trong nhóm?" chạm được.
 
 ### US-05 Ai chưa vote
 - **AC-05.1** Given 6/7 đã vote, Then người tạo thấy "Bạn rủ · 6/7 đã vote · còn Khoa".
@@ -117,6 +124,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-11.7** Given Khoa đã bấm "Đã hiểu", When Linh thêm khoản "Cà phê" 140.000 ₫ chia 7 lúc 20:05, Then Khoa mở tab Chi
   tiêu thấy banner "Linh vừa thêm khoản Cà phê 140.000 ₫ (20:05): phần của bạn 20.000 ₫." và tab Chi tiêu có chấm đỏ
   khi Khoa ở tab khác; Linh (người ghi) không thấy banner này; người không bị tính không thấy.
+- **AC-11.8** Given banner chỉ có khoản mới thêm, Then không có khối "Thay đổi với người khác"; có cả khoản sửa thì khối
+  này chỉ tính phần của khoản sửa/xóa. Khoản mới thêm rồi bị sửa/xóa trước khi tôi bấm "Đã hiểu" cũng không tính.
 - **AC-11.6** When xóa một khoản (xác nhận), Then khoản biến mất khỏi danh sách và số dư, vẫn còn trong
   hoạt động "Hùng đã xóa khoản …".
 
@@ -181,6 +190,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   cho Khoa"; copy xong nút đổi "Đã copy tin cho Khoa · dán vào Zalo".
 - **AC-16.6** Given Hùng chưa nhập TK, When bấm nhắc, Then được mời nhập tài khoản trước.
 - **AC-16.7** Link trong tin mở thẳng tab Trả tiền của kèo.
+- **AC-16.8** Given đã copy tin nhắc, When bấm "Xong" (hoặc rời trang) rồi mở lại, Then thấy "Xem trước tin nhắc", không
+  còn màn "Tin nhắc đã copy". Tiêu đề trang: "Nhắc trả tiền · Góp Kèo".
 
 ### US-17 Tiến độ cả nhóm
 - **AC-17.1** Given Nam trả Hùng 870.000 ₫ và Mai trả Linh 750.000 ₫, Then S6/S11 hiện "Cả nhóm đã trả 2/6 lần
@@ -235,8 +246,10 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   một máy mới lúc 09:30 25/11, hãy hỏi lại Nam trong Zalo trước khi chuyển."; sau 48 giờ cảnh báo mất.
 - **AC-23.5** Then hoạt động của kèo (cả người chưa chọn tên) có "Hùng vừa lưu tài khoản nhận tiền (MB Bank)"
   hoặc "Hùng vừa xóa tài khoản nhận tiền", không có số TK.
-- **AC-23.7** Given Hùng đã nhập tài khoản, When bấm "đổi", Then app hỏi "Đổi sang tên khác?" và báo chọn lại tên Hùng
+- **AC-23.7** Given Hùng đã nhập tài khoản và máy này không phải máy gốc của tên Hùng, When bấm "đổi", Then app hỏi "Đổi sang tên khác?" và báo chọn lại tên Hùng
   phải đợi 24 giờ mới đổi được tài khoản; "Thôi" thì giữ tên. Người chưa nhập tài khoản: đổi luôn, không hỏi.
+- **AC-23.8** Given máy A đã tạo ra tên Hùng, When bấm "đổi" (không bị hỏi), chọn tên khác, "đổi" rồi chọn lại Hùng, Then
+  lưu/xóa tài khoản ngay được, không có dòng "vừa mở kèo trên một máy khác". Máy B chọn Hùng sau khi A bỏ vẫn theo AC-23.2.
 
 ### US-26 Tạo kèo mới với nhóm này [R13, v1.1]
 - **AC-26.1** Given kèo đã chốt và máy đã chọn tên, Then S6 có link "Tạo kèo mới với nhóm này"; kèo đang vote hoặc máy

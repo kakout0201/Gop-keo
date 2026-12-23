@@ -151,6 +151,66 @@ describe("R12a — máy mới đợi 24 giờ (I-16, I-17, AC-23.1..23.3)", () =
   });
 });
 
+describe("R12 — máy gốc nhận lại tên mình (I-37, I-38, AC-23.8)", () => {
+  const claimedVia = async (crew: Crew, name: string) =>
+    (
+      await sql<{ claimed_via: string }[]>`
+        select claimed_via from member_devices
+         where trip_id = ${crew.trip.tripId} and member_id = ${crew.id[name]} order by created_at`
+    ).map((r) => r.claimed_via);
+  const newDeviceEvents = async (crew: Crew) =>
+    (
+      await sql`select 1 from trip_events
+                 where trip_id = ${crew.trip.tripId} and kind = 'member_new_device'`
+    ).length;
+
+  it.each(["Hùng", "Khoa"])(
+    "%s: đổi → chọn tên khác → đổi → chọn lại tên mình: sửa TK được ngay, không báo máy mới",
+    async (name) => {
+      const crew = await vungTau();
+      const { slug } = crew.trip;
+      actAs(crew, "Mai");
+      expect(code(await releaseClaim({ slug }))).toBe("ok"); // Mai không còn máy nào
+      actAs(crew, name);
+      expect(code(await savePayoutAccount(account(slug)))).toBe("ok");
+      expect(code(await releaseClaim({ slug }))).toBe("ok");
+      expect(code(await claimMember({ slug, memberId: crew.id["Mai"] }))).toBe("ok");
+      expect(await claimedVia(crew, "Mai")).toEqual(["claimed"]); // mượn tên người khác thì vẫn bị khóa
+      expect(code(await savePayoutAccount(account(slug)))).toBe("FORBIDDEN");
+      expect(code(await releaseClaim({ slug }))).toBe("ok");
+      expect(code(await claimMember({ slug, memberId: crew.id[name] }))).toBe("ok");
+
+      expect(await claimedVia(crew, name)).toEqual(["created"]);
+      expect((await getTripView(slug))!.viewer.isOriginDevice).toBe(true);
+      expect(code(await savePayoutAccount(account(slug, "999988887777")))).toBe("ok");
+      expect(await newDeviceEvents(crew)).toBe(0);
+    },
+  );
+
+  it("máy gốc đã đổi, máy B lấy tên → B vẫn khóa; máy gốc quay lại được sửa ngay, B vẫn khóa", async () => {
+    const crew = await vungTau();
+    const { slug } = crew.trip;
+    actAs(crew, "Hùng");
+    expect(code(await releaseClaim({ slug }))).toBe("ok");
+    newDevice();
+    expect(code(await claimMember({ slug, memberId: crew.id["Hùng"] }))).toBe("ok");
+    const b = cookieValue(DEVICE_COOKIE)!;
+    expect((await getTripView(slug))!.viewer.isOriginDevice).toBe(false);
+    const save = await savePayoutAccount(account(slug));
+    expect(!save.ok && save.error.details).toMatchObject({ reason: "NEW_DEVICE_COOLDOWN" });
+
+    actAs(crew, "Hùng");
+    const back = { slug, memberId: crew.id["Hùng"] };
+    expect(code(await claimMember(back))).toBe("NAME_IN_USE_ELSEWHERE"); // B đang giữ: vẫn hỏi lại
+    expect(code(await claimMember({ ...back, confirmOtherDevice: true }))).toBe("ok");
+    expect(await newDeviceEvents(crew)).toBe(1);
+    expect(code(await savePayoutAccount(account(slug)))).toBe("ok");
+    newDevice();
+    putCookie(DEVICE_COOKIE, b);
+    expect(code(await savePayoutAccount(account(slug, "999988887777")))).toBe("FORBIDDEN");
+  });
+});
+
 describe("Cảnh báo tài khoản vừa đổi (I-18, I-23, AC-23.4, AC-23.6)", () => {
   it("lần đầu không cảnh báo; đổi số → changed; xóa rồi nhập lại vẫn changed; sau 48 giờ mất", async () => {
     const crew = await vungTau();

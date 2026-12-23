@@ -17,7 +17,7 @@ export const DateRange = z
 
 export const PlaceInput = z.object({
   name: PlaceName,
-  pricePerNightVnd: Vnd.min(0, "Giá chỗ ở không được âm")
+  pricePerNightVnd: Vnd.min(1000, "Giá chỗ ở tối thiểu 1.000 ₫")
     .max(1_000_000_000, "Giá chỗ ở tối đa 1 tỷ đồng")
     .nullable(),
   url: z

@@ -113,6 +113,8 @@ Tính chất (có property test): tổng các dòng của mỗi người = số 
 - `member_devices.claimed_via` = `'created'` (máy tạo ra tên: `createTrip`, `joinAsNewMember`) hoặc `'claimed'`
   (máy gắn vào tên có sẵn: `claimMember`). `savePayoutAccount`/`deletePayoutAccount` trả `FORBIDDEN` (lý do
   `NEW_DEVICE_COOLDOWN`) nếu máy gọi có `claimed_via = 'claimed'` và `created_at > now() − 24h`.
+- `members.created_by_device_id` = máy gốc của tên. `app_claim_member` ghi `'created'` khi máy gọi là máy gốc, `'claimed'`
+  với mọi máy khác. `null` (tên cũ không còn dấu vết) → coi là máy lạ.
 - `payout_accounts.changed_at`: đặt bằng `now()` khi lưu mà thành viên **đã từng** có tài khoản (có event
   `account_saved` trước đó, kể cả đã xóa). Lần đầu: `null`.
 - `payout_accounts.saved_by_device_id` + `saved_from_claimed_device` (ảnh chụp `claimed_via = 'claimed'` lúc lưu, vì
@@ -187,7 +189,7 @@ Biến môi trường: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (server-only)
 | Lộ service role key | chỉ server, `server-only`, test quét bundle client không có chuỗi khóa |
 | Thao tác vào kèo khác (IDOR) | mọi action nhận `slug` + id; server kiểm id thuộc đúng kèo và thiết bị là thành viên có quyền |
 | Mạo danh (chọn tên người khác) | chấp nhận ở v1 (không tài khoản), có hỏi lại + ghi hoạt động công khai **[Q5]** |
-| **Chiếm tài khoản nhận tiền** (chọn tên người được nợ rồi thay số TK của mình) — P0 | D9: máy gắn vào tên có sẵn phải đợi 24 giờ mới lưu/xóa được TK; TK đổi trong 48 giờ **hoặc** được lưu từ máy `claimed` (kể cả lần đầu) → cảnh báo trên thẻ S10 của người nợ; mọi lần lưu/xóa TK hiện trong hoạt động (không có số TK) |
+| **Chiếm tài khoản nhận tiền** (chọn tên người được nợ rồi thay số TK của mình) — P0 | D9: máy gắn vào tên có sẵn (trừ máy gốc đã tạo ra tên đó, kể cả khi gõ hộ người khác) phải đợi 24 giờ mới lưu/xóa được TK; TK đổi trong 48 giờ **hoặc** được lưu từ máy `claimed` (kể cả lần đầu) → cảnh báo trên thẻ S10 của người nợ; mọi lần lưu/xóa TK hiện trong hoạt động (không có số TK) |
 | **Khoản chi giả** (tạo tên gần giống "Tuấn." hay "Tuấn😀" rồi ghi khoản chi mình "đã trả" để cả nhóm nợ mình) | khóa tên chỉ giữ chữ/số nên tên gần giống bị coi là trùng (PRD R1); thành viên < 48 giờ có nhãn "mới"; banner R10 báo cả khoản chi **mới** do người khác ghi làm đổi phần của tôi; hoạt động công khai; giới hạn tạo tên/thiết bị theo IP (D8) |
 | Xóa cookie liên tục để có thiết bị mới (né giới hạn theo thiết bị) | `create_device:ip` 30/giờ, 100/24h trong `ensureDevice()`; máy mới gắn vào tên có sẵn vẫn chịu 24 giờ (D9) |
 | Người nợ đánh dấu "đã chuyển" khống | người nhận bấm "Chưa nhận được" (hủy lần đánh dấu, ghi hoạt động); nhãn nhắc kiểm tra app ngân hàng |

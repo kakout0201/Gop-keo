@@ -35,7 +35,7 @@ export function BottomSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className="relative flex max-h-[90dvh] w-full max-w-[430px] flex-col gap-4 overflow-y-auto rounded-t-[24px] bg-surface px-4 pt-3 pb-6"
+        className="relative flex max-h-[90dvh] w-full max-w-[430px] flex-col gap-4 overflow-y-auto rounded-t-[24px] bg-surface px-4 pt-3 pb-6 text-body text-text"
       >
         <span aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-border-strong" />
         {children}

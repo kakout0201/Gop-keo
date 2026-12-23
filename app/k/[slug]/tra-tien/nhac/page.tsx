@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ReminderComposer } from "@/components/ReminderComposer";
 import { requestOrigin } from "@/lib/origin";
 import { getTripView } from "@/lib/view/get-trip-view";
+
+export const metadata: Metadata = { title: "Nhắc trả tiền · Góp Kèo" };
 
 // P20/P21/P16 Xem trước tin nhắc (US-16, PRD R11). Link trong tin mở thẳng tab Trả tiền (AC-16.7).
 // Chưa nhập TK → mời nhập trước (AC-16.6). ?ai=<memberId>: chỉ chọn sẵn người đó (nút "Xem tin nhắc" ở S11).

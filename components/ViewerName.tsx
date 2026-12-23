@@ -6,19 +6,21 @@ import { releaseClaim } from "@/lib/actions/members";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Toast } from "@/components/Toast";
 
-// Dòng "Bạn đang … với tên X · đổi" ở S3 và S6 (AC-04.10). Đã nhập tài khoản nhận tiền thì báo trước thời gian chờ
-// 24 giờ của R12 (AC-23.7); chưa nhập thì đổi luôn.
+// Dòng "Bạn đang … với tên X · đổi" ở S3 và S6 (AC-04.10). Đã nhập tài khoản nhận tiền ở máy không phải máy gốc của tên
+// thì báo trước thời gian chờ 24 giờ của R12 (AC-23.7); còn lại đổi luôn.
 export function ViewerName({
   slug,
   label,
   name,
   hasPayoutAccount,
+  isOriginDevice,
   onReleased,
 }: {
   slug: string;
   label: string;
   name: string;
   hasPayoutAccount: boolean;
+  isOriginDevice: boolean;
   onReleased?: () => void;
 }) {
   const router = useRouter();
@@ -48,7 +50,7 @@ export function ViewerName({
           type="button"
           className="underline disabled:no-underline"
           disabled={pending}
-          onClick={hasPayoutAccount ? () => setAsking(true) : release}
+          onClick={hasPayoutAccount && !isOriginDevice ? () => setAsking(true) : release}
         >
           {pending ? "đang đổi…" : "đổi"}
         </button>

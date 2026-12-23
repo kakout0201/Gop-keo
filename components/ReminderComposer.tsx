@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { copyText } from "@/components/CopyButton";
 import { MemberAvatar, type AvatarMember } from "@/components/MemberAvatar";
 import { groupReminder, individualReminders, type DebtReminder } from "@/lib/domain/reminders";
@@ -34,6 +34,16 @@ export function ReminderComposer({
   const [edited, setEdited] = useState<string | null>(null);
   const [copiedGroup, setCopiedGroup] = useState<string | null>(null);
   const [copiedFor, setCopiedFor] = useState<Set<string>>(() => new Set());
+
+  // Next giữ trang này (ẩn) khi rời đi: bỏ màn "đã copy" và tin đã sửa để lần mở sau thấy số tiền mới.
+  useEffect(
+    () => () => {
+      setCopiedGroup(null);
+      setEdited(null);
+      setCopiedFor(new Set());
+    },
+    [],
+  );
 
   const base = { tripTitle, senderName, link, kind, style };
   const chosen = debtors.filter((d) => picked.has(d.id));

@@ -55,6 +55,7 @@ create table public.members (
   name_key      text not null check (name_key ~ '^[a-z0-9]{1,30}$'),  -- bỏ dấu (đ→d), thường, CHỈ giữ a-z 0-9 (PRD R1)
   join_order    int  not null check (join_order between 1 and 20),             -- [Q10] tối đa 20 người
   created_at    timestamptz not null default now(),
+  created_by_device_id uuid references public.devices(id) on delete set null,  -- máy gốc (chỉ tên đầu tiên máy tạo trong kèo): chọn lại tên không bị khóa R12
   unique (trip_id, name_key),
   unique (trip_id, join_order),
   unique (trip_id, id)            -- để FK ghép (trip_id, member_id) ở các bảng con

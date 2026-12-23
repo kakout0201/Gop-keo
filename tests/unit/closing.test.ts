@@ -17,7 +17,7 @@ const members = ["Hùng", "Linh", "Tuấn", "Khoa"].map((name, i) => ({
 function view(over: Partial<TripView> = {}): TripView {
   return {
     trip: { slug: "AAAAAAAAAAAAAAAA", title: "Vũng Tàu 2N1Đ", status: "voting", createdAt: "" },
-    viewer: { memberId: "m1", isCreator: true },
+    viewer: { memberId: "m1", isCreator: true, isOriginDevice: true },
     creatorMemberId: "m1",
     members,
     dateOptions: [

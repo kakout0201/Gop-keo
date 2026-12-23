@@ -23,7 +23,7 @@ export function applyVotes(view: TripView, bundle: TripBundle, ctx: ViewContext)
   const places = bundle.placeOptions.map((o) => ({
     id: o.id,
     name: o.name,
-    pricePerNightVnd: o.price_per_night_vnd,
+    pricePerNightVnd: o.price_per_night_vnd || null, // kèo cũ có thể lưu 0: coi như chưa có giá
     url: o.url,
     voterIds: votersOf(bundle.placeVotes, o.id),
     leading: false,

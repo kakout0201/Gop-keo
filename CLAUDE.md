@@ -106,6 +106,8 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
 - (Đợt 2) Chạm trước khi JS tải xong thì mất cú chạm: nút chính của trang mở từ link phải `disabled` tới khi hydrate.
 - (Đợt 2) next/og gặp chữ thiếu trong font sẽ gọi Google Fonts/CDN emoji kèm chữ đó: lọc chữ trước (`lib/view/og-text.ts`).
   `document.fonts.load()` bị từ chối nếu máy không có Arial (font dự phòng của next/font): dùng `allSettled`.
+- (UX trước ra mắt) Next 16 chạy cleanup của effect khi ẩn trang: state chỉ đúng cho một lần xem (màn "đã copy") thì xóa trong
+  cleanup, không cần bắt từng nút rời trang. `create or replace function` cùng chữ ký giữ nguyên quyền EXECUTE.
 
 ## Cộng tác với Antigravity
 - File bàn giao chung: `docs/HANDOFF.md` (đọc khi bắt đầu phiên làm việc sửa lỗi/nâng cấp cùng Antigravity).

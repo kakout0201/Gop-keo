@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PickNameButton, PickNameLine } from "@/components/PickNameButton";
 import { PinnedSummary } from "@/components/PinnedSummary";
 import { ProgressCard } from "@/components/ProgressCard";
 import { ReopenVoting } from "@/components/ReopenVoting";
@@ -71,8 +72,15 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
             label="Bạn đang xem với tên"
             name={me.name}
             hasPayoutAccount={me.hasPayoutAccount}
+            isOriginDevice={view.viewer.isOriginDevice}
           />
-        ) : null}
+        ) : (
+          <PickNameLine
+            slug={slug}
+            members={view.members}
+            suggestedName={view.viewer.suggestedName}
+          />
+        )}
       </header>
       <PinnedSummary view={view} />
       {view.expenses.length === 0 ? (
@@ -117,12 +125,17 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
             </section>
           ) : null}
           {!view.me ? (
-            <section className="flex flex-col gap-1 rounded-card border border-dashed border-border-strong px-4 py-4">
-              <h2 className="font-extrabold">Bạn là ai trong nhóm?</h2>
-              <p className="text-text-muted">
+            <PickNameButton
+              slug={slug}
+              members={view.members}
+              suggestedName={view.viewer.suggestedName}
+              className="flex flex-col gap-1 rounded-card border border-dashed border-border-strong px-4 py-4 text-left"
+            >
+              <span className="font-extrabold">Bạn là ai trong nhóm?</span>
+              <span className="text-text-muted">
                 Chọn tên một lần là thấy ngay bạn cần trả bao nhiêu và mã QR. Không cần mật khẩu.
-              </p>
-            </section>
+              </span>
+            </PickNameButton>
           ) : null}
           <Link
             href={`/k/${slug}/chi-tieu`}

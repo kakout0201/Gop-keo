@@ -13,6 +13,7 @@ export type ExpenseSnapshot = {
 
 export type ExpenseEvent = {
   id: number;
+  expenseId: string;
   kind: "expense_created" | "expense_updated" | "expense_deleted";
   actorId: MemberId;
   at: string;
@@ -89,10 +90,11 @@ export function buildChangesBanner(input: ChangesInput): ExpenseChangesBanner | 
   const balanceBefore = input.myBalanceNowVnd - myDelta;
 
   const otherDelta = new Map<MemberId, number>();
+  // Khoản người khác mới thêm (kể cả sau đó sửa hay xóa) không phải "thay đổi" với người khác: trước đó chưa có.
+  const fresh = new Set(relevant.filter((e) => e.before === null).map((e) => e.expenseId));
   for (const e of relevant) {
-    const ids = new Set(
-      [...(e.before?.shares ?? []), ...(e.after?.shares ?? [])].map((s) => s.memberId),
-    );
+    if (e.before === null || fresh.has(e.expenseId)) continue;
+    const ids = new Set([...e.before.shares, ...(e.after?.shares ?? [])].map((s) => s.memberId));
     for (const id of ids) {
       if (id === me) continue;
       otherDelta.set(id, (otherDelta.get(id) ?? 0) + shareOf(e.after, id) - shareOf(e.before, id));

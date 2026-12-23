@@ -21,6 +21,7 @@ export type MemberRow = {
   display_name: string;
   join_order: number;
   created_at: string;
+  created_by_device_id: string | null; // máy gốc của tên (R12)
 };
 export type MemberDeviceRow = {
   member_id: string;
@@ -120,7 +121,10 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
   };
 
   const results = await Promise.all([
-    byTrip<MemberRow>("members", "id, display_name, join_order, created_at", ["join_order", true]),
+    byTrip<MemberRow>("members", "id, display_name, join_order, created_at, created_by_device_id", [
+      "join_order",
+      true,
+    ]),
     byTrip<MemberDeviceRow>("member_devices", "member_id, device_id, claimed_via, created_at"),
     byTrip<DateOptionRow>("date_options", "id, start_date, end_date", ["start_date", true]),
     byTrip<PlaceOptionRow>("place_options", "id, name, price_per_night_vnd, url, position", [

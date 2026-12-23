@@ -1,14 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { setVote } from "@/lib/actions/votes";
 import { formatVnd } from "@/lib/domain/money";
 import { voteReminder } from "@/lib/domain/reminders";
 import { withMyVotes, type VoteView } from "@/lib/view/optimistic-votes";
 import { AvatarStack } from "@/components/MemberAvatar";
 import { copyText } from "@/components/CopyButton";
+import { PickNameLine } from "@/components/PickNameButton";
 import { Toast } from "@/components/Toast";
+import { useHydrated } from "@/components/useHydrated";
 import { ViewerName } from "@/components/ViewerName";
 import { WhoAreYouSheet } from "@/components/WhoAreYouSheet";
 
@@ -18,6 +20,12 @@ type Pending = { kind: Kind; optionId: string } | null;
 // S3 Tab Kèo đang vote (US-03, US-04, US-05). Chạm là lưu; lần đầu hỏi "Bạn là ai?"; cập nhật lạc quan, lỗi thì quay lại.
 export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
   const router = useRouter();
+  const viewerId = view.viewer.memberId;
+  const me = view.members.find((m) => m.id === viewerId);
+  // Tên vừa chọn ở "Bạn là ai?" khi dữ liệu server chưa tải lại xong: chạm tiếp thì vote luôn, không hỏi lại tên.
+  const [claimedName, setClaimedName] = useState<string | null>(null);
+  // Người mới chọn tên: server chưa trả viewerId thì tìm theo tên; tên mới hẳn thì chưa có id.
+  const meId = viewerId ?? view.members.find((m) => m.name === claimedName)?.id ?? null;
   // Lựa chọn của mình = dữ liệu server + thay đổi lạc quan chưa được server xác nhận.
   const [overrides, setOverrides] = useState<Map<string, boolean>>(new Map());
   const [seenView, setSeenView] = useState(view);
@@ -25,21 +33,16 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
     // Dữ liệu server mới → chỉ bỏ thay đổi lạc quan mà server đã khớp (mẫu "điều chỉnh state theo props" của React).
     // Dữ liệu cũ hơn lần chạm (vd trả về cùng lúc với "Bạn là ai?") không được xóa lựa chọn vừa chạm.
     setSeenView(view);
-    const server = myVotes(view);
+    if (viewerId) setClaimedName(null); // server đã biết tên; giữ lại thì tab khác bấm "đổi" vẫn tưởng còn tên
+    const server = myVotes(view, meId);
     setOverrides((prev) => new Map([...prev].filter(([id, on]) => server.has(id) !== on)));
   }
-  const mine = withOverrides(myVotes(view), overrides);
+  const mine = withOverrides(myVotes(view, meId), overrides);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pendingVote, setPendingVote] = useState<Pending>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [, startTransition] = useTransition();
-  const viewerId = view.viewer.memberId;
-  const me = view.members.find((m) => m.id === viewerId);
-  // Tên vừa chọn ở "Bạn là ai?" khi dữ liệu server chưa tải lại xong: chạm tiếp thì vote luôn, không hỏi lại tên.
-  const [claimedName, setClaimedName] = useState<string | null>(null);
 
-  // Người mới chọn tên: server chưa trả viewerId thì tìm theo tên; tên mới hẳn thì chưa có id.
-  const meId = viewerId ?? view.members.find((m) => m.name === claimedName)?.id ?? null;
   const { dateOptions, placeOptions, voteSummary } =
     viewerId || claimedName ? withMyVotes(view, meId, mine) : view;
 
@@ -62,7 +65,8 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
       if (!result.ok) {
         setOverrides((prev) => new Map(prev).set(optionId, !on));
         if (result.error.code === "NOT_MEMBER") {
-          setPendingVote({ kind, optionId });
+          setClaimedName(null);
+          setPendingVote(on ? { kind, optionId } : null); // cú chạm bỏ phiếu không được thành phiếu mới của tên khác
           setSheetOpen(true);
           return;
         }
@@ -106,6 +110,14 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
             <b className="text-primary-text">{voted ? "bạn đã vote" : "bạn chưa vote"}</b>
           ) : null}
         </p>
+        {viewerId || claimedName ? null : (
+          <PickNameLine
+            slug={slug}
+            members={view.members}
+            suggestedName={view.viewer.suggestedName}
+            onDone={setClaimedName}
+          />
+        )}
       </header>
 
       <section className="flex flex-col gap-2">
@@ -116,6 +128,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
             label="Bạn đang vote với tên"
             name={me.name}
             hasPayoutAccount={me.hasPayoutAccount}
+            isOriginDevice={view.viewer.isOriginDevice}
             onReleased={() => {
               setClaimedName(null);
               setOverrides(new Map());
@@ -197,8 +210,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
   );
 }
 
-function myVotes(view: VoteView): Set<string> {
-  const id = view.viewer.memberId;
+function myVotes(view: VoteView, id: string | null): Set<string> {
   if (!id) return new Set();
   return new Set(
     [...view.dateOptions, ...view.placeOptions]
@@ -215,8 +227,6 @@ function withOverrides(base: Set<string>, overrides: Map<string, boolean>): Set<
   }
   return next;
 }
-
-const noSubscribe = () => () => {};
 
 function OptionCard({
   title,
@@ -238,11 +248,7 @@ function OptionCard({
   onTap: () => void;
 }) {
   // Chạm trước khi JS tải xong thì cú chạm mất hẳn: khóa ô tới lúc đó thay vì để trông như bấm được.
-  const ready = useSyncExternalStore(
-    noSubscribe,
-    () => true,
-    () => false,
-  );
+  const ready = useHydrated();
   const voterMembers = voters
     .map((id) => view.members.find((m) => m.id === id))
     .filter((m) => m !== undefined);

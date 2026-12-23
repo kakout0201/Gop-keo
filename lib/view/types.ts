@@ -23,7 +23,13 @@ export type TripView = {
     closed?: { dateOptionId: string; placeOptionId: string | null; closedAt: string };
   };
   // suggestedName (slice 08): máy chưa chọn tên ở kèo này → tên máy đã dùng ở kèo khác, để điền sẵn ô "Tên của bạn".
-  viewer: { memberId: string | null; isCreator: boolean; suggestedName?: string };
+  // isOriginDevice: tên đang dùng là tên đầu tiên máy này tạo trong kèo → "đổi" rồi chọn lại không bị khóa 24 giờ (R12).
+  viewer: {
+    memberId: string | null;
+    isCreator: boolean;
+    isOriginDevice: boolean;
+    suggestedName?: string;
+  };
   moneyVersion: number;
   creatorMemberId: string;
   members: {

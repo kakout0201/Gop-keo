@@ -46,6 +46,8 @@ describe("câu lỗi ở màn Tạo kèo", () => {
         places: [{ ...place, pricePerNightVnd: v }],
       });
     for (const v of [1e17, Infinity, 1.5]) expect(huge(v).places?.[0]).toBe("Số tiền không hợp lệ");
+    for (const v of [0, 999]) expect(huge(v).places?.[0]).toBe("Giá chỗ ở tối thiểu 1.000 ₫");
+    expect(huge(1000).places).toBeUndefined();
     for (const m of Object.values(found).flat()) expect(m).not.toMatch(/expected|invalid|must/i);
   });
 });

@@ -8,10 +8,17 @@ Chủ dự án giao **toàn quyền** (2026-12-05; nhắc lại 2026-12-14: "t�
 từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm được (điện thoại thật, app ngân hàng) vẫn ghi ở
 "Đang chờ chủ dự án"; GATE tay được ghi lại là **chưa kiểm chứng** và không chặn slice sau.
 
+### Hoàn thiện UX trước ra mắt & dọn code (2026-12-24)
+- **PR 1** `fix/flow-and-origin-device`: máy gốc không bị khóa 24 giờ khi chọn lại tên mình (chủ dự án chốt: chỉ
+  **tên đầu tiên** mỗi máy tạo trong kèo); lối "Chọn tên của bạn" ở S3/S6;
+  phiếu cũ hiện ngay; 4 lỗi (0 ₫/đêm, banner khoản mới, màn "đã copy" cũ, nút Tạo kèo bấm sớm). Có migration
+  `20261223170359_member_origin_device.sql`: **chờ chủ dự án `db push` TRƯỚC khi merge** (code cũ chạy được với DB mới; merge trước khi push thì mọi trang kèo 500).
+- **PR 2** `feat/ux-polish-and-cleanup`: làm sau khi PR 1 đã merge.
+
 ### v1.1 — Đợt 2 (2026-12-23)
 - Đã merge và lên production: #15, #19 (CI e2e), #18 (ảnh tổng kết), #17 (tạo kèo với nhóm này). Smoke 4/4.
-- **Đang chờ chủ dự án:** PR #16 (số riêng) cần `npx supabase db push` TRƯỚC khi merge, làm ngược lại thì mọi trang kèo lỗi 500.
-- Chờ duyệt merge: PR #20 (hiệu năng, câu lỗi tiếng Việt), PR `feat/zalo-og-and-share` (ảnh xem trước link, "Gửi ảnh").
+- Đã `db push` (9/9 migration) và merge nốt #20 (hiệu năng, câu lỗi tiếng Việt), #21 (ảnh xem trước link, "Gửi ảnh"),
+  #16 (số riêng). Production `0031657`, smoke 4/4.
 - Đã chốt: không khóa 24 giờ cho "Đã nhận" / "Chưa nhận được".
 - **Chưa kiểm chứng:** thẻ xem trước và "Gửi ảnh" trong Zalo trên điện thoại thật.
 

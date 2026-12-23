@@ -121,7 +121,7 @@ export function ChangesBanner({
           {banner.others.map((g) => (
             <p key={g.deltaVnd}>{othersLine(g, nameOf)}</p>
           ))}
-          {unchanged.length > 0 ? (
+          {unchanged.length > 0 && !banner.items.some((i) => i.kind === "created") ? (
             <p className="text-caption text-text-muted">
               {joinNames(unchanged.map((m) => m.name))} không thay đổi.
             </p>

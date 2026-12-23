@@ -65,6 +65,7 @@ describe("buildChangesBanner (PRD R10, P11)", () => {
     planTransfers({ balances: computeBalances(AFTER), payments, joinOrder: JOIN_ORDER });
   const biaEdit: ExpenseEvent = {
     id: 10,
+    expenseId: "bia",
     kind: "expense_updated",
     actorId: "tuan",
     at: "2026-11-23T14:12:00.000Z",
@@ -118,6 +119,7 @@ describe("buildChangesBanner (PRD R10, P11)", () => {
     };
     const created: ExpenseEvent = {
       id: 11,
+      expenseId: "cafe",
       kind: "expense_created",
       actorId: "linh",
       at: "2026-11-23T13:05:00.000Z",
@@ -142,6 +144,20 @@ describe("buildChangesBanner (PRD R10, P11)", () => {
       myShareAfterVnd: 20_000,
     });
     expect(khoa?.myOweNowVnd).toBe(890_000);
+    expect(khoa?.others).toEqual([]); // khoản mới không in "Hùng: trả thêm…" (AC-11.8)
+    const mixed = buildChangesBanner({ ...args("mai"), seenUpToId: 0, events: [biaEdit, created] });
+    expect(mixed?.others).toEqual([
+      { memberIds: ["hung", "linh", "tuan", "nam", "khoa"], deltaVnd: 20_000 },
+    ]);
+    // Thêm rồi xóa khi chưa "Đã hiểu": thay đổi thật bằng 0, không in "trả bớt".
+    const removed: ExpenseEvent = {
+      ...created,
+      id: 12,
+      kind: "expense_deleted",
+      before: created.after,
+      after: null,
+    };
+    expect(buildChangesBanner({ ...args("khoa"), events: [created, removed] })?.others).toEqual([]);
     expect(buildChangesBanner(args("linh"))).toBeNull();
     const onlySome = {
       ...created,
@@ -153,6 +169,7 @@ describe("buildChangesBanner (PRD R10, P11)", () => {
   it("người trả thấy banner khi người khác ghi khoản mình trả", () => {
     const created: ExpenseEvent = {
       id: 12,
+      expenseId: "xang",
       kind: "expense_created",
       actorId: "linh",
       at: "2026-11-23T13:00:00.000Z",
@@ -261,6 +278,7 @@ describe("buildChangesBanner — nhánh phụ", () => {
   it("người có phần không đổi không vào 'others'; lần chuyển đã hủy và tiền nhận về được tính đúng; thành viên lạ xếp cuối", () => {
     const event: ExpenseEvent = {
       id: 30,
+      expenseId: "taxi",
       kind: "expense_updated",
       actorId: "hung",
       at: "2026-11-23T10:00:00.000Z",

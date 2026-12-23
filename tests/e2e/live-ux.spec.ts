@@ -121,18 +121,32 @@ test.describe("@live-ux lỗi từ test thật", () => {
     await expect(khoa.getByText(/Bạn đang xem với tên\s*Khoa/)).toBeVisible();
     await khoa.getByRole("button", { name: "đổi", exact: true }).click();
     await expect(khoa.getByRole("button", { name: "Xem mình nợ bao nhiêu" })).toBeVisible();
+    // AC-04.11: chạm được cả thẻ "Bạn là ai trong nhóm?", chọn xong ở lại S6.
+    await khoa.getByRole("button", { name: /^Bạn là ai trong nhóm\?/ }).click();
+    await khoa.getByRole("dialog").getByRole("button", { name: "Khoa" }).click();
+    await expect(debt).toContainText("gửi Hùng");
+    await expect(khoa).toHaveURL(new RegExp(`/k/${slug}$`));
 
-    // AC-23.7: đã nhập TK → báo trước khóa 24 giờ; "Thôi" thì giữ tên.
-    await hung.goto(`/k/${slug}`);
-    await hung.getByRole("button", { name: "đổi", exact: true }).click();
-    const warning = hung.getByRole("dialog", { name: "Đổi sang tên khác?" });
+    // AC-23.7: máy không phải máy gốc, đã nhập TK → báo trước khóa 24 giờ; "Thôi" thì giữ tên.
+    const other = await (await newDevice(browser)).newPage();
+    await other.goto(`/k/${slug}`);
+    await other.getByRole("button", { name: "Chọn tên của bạn" }).click();
+    await other.getByRole("dialog").getByRole("button", { name: "Hùng" }).click();
+    await other.getByRole("button", { name: "Đúng, mình là Hùng" }).click();
+    await other.getByRole("button", { name: "đổi", exact: true }).click();
+    const warning = other.getByRole("dialog", { name: "Đổi sang tên khác?" });
     await expect(warning).toContainText("phải đợi 24 giờ");
     await warning.getByRole("button", { name: "Thôi" }).click();
     await expect(warning).toHaveCount(0);
-    await hung.reload();
-    await expect(hung.getByText(/Bạn đang xem với tên\s*Hùng/)).toBeVisible();
-    await hung.getByRole("button", { name: "đổi", exact: true }).click();
+    await other.reload();
+    await expect(other.getByText(/Bạn đang xem với tên\s*Hùng/)).toBeVisible();
+    await other.getByRole("button", { name: "đổi", exact: true }).click();
     await warning.getByRole("button", { name: "Đổi tên" }).click();
+    await expect(other.getByRole("button", { name: "Xem mình nợ bao nhiêu" })).toBeVisible();
+
+    // AC-23.8: máy gốc của tên Hùng không bị khóa nên đổi luôn, không hỏi.
+    await hung.goto(`/k/${slug}`);
+    await hung.getByRole("button", { name: "đổi", exact: true }).click();
     await expect(hung.getByRole("button", { name: "Xem mình nợ bao nhiêu" })).toBeVisible();
   });
 

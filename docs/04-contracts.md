@@ -75,7 +75,8 @@ bucket + ":" + ip)`. Kiểm **trước** khi ghi bất cứ gì khác. Không ba
 type TripView = {
   trip: { slug: string; title: string; status: "voting" | "closed"; createdAt: string;
           closed?: { dateOptionId: string; placeOptionId: string | null; closedAt: string } };
-  viewer: { memberId: string | null; isCreator: boolean };
+  viewer: { memberId: string | null; isCreator: boolean;
+            isOriginDevice: boolean };  // tên đang dùng là tên đầu tiên máy này tạo trong kèo (R12)
   moneyVersion: number;            // trips.money_version, gửi kèm markSent/markReceived (kiến trúc D10)
   members: { id: string; name: string; joinOrder: number; initials: string; colorIndex: number;
              hasVoted: boolean; hasPayoutAccount: boolean;
@@ -172,7 +173,7 @@ z.object({
   dateRanges: z.array(z.object({ start: IsoDate, end: IsoDate })).min(1).max(10),
   places: z.array(z.object({
     name: PlaceName,
-    pricePerNightVnd: Vnd.min(0).max(1_000_000_000).nullable(),
+    pricePerNightVnd: Vnd.min(1000).max(1_000_000_000).nullable(),
     url: z.string().url().startsWith("https://").max(500).nullable(),
   })).max(6),
 })
@@ -213,7 +214,8 @@ z.object({ slug: Slug, memberId: Id, confirmOtherDevice: z.boolean().default(fal
 - Thiết bị đang là thành viên khác trong kèo → đổi sang thành viên mới (bỏ gắn cũ).
 - Thành viên đã có thiết bị khác và `confirmOtherDevice=false` → `NAME_IN_USE_ELSEWHERE`.
 - Xác nhận → thêm thiết bị, event `member_new_device` (ai cũng thấy).
-- Mọi lần gắn qua action này ghi `member_devices.claimed_via='claimed'` → 24 giờ không lưu/xóa được TK (R12).
+- Máy gọi là máy gốc (`members.created_by_device_id`) → `claimed_via='created'`, không bị chờ. Máy khác →
+  `claimed_via='claimed'` → 24 giờ không lưu/xóa được TK (R12).
   Kết quả kèm `payoutCooldownUntil: string | null` để UI báo trước nếu người này là người được nợ.
 
 **`joinAsNewMember`** (tạo cookie) — US-04

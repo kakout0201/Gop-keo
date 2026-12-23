@@ -177,6 +177,15 @@ test.describe("@slice06 người được nợ", () => {
     await expect(hung.page.getByText("✓ Đã copy. Mở Zalo và dán vào nhóm.")).toBeVisible();
     await expect.poll(clipboard).toBe("Khoa ơi chuyển giúp mình nhé " + link);
 
+    // AC-16.8: bấm "Xong" rồi mở lại (không tải lại trang) → màn soạn tin, không phải màn "đã copy" cũ.
+    await hung.page.getByRole("link", { name: "Xong" }).click();
+    await hung.page.getByRole("link", { name: "Nhắc 2 người chưa trả" }).click();
+    await expect(
+      hung.page.locator("main:visible").getByRole("heading", { name: "Xem trước tin nhắc" }),
+    ).toBeVisible();
+    await expect(text).toHaveValue(/^Nhắc nhẹ kèo|^Kèo Vũng Tàu/); // tin soạn mới, không phải chữ đã sửa lần trước
+    await expect(hung.page).toHaveTitle("Nhắc trả tiền · Góp Kèo");
+
     // AC-16.5: nhắn riêng.
     await hung.page.goto(`/k/${slug}/tra-tien/nhac`);
     await hung.page.getByRole("radio", { name: "Nhắn riêng từng người" }).click();

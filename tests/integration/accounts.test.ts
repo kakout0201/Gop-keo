@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { deletePayoutAccount, savePayoutAccount } from "@/lib/actions/accounts";
-import { claimMember, releaseClaim } from "@/lib/actions/members";
+import { claimMember, joinAsNewMember, releaseClaim } from "@/lib/actions/members";
 import { DEVICE_COOKIE } from "@/lib/device";
 import { getTripView } from "@/lib/view/get-trip-view";
 import { connectLocalDb, type Sql } from "./helpers/db";
@@ -149,6 +149,93 @@ describe("R12a — máy mới đợi 24 giờ (I-16, I-17, AC-23.1..23.3)", () =
     const save = await savePayoutAccount(account(crew.trip.slug));
     expect(code(save)).toBe("FORBIDDEN");
   });
+});
+
+describe("R12 — máy gốc nhận lại tên mình (I-37, I-38, AC-23.8)", () => {
+  const claimedVia = async (crew: Crew, name: string) =>
+    (
+      await sql<{ claimed_via: string }[]>`
+        select claimed_via from member_devices
+         where trip_id = ${crew.trip.tripId} and member_id = ${crew.id[name]} order by created_at`
+    ).map((r) => r.claimed_via);
+  const newDeviceEvents = async (crew: Crew) =>
+    (
+      await sql`select 1 from trip_events
+                 where trip_id = ${crew.trip.tripId} and kind = 'member_new_device'`
+    ).length;
+
+  it.each(["Hùng", "Khoa"])(
+    "%s: đổi → chọn tên khác → đổi → chọn lại tên mình: sửa TK được ngay, không báo máy mới",
+    async (name) => {
+      const crew = await vungTau();
+      const { slug } = crew.trip;
+      actAs(crew, "Mai");
+      expect(code(await releaseClaim({ slug }))).toBe("ok"); // Mai không còn máy nào
+      actAs(crew, name);
+      expect(code(await savePayoutAccount(account(slug)))).toBe("ok");
+      expect(code(await releaseClaim({ slug }))).toBe("ok");
+      expect(code(await claimMember({ slug, memberId: crew.id["Mai"] }))).toBe("ok");
+      expect(await claimedVia(crew, "Mai")).toEqual(["claimed"]); // mượn tên người khác thì vẫn bị khóa
+      expect(code(await savePayoutAccount(account(slug)))).toBe("FORBIDDEN");
+      expect(code(await releaseClaim({ slug }))).toBe("ok");
+      expect(code(await claimMember({ slug, memberId: crew.id[name] }))).toBe("ok");
+
+      expect(await claimedVia(crew, name)).toEqual(["created"]);
+      expect((await getTripView(slug))!.viewer.isOriginDevice).toBe(true);
+      expect(code(await savePayoutAccount(account(slug, "999988887777")))).toBe("ok");
+      expect(await newDeviceEvents(crew)).toBe(0);
+    },
+  );
+
+  it("máy gốc đã đổi, máy B lấy tên → B vẫn khóa; máy gốc quay lại được sửa ngay, B vẫn khóa", async () => {
+    const crew = await vungTau();
+    const { slug } = crew.trip;
+    actAs(crew, "Hùng");
+    expect(code(await releaseClaim({ slug }))).toBe("ok");
+    newDevice();
+    expect(code(await claimMember({ slug, memberId: crew.id["Hùng"] }))).toBe("ok");
+    const b = cookieValue(DEVICE_COOKIE)!;
+    expect((await getTripView(slug))!.viewer.isOriginDevice).toBe(false);
+    const save = await savePayoutAccount(account(slug));
+    expect(!save.ok && save.error.details).toMatchObject({ reason: "NEW_DEVICE_COOLDOWN" });
+
+    actAs(crew, "Hùng");
+    const back = { slug, memberId: crew.id["Hùng"] };
+    expect(code(await claimMember(back))).toBe("NAME_IN_USE_ELSEWHERE"); // B đang giữ: vẫn hỏi lại
+    expect(code(await claimMember({ ...back, confirmOtherDevice: true }))).toBe("ok");
+    expect(await newDeviceEvents(crew)).toBe(1);
+    expect(code(await savePayoutAccount(account(slug)))).toBe("ok");
+    newDevice();
+    putCookie(DEVICE_COOKIE, b);
+    expect(code(await savePayoutAccount(account(slug, "999988887777")))).toBe("FORBIDDEN");
+  });
+});
+
+describe("R12 — chỉ tên đầu tiên của máy được miễn khóa (I-39, AC-23.9)", () => {
+  it.each(["người tạo kèo", "người vào sau"])(
+    "%s gõ tên thứ hai: nhập TK ngay được; đổi rồi chọn lại tên thứ hai thì khóa, tên đầu thì không",
+    async (who) => {
+      const crew = await vungTau();
+      const { slug } = crew.trip;
+      const first = who === "người tạo kèo" ? "Hùng" : "Khoa";
+      actAs(crew, first);
+      const joined = await joinAsNewMember({ slug, displayName: "Tên Thứ Hai" });
+      if (!joined.ok) throw new Error(joined.error.code);
+      expect(code(await savePayoutAccount(account(slug)))).toBe("ok");
+      // Chọn lại tên này sẽ bị khóa nên giao diện phải báo trước khi "đổi".
+      expect((await getTripView(slug))!.viewer.isOriginDevice).toBe(false);
+
+      expect(code(await releaseClaim({ slug }))).toBe("ok");
+      expect(code(await claimMember({ slug, memberId: joined.data.memberId }))).toBe("ok");
+      const save = await savePayoutAccount(account(slug, "999988887777"));
+      expect(!save.ok && save.error.details).toMatchObject({ reason: "NEW_DEVICE_COOLDOWN" });
+
+      expect(code(await releaseClaim({ slug }))).toBe("ok");
+      expect(code(await claimMember({ slug, memberId: crew.id[first] }))).toBe("ok");
+      expect((await getTripView(slug))!.viewer.isOriginDevice).toBe(true);
+      expect(code(await savePayoutAccount(account(slug)))).toBe("ok");
+    },
+  );
 });
 
 describe("Cảnh báo tài khoản vừa đổi (I-18, I-23, AC-23.4, AC-23.6)", () => {

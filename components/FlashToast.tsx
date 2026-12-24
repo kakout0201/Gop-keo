@@ -14,23 +14,26 @@ export function setFlashToast(message: string) {
   }
 }
 
-function readFlash(): string | null {
-  if (typeof window === "undefined") return null;
+function takeFlash(): string | null {
   try {
-    return window.sessionStorage.getItem(KEY);
+    const message = window.sessionStorage.getItem(KEY);
+    window.sessionStorage.removeItem(KEY);
+    return message;
   } catch {
     return null;
   }
 }
 
 export function FlashToast() {
-  const [message, setMessage] = useState<string | null>(readFlash);
+  const [message, setMessage] = useState<string | null>(null);
   useEffect(() => {
-    try {
-      window.sessionStorage.removeItem(KEY);
-    } catch {
-      // như trên
-    }
+    // Đọc mỗi lần trang HIỆN, không chỉ lần dựng đầu: Next giữ trang cũ (ẩn) cùng state rồi cho hiện lại.
+    // Chờ khung hình kế để trang đã cuộn về đầu, Toast đo đúng chỗ tiêu đề.
+    const frame = window.requestAnimationFrame(() => setMessage(takeFlash()));
+    return () => {
+      window.cancelAnimationFrame(frame);
+      setMessage(null);
+    };
   }, []);
   return <Toast message={message} onDone={() => setMessage(null)} />;
 }

@@ -125,10 +125,11 @@ test.describe("@polish hoàn thiện UX", () => {
     await expect(text).not.toHaveValue(/\b(nè|nha)\b/);
     await page.getByRole("radio", { name: "Ngắn gọn" }).click();
     await expect(text).toHaveValue(new RegExp(`^Kèo Vũng Tàu 2N1Đ, .*/k/${slug}$`));
-    await text.fill("Cả nhà vote giúp mình");
+    const mine = `Cả nhà vote giúp mình: ${new URL(page.url()).origin}/k/${slug}`;
+    await text.fill(mine);
     await page.getByRole("button", { name: "Copy tin mời gửi Zalo" }).click();
     await expect(page.getByText("Đã copy tin mời. Mở Zalo và dán vào nhóm.")).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Cả nhà vote giúp mình");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(mine);
     await expectNoSeriousA11y(page, text);
   });
 
@@ -142,9 +143,10 @@ test.describe("@polish hoàn thiện UX", () => {
       }),
     );
     const page = await context.newPage();
-    await createTrip(page);
-    await page.getByLabel("Tin mời (sửa được)").fill("Vote nha");
+    const slug = await createTrip(page);
+    const mine = `Vote nha ${new URL(page.url()).origin}/k/${slug}`;
+    await page.getByLabel("Tin mời (sửa được)").fill(mine);
     await page.getByRole("button", { name: "Gửi vào Zalo" }).click();
-    expect(await page.evaluate(() => (window as never as { sent: string }).sent)).toBe("Vote nha");
+    expect(await page.evaluate(() => (window as never as { sent: string }).sent)).toBe(mine);
   });
 });

@@ -32,7 +32,24 @@ export function ShareInvite({
   const link = `${origin}/k/${slug}`;
   const [style, setStyle] = useState<InviteStyle>("fun");
   const [edited, setEdited] = useState<string | null>(null);
-  const message = edited ?? inviteText(style, creatorName, title, link);
+  // Bản vừa bị thay khi đổi mẫu, để lấy lại (AC-02.6).
+  const [replaced, setReplaced] = useState<{ style: InviteStyle; text: string } | null>(null);
+  const template = inviteText(style, creatorName, title, link);
+  const message = edited ?? template;
+  // Chữ dính liền sau link ("…/k/abcxyz") cũng làm hỏng link.
+  const hasLink = message
+    .split(link)
+    .slice(1)
+    .some((rest) => !/^[\p{L}\p{M}\p{N}_-]/u.test(rest));
+  const withLink = hasLink ? message : `${message.trimEnd()}\n${link}`;
+  const switchTo = (next: InviteStyle, text: string | null) => {
+    const mine = edited !== null && edited !== template && edited.trim() !== "";
+    // Chạm thử thêm mẫu khác thì vẫn giữ bản sửa gần nhất; chỉ bỏ khi đã lấy lại.
+    if (mine) setReplaced({ style, text: edited });
+    else if (text !== null) setReplaced(null);
+    setStyle(next);
+    setEdited(text);
+  };
   // null = JS chưa chạy: khóa nút chính, cú chạm lúc này sẽ mất.
   const canShare = useSyncExternalStore(
     noSubscribe,
@@ -41,15 +58,16 @@ export function ShareInvite({
   );
 
   const share = async () => {
+    if (!hasLink) setEdited(withLink); // không gửi tin mời cụt link (AC-02.5); ô hiện đúng chữ đã gửi
     if (canShare) {
       try {
-        await navigator.share({ text: message });
+        await navigator.share({ text: withLink });
         return;
       } catch {
         // Người dùng hủy hoặc webview không cho: chuyển sang copy.
       }
     }
-    if (await copyText(message)) setToast("Đã copy tin mời. Mở Zalo và dán vào nhóm.");
+    if (await copyText(withLink)) setToast("Đã copy tin mời. Mở Zalo và dán vào nhóm.");
   };
 
   return (
@@ -62,10 +80,7 @@ export function ShareInvite({
               type="button"
               role="radio"
               aria-checked={style === value}
-              onClick={() => {
-                setStyle(value);
-                setEdited(null);
-              }}
+              onClick={() => switchTo(value, null)}
               className={`min-h-11 rounded-full border-[1.5px] px-4 font-extrabold ${
                 style === value
                   ? "border-primary bg-primary-soft text-primary-text"
@@ -85,6 +100,20 @@ export function ShareInvite({
             className="w-full rounded-input border-[1.5px] border-primary-line bg-surface px-4 py-3"
           />
         </label>
+        {replaced ? (
+          <Notice
+            text="Đã thay tin bạn vừa sửa."
+            action="Lấy lại tin đã sửa"
+            onClick={() => switchTo(replaced.style, replaced.text)}
+          />
+        ) : null}
+        {!hasLink && message.trim() ? (
+          <Notice
+            text="Tin mời chưa có link kèo. Khi gửi, link sẽ tự được thêm vào cuối."
+            action="Chèn lại link kèo"
+            onClick={() => setEdited(withLink)}
+          />
+        ) : null}
         <div className="flex items-center gap-2 rounded-input bg-background px-3 py-2">
           <span className="flex-1 truncate text-caption text-text-muted">{link}</span>
           <button
@@ -134,5 +163,23 @@ export function ShareInvite({
       </div>
       <Toast message={toast} onDone={() => setToast(null)} />
     </>
+  );
+}
+
+function Notice({ text, action, onClick }: { text: string; action: string; onClick: () => void }) {
+  return (
+    <div
+      role="status"
+      className="flex flex-wrap items-center justify-between gap-x-3 text-caption text-text-muted"
+    >
+      <span>{text}</span>
+      <button
+        type="button"
+        onClick={onClick}
+        className="min-h-11 font-extrabold text-primary-text underline"
+      >
+        {action}
+      </button>
+    </div>
   );
 }

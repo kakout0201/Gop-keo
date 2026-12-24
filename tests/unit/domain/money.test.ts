@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { computeBalances } from "@/lib/domain/balances";
-import { formatVnd } from "@/lib/domain/money";
+import { formatVnd, suggestAmounts } from "@/lib/domain/money";
 import { splitEqual } from "@/lib/domain/split";
 import { BIA, EXPENSES, HAI_SAN, HOMESTAY, MEMBERS } from "../../fixtures/vung-tau";
 
@@ -21,6 +21,19 @@ describe("formatVnd", () => {
     expect(() => formatVnd(-1)).toThrow(RangeError);
     expect(() => formatVnd(1.5)).toThrow(RangeError);
     expect(() => formatVnd(Number.MAX_SAFE_INTEGER + 1)).toThrow(RangeError);
+  });
+});
+
+describe("suggestAmounts (AC-09.9)", () => {
+  it("1–3 chữ số → nghìn, chục nghìn, trăm nghìn, không quá trần", () => {
+    expect(suggestAmounts("15", 500_000_000)).toEqual([15_000, 150_000, 1_500_000]);
+    expect(suggestAmounts("280", 1_000_000_000)).toEqual([280_000, 2_800_000, 28_000_000]);
+    expect(suggestAmounts("20", 200_000)).toEqual([20_000, 200_000]);
+    expect(suggestAmounts("9", 8_999)).toEqual([]);
+  });
+  it("trống, toàn 0, từ 4 chữ số hoặc có ký tự khác → không gợi ý", () => {
+    for (const t of ["", "0", "000", "1500", "1.5", "-5", "abc"])
+      expect(suggestAmounts(t, 500_000_000)).toEqual([]);
   });
 });
 

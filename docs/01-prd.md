@@ -196,7 +196,8 @@ Xem chi tiết". Mở ra (bottom sheet) thấy:
 a = số dòng còn phải chuyển = 0, y = tổng kế hoạch, x = tổng đã chuyển (mỗi dòng tính tối đa bằng kế hoạch).
 
 ### R8. Tài khoản nhận tiền và VietQR
-- Ngân hàng chọn từ danh sách ngân hàng hỗ trợ VietQR (mã BIN 6 số, lưu sẵn trong mã nguồn).
+- Ngân hàng chọn từ danh sách ngân hàng hỗ trợ VietQR (mã BIN 6 số, lưu sẵn trong mã nguồn):
+  8 chip phổ biến và ô tìm không dấu theo tên hoặc mã quen (AC-12.8).
 - Số TK: 4–19 chữ số (bỏ khoảng trắng khi lưu). Tên chủ TK: tự đổi sang IN HOA không dấu, chỉ A–Z và khoảng trắng.
 - **(Q4) Ai thấy số TK:** chỉ người **đã chọn tên** trong kèo; người mở link chưa chọn tên không thấy.
   Ở S11 của chính mình hiện dạng rút gọn "MB Bank ···2222". Câu ở S9 đổi thành:
@@ -250,7 +251,7 @@ Vì ai cũng chọn được tên người khác (Q5), kẻ xấu có thể ch�
 Mọi thay đổi chi tiêu và tiền ghi vào **hoạt động** của kèo (ai, lúc nào, trước/sau), ai cũng xem được.
 
 ### R10. Thông báo trong trang (không gửi ra ngoài)
-- Toast sau khi lưu: "Đã lưu vote của Tuấn!" (chỉ phiếu đầu ngay sau khi chọn tên; vote thường chỉ hiện "Đang lưu…" cạnh
+- Toast hiện ngay dưới phần tiêu đề (AC-02.7). Toast sau khi lưu: "Đã lưu vote của Tuấn!" (chỉ phiếu đầu ngay sau khi chọn tên; vote thường chỉ hiện "Đang lưu…" cạnh
   dòng tên), "Đã lưu khoản Bia. Số dư đã được tính lại."
 - Banner thay đổi (P11): khi có khoản chi được **thêm, sửa hoặc xóa bởi người khác** làm thay đổi phần của tôi
   (phần tôi phải trả, hoặc số tôi được nhận vì tôi là người trả) kể từ lần tôi bấm "Đã hiểu" gần nhất. Gồm: ai làm,
@@ -277,7 +278,7 @@ Màn tiền không dùng "nè/nha".
 | Đòi tiền · riêng · nhẹ nhàng (P21) | {A} ơi, kèo {kèo} bạn còn {x} chuyển cho {tôi} giúp mình nhé. Mở link để quét mã QR: {link} |
 | Đòi tiền · riêng · ngắn gọn | {A}: kèo {kèo}, bạn còn {x} chuyển cho {tôi}. Mã QR có sẵn số tiền: {link} |
 | Hoàn lại (người nhận thừa nhắc người phải hoàn) | Dùng mẫu đòi tiền, thay "chuyển cho" bằng "hoàn lại cho" |
-Tin sửa được trước khi copy; sửa không lưu lại. Copy xong: "Đã copy. Mở Zalo và dán vào nhóm."
+Tin sửa được trước khi copy; sửa không lưu lại. Tin mời (S2) luôn được gửi kèm link kèo (AC-02.5). Copy xong: "Đã copy. Mở Zalo và dán vào nhóm."
 Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điều hành (Web Share); không có thì "Copy tin mời gửi Zalo".
 
 ### R13. Tạo kèo mới với nhóm này (v1.1, slice 08, US-26)

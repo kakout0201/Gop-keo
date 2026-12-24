@@ -97,7 +97,7 @@ test.describe("@live-ux lỗi từ test thật", () => {
     await expect(debt).not.toContainText("mã QR");
 
     await hung.goto(`/k/${slug}/tra-tien/tai-khoan`);
-    await hung.getByLabel("Ngân hàng").selectOption({ label: "MB Bank" });
+    await hung.getByRole("radio", { name: "MB Bank" }).click();
     await hung.getByLabel("Số tài khoản").fill("000011112222");
     await hung.getByLabel("Tên chủ tài khoản").fill("Nguyễn Văn Hùng");
     await hung.getByRole("button", { name: "Lưu tài khoản" }).click();

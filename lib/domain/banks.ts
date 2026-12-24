@@ -3,6 +3,8 @@
 // Cập nhật: tải lại nguồn, giữ định dạng { bin, shortName, name }. Riêng 970422 đổi "MBBank" → "MB Bank" theo
 // cách gọi ở đặc tả (AC-13.1, AC-23.5).
 
+import { nameKey } from "./text";
+
 export type Bank = { bin: string; shortName: string; name: string };
 
 export const BANKS: readonly Bank[] = [
@@ -85,6 +87,63 @@ export const BANKS: readonly Bank[] = [
 ];
 
 const byBin = new Map(BANKS.map((bank) => [bank.bin, bank]));
+
+// 8 ngân hàng hay dùng, thứ tự do chủ dự án chọn: VCB, MB, TCB, ACB, BIDV, VietinBank, VPBank, TPBank.
+export const POPULAR_BANKS: readonly Bank[] = [
+  "970436",
+  "970422",
+  "970407",
+  "970416",
+  "970418",
+  "970415",
+  "970432",
+  "970423",
+].map((bin) => byBin.get(bin)!);
+
+// Mã và tên quen không suy ra được từ tên ngắn. "bvb" chỉ cả Bảo Việt lẫn Bản Việt: hiện cả hai để người dùng chọn.
+const ALIASES: Record<string, string[]> = {
+  "970436": ["vcb", "ngoaithuong"],
+  "970422": ["mb", "mbb", "quandoi"],
+  "970407": ["tcb", "kythuong"],
+  "970415": ["ctg", "vtb", "icb", "congthuong"],
+  "970432": ["vpb"],
+  "970423": ["tpb"],
+  "970403": ["stb"],
+  "970431": ["eib"],
+  "970437": ["hdb"],
+  "970449": ["lpb", "lienviet"],
+  "970440": ["ssb"],
+  "970428": ["nab"],
+  "970433": ["vbb"],
+  "970438": ["bvb"],
+  "970454": ["bvb", "vccb"],
+  "970400": ["sgb"],
+};
+
+// Tìm không dấu, bỏ khoảng trắng. Đúng mã/tên quen trước, rồi tên bắt đầu bằng, tên chứa, cuối cùng là tên đầy đủ;
+// cùng hạng thì ngân hàng phổ biến trước. `sure` = kết quả duy nhất đủ chắc để Enter chọn luôn (sai BIN là sai người nhận).
+export function searchBanks(query: string): { banks: Bank[]; sure?: Bank } {
+  const q = nameKey(query);
+  if (!q) return { banks: [] };
+  const rank = ({ bin, shortName, name }: Bank) => {
+    const short = nameKey(shortName);
+    const keys = [short, ...(ALIASES[bin] ?? [])];
+    if (keys.includes(q)) return 0;
+    if (keys.some((k) => k.startsWith(q))) return 1;
+    if (short.includes(q)) return 2;
+    return nameKey(name).includes(q) ? 3 : 4;
+  };
+  const popular = (bank: Bank) => (POPULAR_BANKS.includes(bank) ? 0 : 1);
+  const found = BANKS.map((bank) => ({ bank, r: rank(bank) }))
+    .filter((x) => x.r < 4)
+    .sort((a, b) => a.r - b.r || popular(a.bank) - popular(b.bank));
+  const exact = found.filter((x) => x.r === 0);
+  const only = exact.length > 0 ? exact : found;
+  return {
+    banks: found.slice(0, 12).map((x) => x.bank), // gõ thêm chữ để thu hẹp
+    sure: only.length === 1 ? only[0].bank : undefined,
+  };
+}
 
 export function findBank(bin: string): Bank | undefined {
   return byBin.get(bin);

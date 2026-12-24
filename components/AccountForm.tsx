@@ -3,10 +3,11 @@
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import { useMemo, useState, useTransition } from "react";
+import { BankPicker } from "@/components/BankPicker";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { setFlashToast } from "@/components/FlashToast";
 import { deletePayoutAccount, savePayoutAccount } from "@/lib/actions/accounts";
-import { BANKS } from "@/lib/domain/banks";
+import { findBank } from "@/lib/domain/banks";
 import { toBankName } from "@/lib/domain/text";
 import { buildVietQrPayload } from "@/lib/domain/vietqr";
 
@@ -42,8 +43,6 @@ function remember(fields: AccountFields) {
     // bỏ qua
   }
 }
-
-const SORTED_BANKS = [...BANKS].sort((a, b) => a.shortName.localeCompare(b.shortName));
 
 // S9 (US-12, US-23, P17). Chỉ chạy ở máy (dynamic, ssr: false) vì đọc localStorage để điền sẵn.
 export function AccountForm({
@@ -153,26 +152,15 @@ export function AccountForm({
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="account-bank" className="font-extrabold">
-          Ngân hàng
-        </label>
-        <select
-          id="account-bank"
-          value={bankBin}
-          disabled={blocked}
-          onChange={(e) => setBankBin(e.target.value)}
-          className={`${inputClass(errors.bankBin)} select-chevron pr-12 font-bold`}
-        >
-          <option value="">Chọn ngân hàng</option>
-          {SORTED_BANKS.map((b) => (
-            <option key={b.bin} value={b.bin}>
-              {b.shortName}
-            </option>
-          ))}
-        </select>
-        {errors.bankBin ? <p className="text-danger">{errors.bankBin}</p> : null}
-      </div>
+      <BankPicker
+        value={bankBin}
+        disabled={blocked}
+        error={errors.bankBin}
+        onChange={(bin) => {
+          setBankBin(bin);
+          setErrors((x) => ({ ...x, bankBin: "" }));
+        }}
+      />
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="account-number" className="font-extrabold">
@@ -223,7 +211,8 @@ export function AccountForm({
             <path d={preview.path} fill="#2a1d14" />
           </svg>
           <p className="text-caption text-text-muted">
-            Mọi người sẽ thấy mã như thế này, đã điền sẵn số tiền từng người cần chuyển.
+            Chuyển vào <b className="text-text">{findBank(bankBin)?.shortName}</b>. Mọi người sẽ
+            thấy mã như thế này, đã điền sẵn số tiền từng người cần chuyển.
           </p>
         </div>
       ) : null}

@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { findBank, isKnownBankBin, BANKS } from "@/lib/domain/banks";
+import { findBank, isKnownBankBin, BANKS, POPULAR_BANKS, searchBanks } from "@/lib/domain/banks";
 import {
   formatDateRange,
   formatTime,
@@ -101,6 +101,52 @@ describe("banks", () => {
     expect(isKnownBankBin("000000")).toBe(false);
     expect(BANKS.every((b) => /^\d{6}$/.test(b.bin))).toBe(true);
     expect(new Set(BANKS.map((b) => b.bin)).size).toBe(BANKS.length);
+  });
+  it("8 ngân hàng phổ biến đúng thứ tự", () => {
+    expect(POPULAR_BANKS.map((b) => b.shortName)).toEqual([
+      "Vietcombank",
+      "MB Bank",
+      "Techcombank",
+      "ACB",
+      "BIDV",
+      "VietinBank",
+      "VPBank",
+      "TPBank",
+    ]);
+  });
+  it.each([
+    ["vcb", "Vietcombank"],
+    ["TCB", "Techcombank"],
+    ["mb", "MB Bank"],
+    ["MBBank", "MB Bank"],
+    ["agri", "Agribank"],
+    ["Quân đội", "MB Bank"],
+    ["sai gon tai loc", "Sacombank"],
+    ["stb", "Sacombank"],
+    ["vietin", "VietinBank"],
+    ["sgb", "SaigonBank"],
+    ["vccb", "VietCapitalBank"],
+    ["công thương", "VietinBank"],
+    ["ngoại thương", "Vietcombank"],
+    ["việt nam thịnh vượng", "VPBank"],
+    ["nab", "NamABank"],
+  ])("tìm '%s' → %s đứng đầu", (query, shortName) => {
+    expect(searchBanks(query).banks[0]?.shortName).toBe(shortName);
+  });
+  it("tìm được mọi ngân hàng bằng tên ngắn; không khớp hoặc chỉ có ký hiệu → rỗng", () => {
+    for (const b of BANKS) expect(searchBanks(b.shortName).sure).toBe(b);
+    expect(searchBanks("zzz").banks).toEqual([]);
+    expect(searchBanks(" .😀").banks).toEqual([]);
+  });
+  it("Enter chỉ chắc khi đúng mã/tên hoặc còn một kết quả", () => {
+    for (const q of ["vcb", "mb", "agri", "công thương"])
+      expect(searchBanks(q).sure).toBe(searchBanks(q).banks[0]);
+    for (const q of ["viet", "sài gòn", "bvb", "việt nam thịnh vượng", "zzz"])
+      expect(searchBanks(q).sure).toBeUndefined();
+    expect(searchBanks("bvb").banks.map((b) => b.shortName)).toEqual([
+      "BaoVietBank",
+      "VietCapitalBank",
+    ]);
   });
 });
 

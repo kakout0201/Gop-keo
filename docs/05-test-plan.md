@@ -129,6 +129,12 @@ Mỗi test tạo kèo riêng (slug ngẫu nhiên), không phụ thuộc thứ t�
 | I-42 | **Ghim (R17):** thành viên thường lưu, sửa một ô không đè ô kia, xóa; không đổi gì → không thêm event; payload không có nội dung; quá dài / link không `https` → `VALIDATION`, DB không đổi |
 | I-43 | **IDOR ghim:** thành viên kèo khác qua action và gọi thẳng `app_update_trip_pin` → `NOT_MEMBER`, DB không đổi |
 | I-44 | **Sự kiện dồn dập:** 250 lần sửa link album sau một khoản chi mới → banner khoản chi chưa đọc vẫn còn, "{Tên} ghim" vẫn đúng người lưu ghi chú gần nhất, danh sách hoạt động vẫn 100 dòng |
+| I-45 | **Lịch trình (R18):** thành viên thường thêm, sửa, tích xong, xóa; người khác sửa trước → `STALE`; mục đã xóa → báo; hoạt động có dòng xóa |
+| I-46 | Tên/ngày/giờ/link/ghi chú sai → `VALIDATION`, DB không đổi; mục thứ 101 → `LIMIT_REACHED` |
+| I-47 | **IDOR lịch trình:** người kèo khác, mục hoặc người lo của kèo khác, gọi thẳng RPC → từ chối, DB hai kèo không đổi |
+| I-48 | **Sửa tên:** trùng → `NAME_TAKEN`; không đổi → không ghi event; vẫn đúng thành viên |
+| I-49 | **Kèo của bạn:** chỉ kèo máy mình đang gắn tên, đúng trạng thái; không cookie → rỗng |
+| I-50 | **Sửa tên, R12:** máy lạ nhận tên người khác → sửa tên `FORBIDDEN`, DB không đổi, không lập được tên giả |
 | I-29 | **Quyền hàm SQL:** liệt kê mọi hàm schema `public` (`pg_proc`), gọi `rpc` bằng anon key → tất cả bị từ chối; `has_function_privilege('anon'/'authenticated', f, 'execute')` = false; `service_role` = true |
 | I-15 | Ca P11 đầy đủ qua action: tạo 3 khoản (Bia chia 6) → Mai `markSent` → Tuấn `updateExpense` (chia 5) → `getTripView` của Mai có `unseenChanges` đúng số và dòng hoàn lại 100.000 → `markChangesSeen` → banner mất |
 | I-16 | **R12a:** máy B `claimMember` vào Hùng (đã xác nhận máy mới) → `savePayoutAccount` và `deletePayoutAccount` → `FORBIDDEN` `NEW_DEVICE_COOLDOWN` đúng câu PRD, `payout_accounts` không đổi. Giả lập 24 giờ sau (đặt `member_devices.created_at` lùi 24h) → được. Máy A (`created`) → được ngay |
@@ -160,6 +166,8 @@ Vai: **N** = người ngoài (không cookie, **và** cookie của thành viên k
 | `closeTrip` | `NOT_MEMBER` | `FORBIDDEN` | ok (người tạo) |
 | `reopenVoting` | `NOT_MEMBER` | `FORBIDDEN` | ok (người tạo, kèo đã chốt) |
 | `updateTripPin` | `NOT_MEMBER` | — (mọi thành viên được) | ok (thành viên thường) |
+| `savePlanItem`, `setPlanItemDone`, `deletePlanItem` | `NOT_MEMBER` | — (mọi thành viên được) | ok (thành viên thường) |
+| `renameMember` | `NOT_MEMBER` | `FORBIDDEN` (máy lạ nhận tên người khác) | ok |
 | `claimMember` | ok với tên chưa có máy; `NAME_IN_USE_ELSEWHERE` với tên đã có máy khi chưa xác nhận | — | ok (đã xác nhận) |
 | `joinAsNewMember` | ok; `NAME_TAKEN` khi trùng | — | ok |
 | `releaseClaim` | `NOT_MEMBER` | — | ok |

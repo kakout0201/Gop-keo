@@ -16,6 +16,7 @@ const TRIP_TABLES = [
   "payments",
   "trip_events",
   "member_reads",
+  "plan_items",
 ] as const;
 
 // tripOnly: chỉ dữ liệu của kèo — dùng cho action tạo cookie (createTrip, claimMember, joinAsNewMember): máy mới có thể

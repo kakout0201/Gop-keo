@@ -38,6 +38,9 @@ ghi lại ai đã trả khoản gì, và mỗi người nhận một mã VietQR 
 - Không đặt phòng, không so giá homestay, không tích hợp bản đồ.
 - Không hỗ trợ ngoại tệ, tiếng Anh, Zalo Mini App hay quỹ chung dài hạn.
 
+**Cập nhật 2026-12-24 (chủ dự án duyệt):** brief là ý tưởng ban đầu, được đổi theo nhu cầu thiết yếu của người dùng. Từ v1.3 app
+có **lịch trình chuyến đi** cho cả nhóm cùng sửa (chỉ dán link bản đồ, không tích hợp bản đồ).
+
 ## Chỉ số thành công (sau chuyến đi thật đầu tiên)
 - Chốt kèo trong **≤ 2 ngày**, **≥ 6/7** người đã vote, người tạo nhắc **≤ 1 lần**.
 - **≥ 5/6** người nợ trả đủ trong **48 giờ** bằng quét QR.

@@ -48,6 +48,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
   const who = view.viewer.isCreator ? "Bạn" : (creator?.name ?? "");
   const justClosed = (await searchParams)["da-chot"] === "1";
   const nameOf = (id: string) => view.members.find((m) => m.id === id)?.name ?? "Ai đó";
+  const planCount = view.plan.reduce((n, d) => n + d.items.length, 0);
   const owing = view.me?.toPay ?? [];
   const debt = owing.length
     ? {
@@ -83,6 +84,15 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
         )}
       </header>
       <PinnedSummary view={view} />
+      <Link
+        href={`/k/${slug}/lich-trinh`}
+        className="flex min-h-14 items-center justify-between gap-3 rounded-card border border-border bg-surface px-4 py-3"
+      >
+        <span className="font-extrabold">Lịch trình</span>
+        <span className="text-caption text-text-muted">
+          {planCount ? `${planCount} mục` : "Chưa có gì, lên kế hoạch nha"}
+        </span>
+      </Link>
       {view.expenses.length === 0 ? (
         <section className="flex flex-col items-center gap-2 rounded-card border border-dashed border-border-strong px-6 py-6 text-center">
           <span

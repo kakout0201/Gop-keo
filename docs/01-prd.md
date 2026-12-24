@@ -68,6 +68,9 @@ thiết bị đó với một **thành viên** của kèo. Một thiết bị ch
 | US-23 | Là người được nợ, tài khoản nhận tiền của tôi không bị người khác đổi lén: máy mới chọn tên tôi phải đợi 24 giờ mới đổi được tài khoản, người nợ được cảnh báo khi tài khoản vừa đổi, và cả nhóm thấy mỗi lần lưu tài khoản. | S9, S10, hoạt động | Must |
 | US-20 | Là người mới mở link sau khi đã có chi tiêu, tôi bấm "Xem mình nợ bao nhiêu", chạm tên mình và thấy ngay số tiền + QR. | S6 (P18), S4 (P19) | Must |
 | US-29 | Là người trong kèo đã chốt, tôi ghim ghi chú (giờ tập trung, đồ cần mang) và link album ảnh để cả nhóm mở kèo là thấy. | S6 | Should |
+| US-30 | Là người trong kèo, tôi cùng cả nhóm lên lịch trình theo từng ngày (mấy giờ, làm gì, ở đâu, ai lo) và danh sách cần chuẩn bị, thêm bớt sửa được. | S12 | Must |
+| US-31 | Là người gõ nhầm tên lúc vào kèo, tôi sửa được tên mình mà không mất phiếu hay khoản chi. | S3, S6 | Should |
+| US-32 | Là người đã vào kèo, tôi mở trang chủ là thấy các kèo của mình, không phải lục lại link trong Zalo. | Trang chủ | Should |
 
 ### D. Không làm ở v1
 Giữ toàn bộ "Không làm" của brief (không app cài đặt, không đăng ký/OTP, không giữ tiền hay đối soát
@@ -94,6 +97,9 @@ ngân hàng, không chat, không đặt phòng/bản đồ, không ngoại tệ/
   Gõ tên mới trùng tên đã có → gợi ý "Bạn là Tuấn này à?" thay vì tạo tên thứ hai.
 - "đổi" (dòng "Bạn đang vote với tên … · đổi" ở S3, "Bạn đang xem với tên … · đổi" ở S6) = bỏ gắn tên trên máy này
   rồi chọn lại. Có cả sau khi chốt kèo, vì nhiều người dùng chung máy.
+- "sửa tên" cạnh "đổi" (v1.3): sửa tên của chính mình, theo cùng luật tên và luật trùng tên ở trên; hoạt động ghi "Tuán đổi tên
+  thành Tuấn". Phiếu, khoản chi, tài khoản gắn theo thành viên nên giữ nguyên. Chỉ hiện và chỉ
+  làm được ở **máy đã tạo tên** (R12): nếu không, máy lạ nhận tên "Hùng" có thể đổi tên đó đi rồi lập "Hùng" giả để né 24 giờ.
 - Máy chưa chọn tên: đầu S3 và S6 có dòng "Bạn chưa chọn tên · Chọn tên của bạn", mở "Bạn là ai?" chỉ để gắn tên
   (không thêm hay bỏ phiếu). Chọn xong thấy ngay phiếu cũ và quyền của tên đó, không cần tải lại trang.
 - Màu avatar theo thứ tự vào kèo, 7 màu trong tokens; (Q10) từ người thứ 8 lặp lại từ đầu.
@@ -244,6 +250,8 @@ Vì ai cũng chọn được tên người khác (Q5), kẻ xấu có thể ch�
 | Sửa kèo, chốt, mở lại vote | Người tạo kèo (thành viên số 1, trên mọi máy đã chọn tên này) |
 | Thêm khoản chi | Người đã chọn tên |
 | Thêm / sửa / xóa ghi chú và link album ảnh (R17) | Người đã chọn tên |
+| Thêm / sửa / tích xong / xóa mục lịch trình (R18) | Người đã chọn tên |
+| Sửa tên | Chính người đó, ở máy đã tạo tên |
 | Sửa / xóa khoản chi | Người ghi khoản đó, người trả khoản đó, hoặc người tạo kèo |
 | Nhập / xóa tài khoản nhận tiền | Chính người đó, trừ máy mới chưa đủ 24 giờ (R12) |
 | Xem số TK | Người đã chọn tên **[Q4]** |
@@ -335,6 +343,23 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
 - Trên ghi chú có dòng nhỏ "{Tên} ghim": người lưu ghi chú gần nhất (đổi riêng link album không tính).
 - Mở lại vote thì ghi chú và link ẩn đi (không gửi xuống máy), chốt lại thì hiện lại.
 
+### R18. Lịch trình (v1.3, US-30)
+- Tab "Lịch trình" (S12), dùng được cả khi đang vote lẫn đã chốt. Gồm "Chuẩn bị" (việc cần làm trước khi đi, có ô tích xong) và
+  "Ngày 1", "Ngày 2"…
+- Mỗi mục: làm gì / ở đâu (1–80 ký tự, bắt buộc), giờ, ai lo (một người trong kèo), link `https://`, ghi chú (≤ 300 ký tự). Việc
+  chuẩn bị không có giờ. Trong một ngày xếp theo giờ, mục chưa có giờ nằm cuối theo thứ tự thêm. Tối đa 100 mục.
+- Số ngày: đã chốt thì theo ngày đã chốt và ghi "Ngày 1 · T7 21/11", viền đậm và chữ "Hôm nay" ở ngày hiện tại; đang vote thì
+  theo lựa chọn dài nhất, chưa ghi ngày tháng. Lịch lưu theo **thứ tự ngày** nên đổi ngày chốt không hỏng lịch; mục nằm ngoài số
+  ngày đã chốt vẫn hiện, ghi "ngoài ngày đã chốt".
+- **Mọi người đã chọn tên** đều thêm, sửa, xóa được; ai có link cũng xem được. Hai người cùng sửa một mục: người lưu sau được báo,
+  chữ đang gõ còn nguyên, bấm lần nữa mới ghi đè. Xóa phải bấm hai lần và có dòng hoạt động "Linh xóa "Ăn sáng" khỏi lịch trình".
+- "Copy lịch trình gửi Zalo": chữ thuần theo từng ngày, bỏ ngày trống, kèm link.
+- Thẻ ghim S6 có đếm ngược: "Còn 5 ngày" → "Ngày mai đi" → "Ngày 2/3" (chuyến một ngày: "Hôm nay") → đi xong thì ẩn.
+
+### R19. Kèo của bạn (v1.3, US-32)
+- Trang chủ liệt kê tối đa 10 kèo mà **máy này** đang gắn tên, mới vào trước, kèm "Đang vote" hoặc "Đã chốt {ngày}". Bấm "đổi" ở
+  kèo nào thì kèo đó ra khỏi danh sách. Trình duyệt trong Zalo và Safari/Chrome là hai "máy" khác nhau.
+
 ## 5. Màn hình và trạng thái
 Bố cục, câu chữ, màu theo prototype ([design/screens/README.md](design/screens/README.md)). Trạng thái
 trống/đang tải/lỗi theo nội dung wireframe, vẽ lại theo tokens.
@@ -352,6 +377,7 @@ trống/đang tải/lỗi theo nội dung wireframe, vẽ lại theo tokens.
 | S9 | Tài khoản nhận tiền | `/k/[slug]/tra-tien/tai-khoan` | — |
 | S10 | Tab Trả tiền, mình nợ | `/k/[slug]/tra-tien` | Không nợ ai: "Bạn không còn nợ ai trong kèo này." |
 | S11 | Tab Trả tiền, mình được nợ; tin nhắc | `/k/[slug]/tra-tien`, `/k/[slug]/tra-tien/nhac` | Chưa nhập TK: thẻ mời nhập TK; mọi người đã trả: "Mọi người đã trả đủ cho bạn." |
+| S12 | Tab Lịch trình | `/k/[slug]/lich-trinh` | Trống: câu gợi ý và sẵn các ngày để bấm "+ Thêm" |
 Người vừa nợ vừa được nợ (ví dụ Tuấn sau khi sửa) thấy cả hai phần trên tab Trả tiền: "Bạn cần chuyển" ở trên, "Bạn được nhận" ở dưới.
 Nhiều dòng phải chuyển: thẻ đầu mở, các thẻ sau thu gọn; chuyển xong thẻ này thì thẻ sau tự mở (G7).
 Link không tồn tại: trang "Không tìm thấy kèo này. Kiểm tra lại link trong Zalo."

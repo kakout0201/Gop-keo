@@ -12,6 +12,7 @@ const TABLES = [
   "place_options",
   "date_votes",
   "place_votes",
+  "plan_items",
   "expenses",
   "expense_shares",
   "payout_accounts",

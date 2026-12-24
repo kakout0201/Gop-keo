@@ -43,6 +43,7 @@ export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
           ? nameOf(notePin.actor_member_id)
           : null,
       photoAlbumUrl: closed ? trip.photo_album_url : null,
+      countdown: null,
     },
     viewer: {
       memberId: ctx.viewerMemberId,
@@ -88,6 +89,7 @@ export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
         }
       : null,
     accounts: {},
+    plan: [],
     activity: bundle.events
       .map((e) => {
         const event = toActivityEvent(e);
@@ -160,6 +162,14 @@ function toActivityEvent(e: EventRow): ActivityEvent | null {
     case "account_saved":
       return typeof p.bankName === "string"
         ? { kind: e.kind, actorId, payload: { bankName: p.bankName } }
+        : null;
+    case "member_renamed":
+      return typeof p.from === "string" && typeof p.to === "string"
+        ? { kind: e.kind, actorId, payload: { from: p.from, to: p.to } }
+        : null;
+    case "plan_item_deleted":
+      return typeof p.title === "string"
+        ? { kind: e.kind, actorId, payload: { title: p.title } }
         : null;
     default:
       return null;

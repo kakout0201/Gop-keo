@@ -297,6 +297,23 @@ create table public.trip_events (
 create index trip_events_trip_idx on public.trip_events (trip_id, id desc);
 create index trip_events_expense_idx on public.trip_events (expense_id) where expense_id is not null;
 
+-- Lịch trình (v1.3, R18; migration 20261224085725). day_no: 0 = chuẩn bị, 1..14 = ngày thứ mấy của chuyến đi.
+create table public.plan_items (
+  id                 uuid primary key default gen_random_uuid(),
+  trip_id            uuid not null references public.trips(id) on delete cascade,
+  day_no             smallint not null check (day_no between 0 and 14),
+  start_time         time,
+  title              text not null check (char_length(btrim(title)) between 1 and 80),
+  note               text check (char_length(note) <= 300),
+  url                text check (url ~ '^https://' and char_length(url) <= 500),
+  assignee_member_id uuid,
+  done               boolean not null default false,
+  version            int not null default 1,
+  created_at         timestamptz not null default now(),
+  foreign key (trip_id, assignee_member_id) references public.members (trip_id, id)
+    on delete set null (assignee_member_id)
+);
+
 -- Mốc "Đã hiểu" của banner thay đổi chi tiêu, theo thành viên.
 create table public.member_reads (
   member_id              uuid primary key,
@@ -355,6 +372,7 @@ alter table public.payout_accounts  enable row level security;
 alter table public.payments         enable row level security;
 alter table public.trip_events      enable row level security;
 alter table public.member_reads     enable row level security;
+alter table public.plan_items       enable row level security;
 alter table public.rate_limit_hits  enable row level security;
 
 revoke all on all tables    in schema public from anon, authenticated;

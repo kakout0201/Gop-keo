@@ -75,7 +75,9 @@ bucket + ":" + ip)`. Kiểm **trước** khi ghi bất cứ gì khác. Không ba
 type TripView = {
   trip: { slug: string; title: string; status: "voting" | "closed"; createdAt: string;
           closed?: { dateOptionId: string; placeOptionId: string | null; closedAt: string };
-          pinnedNote: string | null; pinnedNoteBy: string | null; photoAlbumUrl: string | null };   // v1.2 (R17)
+          pinnedNote: string | null; pinnedNoteBy: string | null; photoAlbumUrl: string | null;   // v1.2 (R17)
+          countdown: string | null };   // v1.3 (R18): "Còn 5 ngày", "Ngày 2/3"; null = chưa chốt / đã đi xong
+  plan: { dayNo: number; label: string; isToday: boolean; items: PlanItem[] }[];   // v1.3 (R18): 0 = "Chuẩn bị", rồi từng ngày
   viewer: { memberId: string | null; isCreator: boolean;
             isOriginDevice: boolean };  // tên đang dùng là tên đầu tiên máy này tạo trong kèo (R12)
   moneyVersion: number;            // trips.money_version, gửi kèm markSent/markReceived (kiến trúc D10)
@@ -240,6 +242,12 @@ Ghi member + member_devices (`claimed_via='created'`). Event `member_joined`.
 z.object({ slug: Slug }) → { ok: true }
 ```
 
+**`renameMember`** — US-31 (R1, v1.3) · chính mình
+```ts
+z.object({ slug: Slug, displayName: MemberName }) → { ok: true }
+```
+Lỗi: `NOT_MEMBER`, `FORBIDDEN` (không phải máy đã tạo tên, R12), `NAME_TAKEN` (trùng người khác), `VALIDATION`. Event `member_renamed` `{from, to}`; tên không đổi thì không ghi event.
+
 ### 3.3 Vote — `lib/actions/votes.ts`
 
 **`setVote`** — US-04 · thành viên · chỉ khi `voting`
@@ -354,6 +362,16 @@ Chỉ cho lần chuyển `method='sent'`, chưa hủy, `to_member_id` = tôi; ng
 Ghi `voided_at`, `voided_by_member_id = tôi`, `void_reason='disputed'`. Event `payment_disputed`
 (payload `{ paymentId, fromMemberId, amountVnd, markedAt }`). Dòng của người trả quay lại "chưa trả" và có
 `lastDispute`.
+
+### 3.7 Lịch trình — `lib/actions/plan.ts` (R18, v1.3) · mọi thành viên · mọi trạng thái kèo
+```ts
+savePlanItem:    { slug, itemId: Id | null, expectedVersion: number | null, dayNo: 0..14, time: "HH:MM" | null,
+                   title: PlanTitle, note: PlanNote, url: PlanUrl, assigneeId: Id | null } → { ok: true }   // itemId null = thêm
+setPlanItemDone: { slug, itemId, done: boolean } → { ok: true }            // không đổi version
+deletePlanItem:  { slug, itemId, expectedVersion: number } → { ok: true }  // event plan_item_deleted {title}
+```
+Lỗi: `NOT_MEMBER`, `VALIDATION`, `STALE` (người khác vừa sửa), `LIMIT_REACHED` (100 mục), `TRIP_NOT_FOUND` (mục hoặc người lo không
+thuộc kèo, hoặc mục vừa bị xóa). `dayNo = 0` thì giờ bị bỏ. Thêm, sửa, tích xong không ghi event.
 
 ## 4. Hàm thuần dùng chung (client + server) — `lib/domain`
 | Hàm | Vào | Ra |

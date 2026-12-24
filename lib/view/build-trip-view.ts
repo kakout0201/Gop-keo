@@ -4,6 +4,7 @@ import { buildCore } from "@/lib/view/sections/core";
 import { applyClosing } from "@/lib/view/sections/closing";
 import { applyExpenses } from "@/lib/view/sections/expenses";
 import { applyPayments } from "@/lib/view/sections/payments";
+import { applyPlan } from "@/lib/view/sections/plan";
 import { applyVotes } from "@/lib/view/sections/votes";
 import type { TripView } from "@/lib/view/types";
 
@@ -14,5 +15,6 @@ export function buildTripView(bundle: TripBundle, ctx: ViewContext): TripView {
   applyClosing(view, bundle, ctx);
   applyExpenses(view, bundle, ctx);
   applyPayments(view, bundle, ctx);
+  applyPlan(view, bundle, ctx);
   return view;
 }

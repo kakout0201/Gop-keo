@@ -4,6 +4,7 @@ import { cache } from "react";
 import { lastNameOnDevice } from "@/lib/db/device-name";
 import { loadTripBundle } from "@/lib/db/load-trip";
 import { getDevice } from "@/lib/device";
+import { nameKey } from "@/lib/domain/text";
 import { Slug } from "@/lib/schemas";
 import { buildTripView } from "@/lib/view/build-trip-view";
 import type { TripView } from "@/lib/view/types";
@@ -25,7 +26,8 @@ export const getTripView = cache(async (slug: string): Promise<TripView | null> 
   if (device && !link) {
     const name = await lastNameOnDevice(device.id);
     // Tên đã có người dùng ở kèo này (vd. vừa bấm "đổi") thì không gợi ý, tránh dẫn tới "Bạn là X này à?".
-    if (name && !view.members.some((m) => m.name === name)) view.viewer.suggestedName = name;
+    if (name && !view.members.some((m) => nameKey(m.name) === nameKey(name)))
+      view.viewer.suggestedName = name;
   }
   return view;
 });

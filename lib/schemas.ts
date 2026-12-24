@@ -34,31 +34,40 @@ export const TripTitle = cleanText("Tên kèo", 60);
 export const ExpenseTitle = cleanText("Tên khoản chi", 60);
 export const PlaceName = cleanText("Tên chỗ", 80);
 
-// Ghi chú ghim (R17): giữ xuống dòng, tối đa một dòng trống liền nhau. Trống → null.
-export const PinnedNote = z
-  .string()
-  .transform((s) =>
-    s
-      .normalize("NFC")
-      .replace(/\r\n?/g, "\n")
-      .split("\n")
-      .map((line) => line.replace(/\t/g, " ").replace(INVISIBLE, "").trimEnd())
-      .join("\n")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim(),
-  )
-  .pipe(z.string().max(500, "Ghi chú tối đa 500 ký tự"))
-  .transform((s) => s || null);
+// Ghi chú nhiều dòng: giữ xuống dòng, tối đa một dòng trống liền nhau. Trống → null.
+const multiline = (max: number) =>
+  z
+    .string()
+    .transform((s) =>
+      s
+        .normalize("NFC")
+        .replace(/\r\n?/g, "\n")
+        .split("\n")
+        .map((line) => line.replace(/\t/g, " ").replace(INVISIBLE, "").trimEnd())
+        .join("\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim(),
+    )
+    .pipe(z.string().max(max, `Ghi chú tối đa ${max} ký tự`))
+    .transform((s) => s || null);
 
-// Link album ảnh (R17): chỉ https. Trống → null.
-const HTTPS_ERROR = "Link ảnh cần bắt đầu bằng https://";
-export const PhotoAlbumUrl = z
-  .string()
-  .transform((s) => s.replace(INVISIBLE, "").trim() || null)
-  .pipe(
-    z
-      .url({ protocol: /^https$/, error: HTTPS_ERROR })
-      .startsWith("https://", HTTPS_ERROR)
-      .max(500, "Link ảnh tối đa 500 ký tự")
-      .nullable(),
-  );
+// Link chỉ nhận https. Trống → null.
+const httpsUrl = (label: string) => {
+  const error = `${label} cần bắt đầu bằng https://`;
+  return z
+    .string()
+    .transform((s) => s.replace(INVISIBLE, "").trim() || null)
+    .pipe(
+      z
+        .url({ protocol: /^https$/, error })
+        .startsWith("https://", error)
+        .max(500, `${label} tối đa 500 ký tự`)
+        .nullable(),
+    );
+};
+
+export const PinnedNote = multiline(500); // R17
+export const PhotoAlbumUrl = httpsUrl("Link ảnh");
+export const PlanTitle = cleanText("Tên hoạt động", 80); // R18
+export const PlanNote = multiline(300);
+export const PlanUrl = httpsUrl("Link");

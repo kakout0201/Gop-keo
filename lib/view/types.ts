@@ -1,5 +1,6 @@
 import type { Category } from "@/lib/domain/categories";
 import type { ExpenseChangesBanner } from "@/lib/domain/changes";
+import type { PlanDay } from "@/lib/domain/plan";
 import type { MyBreakdown, Progress, TransferLine } from "@/lib/domain/types";
 import type { RecentWarning } from "@/lib/domain/warnings";
 
@@ -25,6 +26,7 @@ export type TripView = {
     pinnedNote: string | null;
     pinnedNoteBy: string | null; // tên người ghim ghi chú gần nhất
     photoAlbumUrl: string | null;
+    countdown: string | null; // "Còn 5 ngày", "Ngày 2/3"; null = chưa chốt hoặc đã đi xong
   };
   // suggestedName (slice 08): máy chưa chọn tên ở kèo này → tên máy đã dùng ở kèo khác, để điền sẵn ô "Tên của bạn".
   // isOriginDevice: tên đang dùng là tên đầu tiên máy này tạo trong kèo → "đổi" rồi chọn lại không bị khóa 24 giờ (R12).
@@ -91,6 +93,7 @@ export type TripView = {
     unseenChanges: ExpenseChangesBanner | null;
     dots: { keo: boolean; chiTieu: boolean; traTien: boolean };
   };
+  plan: PlanDay[]; // R18: "Chuẩn bị" rồi từng ngày
   accounts: Record<string, PayoutAccountView>;
   activity: { id: number; kind: string; actorId: string | null; text: string; createdAt: string }[];
 };

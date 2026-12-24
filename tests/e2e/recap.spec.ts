@@ -71,14 +71,14 @@ test.describe("@recap ảnh tổng kết hai kiểu", () => {
       await guest.getByRole("checkbox").first().click();
       await guest.getByLabel("Tên của bạn").fill(name);
       await guest.getByRole("button", { name: "Vào kèo" }).click();
-      await expect(guest.getByText(/^Bạn là /)).toBeVisible();
+      await expect(guest.getByText(/^Bạn là (?!ai)/)).toBeVisible(); // không phải tiêu đề "Bạn là ai?"
       await device.close();
     };
     await Promise.all(OTHERS.slice(0, 5).map(join));
     await Promise.all(OTHERS.slice(5).map(join));
     // Nhóm 11 người: dãy avatar xuống hàng chứ không ép chữ bên cạnh (S2, S6).
     await page.goto(`/k/${slug}/chia-se`);
-    await expectOneLine(main.getByText("10 người đã vào kèo"));
+    await expectOneLine(main.getByText("Trong kèo đã có thêm 10 người"));
     await page.goto(`/k/${slug}/chot`);
     await page.getByRole("button", { name: "Chốt kèo" }).click();
     await page.waitForURL(new RegExp(`/k/${slug}(?:[?].*)?$`));

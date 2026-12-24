@@ -15,7 +15,7 @@ export function applyClosing(view: TripView, bundle: TripBundle, ctx: ViewContex
 
 type Option = { id: string; voterIds: string[] };
 
-// Nhiều phiếu nhất; hòa thì lựa chọn đứng trước (ngày sớm hơn / chỗ thêm trước — view đã sắp theo thứ tự đó).
+// Nhiều phiếu nhất; hòa thì lựa chọn đứng trước (ngày sớm hơn / nơi, chỗ thêm trước — view đã sắp theo thứ tự đó).
 function topOption<T extends Option>(options: T[]): T | undefined {
   return options.reduce<T | undefined>(
     (best, o) => (!best || o.voterIds.length > best.voterIds.length ? o : best),
@@ -23,17 +23,18 @@ function topOption<T extends Option>(options: T[]): T | undefined {
   );
 }
 
-// S5: lựa chọn chọn sẵn khi chốt (R2).
-export function defaultClosingChoice(view: TripView): {
-  dateOptionId: string;
-  placeOptionId: string | null;
-} {
-  const date = topOption(view.dateOptions)!;
-  return {
-    dateOptionId: date.id,
-    // Chọn giữa nhiều nơi: chỗ ở nhiều phiếu nhất có thể thuộc nơi khác, để người chốt tự chọn.
-    placeOptionId: date.destination ? null : (topOption(view.placeOptions)?.id ?? null),
-  };
+// Chỗ ở chốt được cùng một nơi đi (R2). Chỗ ở của kèo tạo trước v1.5 chưa rõ thuộc nơi nào thì đi với nơi nào cũng được.
+export const placeFits = (place: { destination: string | null }, destination: string | null) =>
+  place.destination === null || place.destination === destination;
+
+// S5: ngày (nơi đi) chọn sẵn khi chốt (R2).
+export const defaultDate = (view: TripView) => topOption(view.dateOptions)!;
+
+// S5: chỗ ở chọn sẵn cho một nơi đi. Kèo nhiều nơi mà chưa ai chọn chỗ ở, hoặc
+// chỗ ở chưa rõ thuộc nơi nào, thì để trống cho người chốt tự chọn.
+export function defaultPlaceId(view: TripView, destination: string | null): string | null {
+  const top = topOption(view.placeOptions.filter((p) => p.destination === destination));
+  return top && (destination === null || top.voterIds.length > 0) ? top.id : null;
 }
 
 function joinNames(names: string[]): string {

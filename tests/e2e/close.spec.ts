@@ -98,7 +98,7 @@ test.describe("@slice03 chốt kèo, mở lại vote, sửa kèo", () => {
     await expectNoSeriousA11y(hungPage, dialog.getByRole("button", { name: "Mở lại" }));
     await dialog.getByRole("button", { name: "Mở lại" }).click();
     await expect(hungPage.getByRole("region", { name: "Kèo đã chốt" })).toHaveCount(0);
-    await expect(hungPage.getByRole("checkbox", { name: /21–22\/.*1 người chọn/ })).toBeVisible();
+    await expect(hungPage.getByRole("checkbox", { name: /21–22\/.*2 người chọn/ })).toBeVisible();
 
     // Sửa kèo (AC-08.1): bỏ 21–22 → lựa chọn và phiếu của nó mất, 14–15 còn.
     await hungPage.getByRole("link", { name: "Sửa kèo" }).click();
@@ -107,7 +107,10 @@ test.describe("@slice03 chốt kèo, mở lại vote, sửa kèo", () => {
     await expectNoSeriousA11y(hungPage, hungPage.getByRole("button", { name: "Lưu thay đổi" }));
     // Lịch mở sẵn ở tháng của ngày đã chọn sớm nhất.
     await hungPage.getByRole("button", { name: /^Ngày 21\// }).click();
-    await hungPage.getByRole("button", { name: /^Ngày 22\// }).click();
+    await expect(hungPage.getByRole("button", { name: /^Ngày 22\// })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    ); // bỏ cả dải bằng một chạm
     await hungPage.getByRole("button", { name: "Lưu thay đổi" }).click();
     await hungPage.waitForURL(new RegExp(`/k/${slug}(?:[?].*)?$`));
     await expect(hungPage.getByRole("checkbox", { name: /14–15\// })).toBeVisible();

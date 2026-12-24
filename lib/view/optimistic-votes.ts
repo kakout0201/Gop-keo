@@ -1,3 +1,4 @@
+import { withLeading } from "@/lib/view/leading";
 import type { TripView } from "@/lib/view/types";
 
 // Phần của TripView mà bảng vote (component client) cần. Chọn rõ từng trường: kiểu TS không cắt dữ liệu, nên truyền
@@ -21,16 +22,13 @@ const NEW_MEMBER = "new-member";
 export function withMyVotes(view: VoteView, meId: string | null, mine: Set<string>): VoteFields {
   const id = meId ?? NEW_MEMBER;
   const order = new Map(view.members.map((m, i) => [m.id, i]));
-  const apply = <T extends { id: string; voterIds: string[]; leading: boolean }>(options: T[]) => {
-    const next = options.map((o) => ({
+  const apply = <T extends { id: string; voterIds: string[] }>(options: T[]): T[] =>
+    options.map((o) => ({
       ...o,
       voterIds: [...o.voterIds.filter((v) => v !== id), ...(mine.has(o.id) ? [id] : [])].sort(
         (a, b) => (order.get(a) ?? order.size) - (order.get(b) ?? order.size),
       ),
     }));
-    const top = Math.max(0, ...next.map((o) => o.voterIds.length));
-    return next.map((o) => ({ ...o, leading: top > 0 && o.voterIds.length === top }));
-  };
   const others = view.voteSummary.notVotedIds.filter((v) => v !== id);
   const notVotedIds =
     mine.size > 0
@@ -39,8 +37,8 @@ export function withMyVotes(view: VoteView, meId: string | null, mine: Set<strin
   const memberCount = view.members.length + (meId ? 0 : 1);
   const missing = notVotedIds.length + (!meId && mine.size === 0 ? 1 : 0);
   return {
-    dateOptions: apply(view.dateOptions),
-    placeOptions: apply(view.placeOptions),
+    dateOptions: withLeading(apply(view.dateOptions), () => null),
+    placeOptions: withLeading(apply(view.placeOptions), (o) => o.destination),
     voteSummary: { votedCount: memberCount - missing, memberCount, notVotedIds },
   };
 }

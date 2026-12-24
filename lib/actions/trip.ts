@@ -29,6 +29,8 @@ export async function createTrip(input: unknown): Promise<ActionResult<{ slug: s
       p_device_id: device.deviceId,
       p_ip_key_hash: toBytea(await currentIpKey("create_trip:ip")),
       p_ip_windows: RATE_LIMITS["create_trip:ip"],
+      p_closed: data.closed,
+      p_members: data.members.map((name) => ({ name, key: nameKey(name) })),
     });
     if (!result.ok) {
       if (result.code === "LIMIT_REACHED") {
@@ -63,7 +65,8 @@ const UPDATE_REASONS: Record<string, { field: "dateRanges" | "places"; message: 
   PAST_DATE: { field: "dateRanges", message: "Không thêm được ngày đã qua" },
   OVERLAP: { field: "dateRanges", message: "Các khoảng ngày bị chồng nhau" },
   DUP_PLACE: { field: "places", message: "Một chỗ ở bị lặp lại, bạn tải lại trang rồi sửa nhé" },
-  COUNT: { field: "dateRanges", message: "Tối đa 10 lựa chọn ngày và 6 chỗ ở" },
+  COUNT: { field: "dateRanges", message: "Tối đa 10 lựa chọn ngày và 10 chỗ ở" },
+  PLACE_DESTINATION: { field: "places", message: "Có chỗ ở chưa rõ thuộc nơi đi nào" },
 };
 
 // US-08 (04-contracts §3.1 updateTrip). Lựa chọn bị bỏ thì xóa cùng phiếu.
@@ -106,7 +109,14 @@ export async function closeTrip(input: unknown): Promise<ActionResult<{ ok: true
       p_place_option_id: data.placeOptionId,
     });
     if (!result.ok) {
-      if (result.code === "VALIDATION") return fail("VALIDATION", "Chọn một chỗ ở để chốt nhé.");
+      if (result.code === "VALIDATION") {
+        return fail(
+          "VALIDATION",
+          result.reason === "PLACE_DESTINATION"
+            ? "Chỗ ở này không thuộc nơi bạn đang chốt. Bạn chọn lại nhé."
+            : "Chọn một chỗ ở để chốt nhé.",
+        );
+      }
       return fail(result.code);
     }
     revalidatePath(`/k/${data.slug}`, "layout");

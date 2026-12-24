@@ -1,5 +1,5 @@
 import { expect as baseExpect, test } from "@playwright/test";
-import { expectNoSeriousA11y, expectOneLine, newDevice } from "./helpers";
+import { expectNoSeriousA11y, expectOneLine, newDevice, voteAndSave } from "./helpers";
 
 // v1.3 PR 2 — lịch trình (AC-30), sửa tên (AC-31), "Kèo của bạn" (AC-32), đếm ngược (AC-06.5).
 const expect = baseExpect.configure({ timeout: 15_000 });
@@ -19,7 +19,7 @@ test("@plan lên lịch trình cả nhóm, sửa tên, quay lại từ trang ch�
   await page.getByLabel("Tên chuyến đi").fill("Đà Lạt 3N2Đ");
   await page.getByLabel("Tên của bạn").fill("Hùng");
   await page.getByRole("button", { name: "Tháng sau" }).click();
-  for (const d of [14, 15, 16])
+  for (const d of [14, 16])
     await page.getByRole("button", { name: new RegExp(`^Ngày ${d}/`) }).click();
   await page.getByRole("button", { name: "Tạo chuyến đi" }).click();
   await page.waitForURL(/\/chia-se$/);
@@ -89,7 +89,7 @@ test("@plan lên lịch trình cả nhóm, sửa tên, quay lại từ trang ch�
   await ld.getByRole("button", { name: "Lưu" }).click();
   await expect(lm.getByText("Hùng lo")).toBeVisible();
   const tick = lm.getByRole("checkbox", { name: "Đã xong: Mang loa" });
-  await tick.click();
+  await voteAndSave(linh, () => tick.click()); // lưu xong mới tải lại trang
   await expect(tick).toBeChecked();
   await linh.reload();
   await expect(tick).toBeChecked();

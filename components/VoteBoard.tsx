@@ -138,6 +138,39 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
       ? `${votedCount}/${memberCount} người đã chọn · `
       : `${votedCount}/${memberCount} người đã chọn`;
 
+  // Kèo nhiều nơi: mỗi nơi một nhóm gồm ngày và chỗ ở của nó, đúng thứ tự người tạo nhập (R2).
+  const places = [...new Set(dateOptions.flatMap((o) => o.destination ?? []))];
+  const otherStays = placeOptions.filter((o) => !o.destination); // kèo một nơi, hoặc kèo cũ chưa rõ nơi
+  const dateCard = (o: (typeof dateOptions)[number]) => (
+    <OptionCard
+      key={o.id}
+      title={
+        <>
+          {o.destination ? <span className="sr-only">{o.destination} </span> : null}
+          {o.label}
+        </>
+      }
+      voters={o.voterIds}
+      leading={o.leading}
+      selected={mine.has(o.id)}
+      view={view}
+      onTap={() => tap("date", o.id)}
+    />
+  );
+  const placeCard = (o: (typeof placeOptions)[number]) => (
+    <OptionCard
+      key={o.id}
+      title={o.name}
+      detail={o.pricePerNightVnd !== null ? `${formatVnd(o.pricePerNightVnd)}/đêm` : undefined}
+      url={o.url}
+      voters={o.voterIds}
+      leading={o.leading}
+      selected={mine.has(o.id)}
+      view={view}
+      onTap={() => tap("place", o.id)}
+    />
+  );
+
   return (
     <>
       <header className="flex flex-col gap-0.5">
@@ -191,45 +224,29 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
             Đang lưu…
           </span>
         </div>
-        {dateOptions.map((o) => (
-          <OptionCard
-            key={o.id}
-            title={
-              o.destination ? (
-                <>
-                  <b className="block font-extrabold">{o.destination}</b> {o.label}
-                </>
-              ) : (
-                o.label
-              )
-            }
-            voters={o.voterIds}
-            leading={o.leading}
-            selected={mine.has(o.id)}
-            view={view}
-            onTap={() => tap("date", o.id)}
-          />
-        ))}
+        {multi ? null : dateOptions.map(dateCard)}
       </section>
 
-      {placeOptions.length ? (
+      {places.map((where) => {
+        const stays = placeOptions.filter((o) => o.destination === where);
+        return (
+          <section key={where} aria-label={where} className="flex flex-col gap-2">
+            <h3 className="text-heading font-extrabold">{where}</h3>
+            {dateOptions.filter((o) => o.destination === where).map(dateCard)}
+            {stays.length ? (
+              <>
+                <h4 className="font-extrabold">Chỗ ở tại {where}</h4>
+                {stays.map(placeCard)}
+              </>
+            ) : null}
+          </section>
+        );
+      })}
+
+      {otherStays.length ? (
         <section className="flex flex-col gap-2">
           <h2 className="text-heading font-extrabold">Bạn thích chỗ ở nào?</h2>
-          {placeOptions.map((o) => (
-            <OptionCard
-              key={o.id}
-              title={o.name}
-              detail={
-                o.pricePerNightVnd !== null ? `${formatVnd(o.pricePerNightVnd)}/đêm` : undefined
-              }
-              url={o.url}
-              voters={o.voterIds}
-              leading={o.leading}
-              selected={mine.has(o.id)}
-              view={view}
-              onTap={() => tap("place", o.id)}
-            />
-          ))}
+          {otherStays.map(placeCard)}
         </section>
       ) : null}
 
@@ -253,7 +270,11 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
           type="button"
           onClick={async () => {
             const link = `${window.location.origin}/k/${slug}`;
-            if (await copyText(voteReminder(notVotedNames, view.trip.title, link))) {
+            if (
+              await copyText(
+                voteReminder(notVotedNames, view.trip.title, link, multi ? "places" : "dates"),
+              )
+            ) {
               setToast("Đã copy tin nhắc. Dán vào nhóm Zalo nhé.");
             }
           }}

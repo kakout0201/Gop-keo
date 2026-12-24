@@ -1,5 +1,5 @@
 import { expect as baseExpect, test, type Page } from "@playwright/test";
-import { expectNoSeriousA11y, newDevice, voteAndSave } from "./helpers";
+import { clearVotes, expectNoSeriousA11y, newDevice, voteAndSave } from "./helpers";
 
 // Gói "Hoàn thiện UX trước ra mắt" PR 2: gộp chạm vote, mẫu tin mời, chip "Ai đã trả?".
 const expect = baseExpect.configure({ timeout: 15_000 });
@@ -8,6 +8,7 @@ async function createTrip(page: Page): Promise<string> {
   await page.goto("/tao");
   await page.getByLabel("Tên chuyến đi").fill("Vũng Tàu 2N1Đ");
   await page.getByLabel("Tên của bạn").fill("Hùng");
+  await page.getByRole("radio", { name: "Đi trong ngày" }).check();
   await page.getByRole("button", { name: "Tháng sau" }).click();
   await page.getByRole("button", { name: /^Ngày 14\// }).click();
   await page.getByRole("button", { name: /^Ngày 21\// }).click();
@@ -23,7 +24,7 @@ test.describe("@polish hoàn thiện UX", () => {
     const page = await (await newDevice(browser)).newPage();
     const main = page.locator("main:visible");
     const slug = await createTrip(page);
-    await page.goto(`/k/${slug}`);
+    await clearVotes(page, slug);
     let posts = 0;
     page.on("request", (r) => {
       if (r.method() === "POST") posts += 1;
@@ -71,7 +72,7 @@ test.describe("@polish hoàn thiện UX", () => {
     const page = await context.newPage();
     const main = page.locator("main:visible");
     const slug = await createTrip(page);
-    await page.goto(`/k/${slug}`);
+    await clearVotes(page, slug);
     const [first, second] = [main.getByRole("checkbox").first(), main.getByRole("checkbox").nth(1)];
     const change = main.getByRole("button", { name: "Không phải bạn?" });
     await expect(first).toBeEnabled();

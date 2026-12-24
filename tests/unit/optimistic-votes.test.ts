@@ -46,6 +46,29 @@ describe("withMyVotes", () => {
   });
 });
 
+describe("★ Nhiều người chọn nhất (R2)", () => {
+  const withPlaces = (...places: [string, string[]][]) =>
+    ({
+      ...view,
+      dateOptions: [{ id: "d1", voterIds: ["tuan", "hung"] }],
+      placeOptions: places.map(([destination, voterIds], i) => ({
+        id: `p${i}`,
+        destination,
+        voterIds,
+      })),
+    }) as unknown as TripView;
+
+  it("một lựa chọn, hoặc cả nhóm bằng nhau, thì không gắn sao; chỗ ở chỉ so trong cùng nơi đi", () => {
+    const r = withMyVotes(
+      withPlaces(["Đà Lạt", ["tuan"]], ["Đà Lạt", []], ["Vũng Tàu", ["tuan"]], ["Huế", []]),
+      "hung",
+      new Set(["d1"]),
+    );
+    expect(r.dateOptions.map((o) => o.leading)).toEqual([false]);
+    expect(r.placeOptions.map((o) => o.leading)).toEqual([true, false, false, false]);
+  });
+});
+
 describe("voteView", () => {
   it("không đưa số TK, số dư, khoản chi hay hoạt động xuống component client", () => {
     const full = {

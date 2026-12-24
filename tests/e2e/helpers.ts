@@ -34,11 +34,23 @@ export async function voteAndSave(page: Page, tap: () => Promise<unknown>) {
   expect((await saved).ok()).toBe(true);
 }
 
+// Người tạo được tính là đã chọn mọi ngày mình đưa ra (R2): bỏ hết để thử chạm từ đầu.
+export async function clearVotes(page: Page, slug: string) {
+  await page.goto(`/k/${slug}`);
+  const on = page.locator("main:visible").getByRole("checkbox", { checked: true });
+  await expect(on.first()).toBeEnabled();
+  for (let left = await on.count(); left > 0; left -= 1) {
+    await voteAndSave(page, () => on.first().click());
+    await expect(on).toHaveCount(left - 1);
+  }
+}
+
 // Axe chỉ quét khi trang đã render xong: chờ một phần tử cụ thể của màn (ready) và hết khung xương "Đang tải kèo".
 // Không dùng waitForTimeout/networkidle.
 export async function expectNoSeriousA11y(page: Page, ready: Locator) {
   await expect(ready).toBeVisible();
   await expect(page.getByRole("status", { name: "Đang tải kèo" })).toHaveCount(0);
+  await expect(page).toHaveTitle(/./); // Next gửi <title> sau phần khung
   const result = await new AxeBuilder({ page }).analyze();
   const serious = result.violations.filter(
     (v) => v.impact === "serious" || v.impact === "critical",

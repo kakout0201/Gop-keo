@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { CreateTripForm } from "@/components/CreateTripForm";
+import { PushHeader } from "@/components/PushHeader";
 import { TripSkeleton } from "@/components/Skeleton";
+import { lastNameOnDevice } from "@/lib/db/device-name";
+import { getDevice } from "@/lib/device";
 import { todayVn } from "@/lib/trip-input";
 import { getTripView } from "@/lib/view/get-trip-view";
 
@@ -12,10 +15,11 @@ export const metadata: Metadata = { title: "Tạo chuyến đi · Góp Kèo" };
 export default function CreateTripPage({ searchParams }: PageProps<"/tao">) {
   return (
     <main className="flex flex-col gap-4 px-4 py-5">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-title font-extrabold">Tạo chuyến đi</h1>
-        <p className="text-caption text-text-muted">Đưa ra vài ngày, cả nhóm chọn ngày đi được.</p>
-      </header>
+      <PushHeader
+        backHref="/"
+        title="Tạo chuyến đi"
+        subtitle="Đưa ra vài ngày cho cả nhóm chọn, hoặc ghi luôn ngày đã hẹn."
+      />
       <Suspense fallback={<TripSkeleton label="Đang tải" />}>
         <FormWithToday searchParams={searchParams} />
       </Suspense>
@@ -23,7 +27,7 @@ export default function CreateTripPage({ searchParams }: PageProps<"/tao">) {
   );
 }
 
-// ?tu=<slug> (slice 08): chỉ khi máy này là thành viên kèo cũ mới điền sẵn; không thì bỏ qua, không báo gì.
+// ?tu=<slug> (R13): chỉ khi máy này là thành viên kèo cũ mới đưa tên nhóm cũ ra; không thì bỏ qua, không báo gì.
 async function FormWithToday({
   searchParams,
 }: {
@@ -33,8 +37,13 @@ async function FormWithToday({
   const tu = (await searchParams).tu;
   const old = typeof tu === "string" ? await getTripView(tu) : null;
   const me = old?.members.find((m) => m.id === old.viewer.memberId);
-  const from = me
-    ? { myName: me.name, others: old!.members.filter((m) => m.id !== me.id).map((m) => m.name) }
-    : undefined;
-  return <CreateTripForm key={tu ? String(tu) : ""} minDate={todayVn()} from={from} />;
+  const device = me ? null : await getDevice();
+  return (
+    <CreateTripForm
+      key={tu ? String(tu) : ""}
+      minDate={todayVn()}
+      myName={me?.name ?? (device ? ((await lastNameOnDevice(device.id)) ?? "") : "")}
+      oldGroup={me ? old!.members.filter((m) => m.id !== me.id).map((m) => m.name) : []}
+    />
+  );
 }

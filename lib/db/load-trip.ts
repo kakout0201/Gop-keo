@@ -37,9 +37,11 @@ type DateOptionRow = {
   destination: string | null;
   start_date: string;
   end_date: string;
+  position: number; // thứ tự người tạo nhập; 0 = kèo tạo trước v1.5
 };
 type PlaceOptionRow = {
   id: string;
+  destination: string | null;
   name: string;
   price_per_night_vnd: number | null;
   url: string | null;
@@ -155,14 +157,15 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
       true,
     ]),
     byTrip<MemberDeviceRow>("member_devices", "member_id, device_id, claimed_via, created_at"),
-    byTrip<DateOptionRow>("date_options", "id, destination, start_date, end_date", [
+    byTrip<DateOptionRow>("date_options", "id, destination, start_date, end_date, position", [
       "start_date",
       true,
     ]),
-    byTrip<PlaceOptionRow>("place_options", "id, name, price_per_night_vnd, url, position", [
-      "position",
-      true,
-    ]),
+    byTrip<PlaceOptionRow>(
+      "place_options",
+      "id, destination, name, price_per_night_vnd, url, position",
+      ["position", true],
+    ),
     byTrip<{ date_option_id: string; member_id: string }>(
       "date_votes",
       "date_option_id, member_id",

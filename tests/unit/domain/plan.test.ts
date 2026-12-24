@@ -157,6 +157,15 @@ describe("parsePlanLines (US-35)", () => {
     expect(one(line)).toEqual([null, line]),
   );
 
+  it("rõ ràng là giờ mà số sai thì đánh dấu để báo; chữ thường thì không", () => {
+    const bad = (line: string) => parsePlanLines(line, true)[0].badTime;
+    for (const line of ["25h Ăn khuya", "7h99 Ăn sáng", "7:75 Ăn", "7h5 Ăn"])
+      expect(bad(line)).toBe(true);
+    for (const line of ["7h Ăn", "10g cà phê", "8h kém 15 xuất phát", "Ăn lúc 25h"])
+      expect(bad(line)).toBeUndefined();
+    expect(parsePlanLines("25h Gọi xe", false)[0].badTime).toBeUndefined();
+  });
+
   it("mỗi dòng một việc, bỏ dòng trống và dấu đầu dòng; việc chuẩn bị không tách giờ", () => {
     expect(
       parsePlanLines(" • Đặt phòng \r\n\n  \n---\n\u200b\n* Thuê xe\n✓ Mang loa", false),

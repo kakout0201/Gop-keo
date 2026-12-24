@@ -148,7 +148,7 @@ ngân hàng, không chat, không đặt phòng/bản đồ, không ngoại tệ/
   của kèo nằm ở cuối màn chọn ngày, dưới "Xem hoạt động của kèo" (R9, R12).
 
 ### R3. Chia một khoản chi (Q1)
-Dán hoặc gõ bằng bàn phím đầy đủ thì ô tiền nhận cả "150k", "1tr5", "1,5tr" (điện thoại hiện bàn phím số, dùng chip gợi ý).
+Dán hoặc gõ bằng bàn phím đầy đủ thì ô tiền nhận cả "150k", "1tr5", "1,5tr", "2,8 triệu", "500 nghìn", "300 ngàn", "2 củ" (điện thoại hiện bàn phím số, dùng chip gợi ý).
 Chia đều cho n người được chọn (1 ≤ n ≤ 20). Khoản chi 1.000 ₫ – 500.000.000 ₫.
 1. Nếu số tiền chia hết cho n: mỗi người = số tiền / n.
 2. Nếu không: mỗi người = số tiền / n **làm tròn đến 1.000 ₫** (từ 500 trở lên làm tròn lên); **người trả**
@@ -242,7 +242,7 @@ a = số dòng còn phải chuyển = 0, y = tổng kế hoạch, x = tổng đ�
 - **(Q4) Ai thấy số TK:** chỉ người **đã chọn tên** trong kèo; người mở link chưa chọn tên không thấy.
   Ở S11 của chính mình hiện dạng rút gọn "MB Bank ···2222". Câu ở S9 đổi thành:
   "Chỉ người trong nhóm đã chọn tên mới thấy số tài khoản này. Bạn xóa được bất cứ lúc nào."
-- Máy nhớ tài khoản gần nhất (trên chính máy đó, không lưu lên server) để điền sẵn ở kèo sau.
+- Máy nhớ tài khoản gần nhất (trên chính máy đó, không lưu lên server) để điền sẵn ở kèo sau, có dòng báo và nút "Xóa trắng" phòng khi mượn máy (v1.5).
 - Mã QR: chuẩn VietQR (EMVCo, Napas 247), có số tiền và nội dung, tạo ngay trên máy, không gọi dịch vụ ngoài.
 - **(Q11) Nội dung chuyển khoản:** `GOPKEO <mã kèo> <TÊN NGƯỜI TRẢ>`, IN HOA không dấu, tối đa
   25 ký tự, chỉ A–Z, 0–9, khoảng trắng. Mã kèo = chữ cái đầu của tối đa 3 từ đầu tên kèo ("Vũng Tàu 2N1Đ"
@@ -394,6 +394,7 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
 - **Ghi nhiều việc một lúc (v1.4, US-35).** Chọn ngày, mỗi dòng một việc, tối đa 30 việc mỗi lần, lưu được hết hoặc không lưu gì. Giờ ở đầu
   dòng được tách ra ("7:30", "7h", "7h30", "7g30", "7 giờ", "7h rưỡi", "2h chiều" → 14:00); không chắc là giờ thì để nguyên chữ; "7h - 9h Tham quan"
   lấy 07:00 và giữ cả dòng. Lỡ đóng form thì chữ còn khi mở lại, "Thôi" mới bỏ; rớt mạng bấm lại không bị thêm hai lần. Có xem trước đúng những gì sẽ lưu. Việc chuẩn bị không tách giờ.
+  Giờ gõ sai ("25h", "7h99") thì dòng đó được báo ngay ở phần xem trước (v1.5).
 - "Copy lịch trình gửi Zalo": chữ thuần theo từng ngày, bỏ ngày trống, kèm link.
 - Thẻ ghim S6 có đếm ngược: "Còn 5 ngày" → "Ngày mai đi" → "Ngày 2/3" (chuyến một ngày: "Hôm nay") → đi xong thì ẩn.
 

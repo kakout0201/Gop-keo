@@ -94,14 +94,16 @@ const TIME =
   /^(\d{1,2})(?:[:hg](\d{2})|h|\s*giờ(?:\s*(\d{2}))?)(?:\s*(rưỡi)|\s*(?:phút|p|'))?(?![\p{L}\p{N}])(?:\s*(sáng|trưa|chiều|tối|đêm)(?![\p{L}\p{N}]))?/iu;
 // "7h - 9h", "7h30 → 9": lấy giờ đầu, giữ nguyên cả dòng để không mất giờ kết thúc.
 const RANGE = /^\s*(?:[-–—~→]|->|đến|tới)\s*\d/iu;
+const ODD_MINUTE = /^\d{1,2}[:h]\d(?![\p{L}\p{N}])/iu; // "7h5"
 // "8h kém 15", "7:30 PM", "7h 30 người": không chắc là mấy giờ.
 const UNSURE = /^\s*(?:kém(?!\p{L})|[ap]m(?!\p{L})|\d{2})/iu;
 
 // Thêm nhiều việc một lúc (US-35): mỗi dòng một việc, giờ ở đầu dòng thì tách ra. Không chắc là giờ thì để nguyên chữ.
+// badTime: rõ ràng là giờ mà số sai ("25h", "7h99", "7h5"), để màn xem trước báo.
 export function parsePlanLines(
   text: string,
   withTime: boolean, // việc chuẩn bị không có giờ
-): { time: string | null; title: string }[] {
+): { time: string | null; title: string; badTime?: true }[] {
   return text
     .split(/\r?\n/)
     .map((line) => cleanLine(cleanLine(line).replace(BULLET, "")))
@@ -109,7 +111,10 @@ export function parsePlanLines(
     .map((line) => {
       const bare = line.replace(EMOJI, "");
       const m = withTime ? TIME.exec(bare) : null;
-      if (!m) return { time: null, title: line };
+      if (!m)
+        return withTime && ODD_MINUTE.test(bare)
+          ? { time: null, title: line, badTime: true }
+          : { time: null, title: line };
       const rest = bare.slice(m[0].length);
       let hour = Number(m[1]);
       const part = m[5]?.toLowerCase();
@@ -118,7 +123,8 @@ export function parsePlanLines(
       if (part === "trưa" && hour < 4) hour += 12;
       if (part === "đêm" && hour >= 8 && hour <= 12) hour = (hour + 12) % 24;
       const minute = m[4] ? "30" : (m[2] ?? m[3] ?? "00");
-      if (hour > 23 || Number(minute) > 59 || UNSURE.test(rest)) return { time: null, title: line };
+      if (hour > 23 || Number(minute) > 59) return { time: null, title: line, badTime: true };
+      if (UNSURE.test(rest)) return { time: null, title: line };
       const title = RANGE.test(rest) ? line : rest.replace(/^[\s:,.|)–—-]+/u, "");
       if (!title) return { time: null, title: line };
       return { time: `${String(hour).padStart(2, "0")}:${minute}`, title };

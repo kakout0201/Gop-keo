@@ -133,6 +133,10 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
 - (v1.5) Thêm thành viên không qua `app_join_as_new_member` thì vẫn phải có hoạt động khi máy đầu tiên nhận tên: không có là nhận nhầm tên
   người khác mà cả nhóm không thấy (R12).
 - (v1.5) Dữ liệu cũ thiếu cột mới (chỗ ở chưa rõ nơi): không chọn sẵn thay người dùng, để trống cho họ chọn.
+- (v1.5) Form nạp dữ liệu của **người đang xem** phải có `key={memberId}`: đổi tên trên cùng máy rồi bấm Back, Next trả lại form cũ kèm số tài
+  khoản của người trước.
+- (v1.5) Test chờ chữ có thể khớp sớm (`/^Bạn là /` khớp cả "Bạn là ai?"), hoặc tải lại trang trước khi server lưu: xanh khi chạy lẻ, đỏ khi
+  chạy cả bộ. Chờ đúng kết quả đã lưu (`voteAndSave`), không chạy lại cho qua.
 
 ## Cộng tác với Antigravity
 - File bàn giao chung: `docs/HANDOFF.md` (đọc khi bắt đầu phiên làm việc sửa lỗi/nâng cấp cùng Antigravity).

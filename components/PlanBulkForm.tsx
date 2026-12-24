@@ -117,7 +117,14 @@ export function PlanBulkForm({
                 {dayNo === 0 ? null : (
                   <span className="w-12 shrink-0 font-extrabold tabular-nums">{i.time ?? "–"}</span>
                 )}
-                <span className="min-w-0 flex-1">{i.title}</span>
+                <span className="min-w-0 flex-1">
+                  {i.title}
+                  {i.badTime ? (
+                    <span className="block text-caption font-bold text-danger">
+                      Giờ chưa đúng nên sẽ lưu không có giờ
+                    </span>
+                  ) : null}
+                </span>
               </li>
             ))}
           </ul>

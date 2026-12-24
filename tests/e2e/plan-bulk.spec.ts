@@ -50,6 +50,15 @@ test("@plan dán link tham khảo, ghi nhiều việc một lúc", async ({ brow
     "–Chụp hình ở hải đăng",
   ]);
   await expectNoSeriousA11y(page, preview);
+  // Giờ gõ sai thì báo ngay ở dòng đó.
+  const right = await lines.inputValue();
+  await lines.fill("25h Ăn khuya\n7h Ăn sáng");
+  await expect(preview.getByRole("listitem")).toHaveText([
+    "–25h Ăn khuyaGiờ chưa đúng nên sẽ lưu không có giờ",
+    "07:00Ăn sáng",
+  ]);
+  await expectNoSeriousA11y(page, preview);
+  await lines.fill(right);
 
   // Lỡ chạm ra ngoài: mở lại vẫn còn chữ.
   await page.mouse.click(180, 20);

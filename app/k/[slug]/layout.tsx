@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: LayoutProps<"/k/[slug]">): Pr
 }
 
 // Trang kèo: đọc dữ liệu theo từng request (cookie thiết bị), nên đặt trong Suspense (Next 16 + cacheComponents).
+// Vì vậy link sai hiện trang 404 nhưng mã HTTP vẫn 200: Next gửi khung trước khi biết kèo có tồn tại hay không (02-architecture D5).
 export default function TripLayout({ children, params }: LayoutProps<"/k/[slug]">) {
   return (
     <Suspense fallback={<TripSkeleton />}>

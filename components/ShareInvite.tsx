@@ -83,7 +83,7 @@ export function ShareInvite({
               role="radio"
               aria-checked={style === value}
               onClick={() => switchTo(value, null)}
-              className={`min-h-11 rounded-full border-[1.5px] px-4 font-extrabold ${
+              className={`min-h-11 rounded-full border-[1.5px] px-3 font-extrabold ${
                 style === value
                   ? "border-primary bg-primary-soft text-primary-text"
                   : "border-border-strong bg-surface"

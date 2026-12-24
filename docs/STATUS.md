@@ -23,7 +23,10 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
   ngày ngay, hai ngày liền kề là hai lựa chọn, chỗ ở gắn với nơi đi, người tạo coi như đã chọn, chép tên nhóm cũ. Có migration
   `20261224154334_place_destination_and_closed_trip.sql`: code mới đọc cột mới nên phải `db push` **trước** khi merge; code đang chạy
   vẫn đúng sau khi push. **Chờ chủ dự án `db push`.**
-- **PR 2** (không đổi DB): câu chữ, ô nhập và cảnh báo ở S2, S7, S8, S9, Lịch trình. Nối tiếp nhánh PR 1.
+  PR #32 đã mở.
+- **PR 2** `feat/ux-audit-az` (không đổi DB, nối tiếp nhánh PR 1): S2 ba mẫu tin một hàng, "Bỏ chọn hết", "Xem chi tiết" khoản chi, ô tiền
+  hiểu "2,8 triệu", báo giờ gõ sai, báo khi điền sẵn tài khoản. Sửa lỗi có từ trước: chung máy đổi tên rồi mở lại S9 vẫn giữ tài khoản của
+  người trước (AC-12.10). Merge sau PR #32.
 - **Chưa kiểm chứng:** người chưa dùng bao giờ có hiểu hai câu hỏi đầu trang `/tao` không cần giải thích.
 
 ### v1.4 — Dễ hiểu cho người chưa dùng app bao giờ (2026-12-24)

@@ -78,6 +78,10 @@ Tính chất (có property test): tổng các dòng của mỗi người = số 
   gọi `router.refresh()`.
 - Vote: cập nhật lạc quan (`useOptimistic`), lỗi thì quay lại và báo.
 - Xung đột sửa khoản chi: `expenses.version`; sửa với version cũ → lỗi `STALE` → tải lại số mới.
+- **Link kèo sai trả HTTP 200, không phải 404 (v1.5).** `/k/<slug không tồn tại>` hiện đúng trang "không tìm thấy" và có
+  `<meta name="robots" content="noindex">`, nhưng với `cacheComponents` Next 16 luôn gửi khung trang trước khi đọc DB, nên mã đã cố định là
+  200 (`node_modules/next/dist/docs/.../loading.md`, "Status codes"). Muốn có 404 phải tra slug trong Proxy: thêm một lượt đọc DB cho mọi lần
+  mở kèo, chỉ để đổi mã mà người dùng không thấy. Giữ nguyên; làm lại nếu cần theo dõi link hỏng.
 
 ### D6. VietQR tại máy
 - `lib/domain/vietqr.ts` dựng chuỗi EMVCo: 00 "01", 01 "12" (QR động), 38 (GUID `A000000727`,

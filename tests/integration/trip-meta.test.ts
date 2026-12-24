@@ -64,5 +64,8 @@ it("tripMeta chỉ có tên kèo, người rủ, trạng thái; không tiền, k
 
   await closeInDb(sql, crew.trip);
   expect((await tripMeta(slug))!.status).toMatch(/^Đã chốt (T\d|CN)[^ ]* [\d–/]+$/);
+  await sql`update date_options set destination = 'Đà Lạt 870k 🌲' where trip_id = ${tripId} and id = ${crew.trip.dateOptionIds[0]}`;
+  await OgImage({ params: Promise.resolve({ slug }) });
+  expect(texts(drawn.root)[3]).toMatch(/^Đã chốt Đà Lạt … · (T\d|CN)[^ ]* [\d–/]+$/);
   expect(await tripMeta("khong-hop-le")).toBeNull();
 });

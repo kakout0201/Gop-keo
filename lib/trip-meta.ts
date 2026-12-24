@@ -30,7 +30,7 @@ export async function tripMeta(slug: string): Promise<TripMeta | null> {
     trip.closed_date_option_id
       ? db()
           .from("date_options")
-          .select("start_date, end_date")
+          .select("destination, start_date, end_date")
           .eq("trip_id", trip.id)
           .eq("id", trip.closed_date_option_id)
           .maybeSingle()
@@ -40,7 +40,12 @@ export async function tripMeta(slug: string): Promise<TripMeta | null> {
     title: maskMoney(trip.title as string),
     creatorName: maskMoney((creator?.display_name as string) ?? ""),
     status: date
-      ? `Đã chốt ${formatDateRange(date.start_date as string, date.end_date as string)}`
+      ? `Đã chốt ${[
+          date.destination && maskMoney(date.destination as string),
+          formatDateRange(date.start_date as string, date.end_date as string),
+        ]
+          .filter(Boolean)
+          .join(" · ")}`
       : "Đang chọn ngày đi",
   };
 }

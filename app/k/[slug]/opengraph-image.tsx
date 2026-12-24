@@ -54,7 +54,7 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
         <div
           style={{ fontSize: 40, padding: "14px 32px", borderRadius: 999, background: "#ffe3cc" }}
         >
-          {meta.status}
+          {ogText(meta.status, "Đã chốt")}
         </div>
       </div>
     </div>,

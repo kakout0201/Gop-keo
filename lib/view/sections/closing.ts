@@ -16,8 +16,8 @@ export function applyClosing(view: TripView, bundle: TripBundle, ctx: ViewContex
 type Option = { id: string; voterIds: string[] };
 
 // Nhiều phiếu nhất; hòa thì lựa chọn đứng trước (ngày sớm hơn / chỗ thêm trước — view đã sắp theo thứ tự đó).
-function topOption(options: Option[]): Option | undefined {
-  return options.reduce<Option | undefined>(
+function topOption<T extends Option>(options: T[]): T | undefined {
+  return options.reduce<T | undefined>(
     (best, o) => (!best || o.voterIds.length > best.voterIds.length ? o : best),
     undefined,
   );
@@ -28,9 +28,11 @@ export function defaultClosingChoice(view: TripView): {
   dateOptionId: string;
   placeOptionId: string | null;
 } {
+  const date = topOption(view.dateOptions)!;
   return {
-    dateOptionId: topOption(view.dateOptions)!.id,
-    placeOptionId: topOption(view.placeOptions)?.id ?? null,
+    dateOptionId: date.id,
+    // Chọn giữa nhiều nơi: chỗ ở nhiều phiếu nhất có thể thuộc nơi khác, để người chốt tự chọn.
+    placeOptionId: date.destination ? null : (topOption(view.placeOptions)?.id ?? null),
   };
 }
 
@@ -52,6 +54,7 @@ export function closingNote(view: TripView): string | null {
 
 // S6 thẻ ghim (AC-06.2): ngày, chỗ (kèm giá), ai đi = mọi thành viên (kể cả người vào sau khi chốt).
 export function pinnedSummary(view: TripView): {
+  destination: string | null;
   dateLabel: string;
   place: { name: string; pricePerNightVnd: number | null; url: string | null } | null;
   memberIds: string[];
@@ -61,6 +64,7 @@ export function pinnedSummary(view: TripView): {
   const date = view.dateOptions.find((o) => o.id === closed.dateOptionId);
   const place = view.placeOptions.find((o) => o.id === closed.placeOptionId);
   return {
+    destination: date?.destination ?? null,
     dateLabel: date?.label ?? "",
     place: place
       ? { name: place.name, pricePerNightVnd: place.pricePerNightVnd, url: place.url }

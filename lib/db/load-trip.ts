@@ -31,7 +31,12 @@ export type MemberDeviceRow = {
   claimed_via: "created" | "claimed";
   created_at: string;
 };
-type DateOptionRow = { id: string; start_date: string; end_date: string };
+type DateOptionRow = {
+  id: string;
+  destination: string | null;
+  start_date: string;
+  end_date: string;
+};
 type PlaceOptionRow = {
   id: string;
   name: string;
@@ -149,7 +154,10 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
       true,
     ]),
     byTrip<MemberDeviceRow>("member_devices", "member_id, device_id, claimed_via, created_at"),
-    byTrip<DateOptionRow>("date_options", "id, start_date, end_date", ["start_date", true]),
+    byTrip<DateOptionRow>("date_options", "id, destination, start_date, end_date", [
+      "start_date",
+      true,
+    ]),
     byTrip<PlaceOptionRow>("place_options", "id, name, price_per_night_vnd, url, position", [
       "position",
       true,

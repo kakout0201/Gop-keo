@@ -90,11 +90,12 @@ create index idx_member_devices_device_created on public.member_devices (device_
 create table public.date_options (
   id          uuid primary key default gen_random_uuid(),
   trip_id     uuid not null references public.trips(id) on delete cascade,
+  destination text check (char_length(btrim(destination)) between 1 and 40), -- US-33; null = kèo chỉ chọn ngày
   start_date  date not null,
   end_date    date not null,
   created_at  timestamptz not null default now(),
   check (end_date >= start_date and end_date - start_date <= 13),
-  unique (trip_id, start_date),
+  unique nulls not distinct (trip_id, destination, start_date),
   unique (trip_id, id)
 );
 

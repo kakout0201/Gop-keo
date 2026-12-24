@@ -25,6 +25,15 @@ export default async function EditTripPage({ params }: PageProps<"/k/[slug]/sua"
   const view = await getTripView(slug);
   if (!view) notFound();
   if (!view.viewer.isCreator || view.trip.status !== "voting") redirect(`/k/${slug}`);
+  // Mỗi nơi đi một nhóm; kèo chỉ chọn ngày thì đúng một nhóm không tên.
+  const dests = [...new Set(view.dateOptions.map((o) => o.destination))].map((destination) => {
+    const options = view.dateOptions.filter((o) => o.destination === destination);
+    return {
+      name: destination ?? "",
+      days: options.flatMap((o) => expandDays(o.start, o.end)),
+      old: options.map((o) => ({ id: o.id, start: o.start })),
+    };
+  });
   return (
     <main className="flex flex-col gap-4 px-4 py-5">
       <header className="flex items-start gap-2">
@@ -48,16 +57,19 @@ export default async function EditTripPage({ params }: PageProps<"/k/[slug]/sua"
         <div className="flex flex-col gap-0.5 pt-1.5">
           <h1 className="text-title font-extrabold">Sửa kèo</h1>
           <p className="text-caption text-text-muted">
-            Bỏ một ngày hay một chỗ ở thì lượt chọn của nó cũng mất.
+            Bỏ một nơi đi, một ngày hay một chỗ ở thì lượt chọn của nó cũng mất.
           </p>
         </div>
       </header>
       <CreateTripForm
+        // Next giữ form cùng state khi quay lại: lựa chọn đã đổi thì dựng lại, không thì gửi id cũ và mất lượt chọn.
+        key={[...view.dateOptions, ...view.placeOptions].map((o) => o.id).join()}
         minDate={todayVn()}
         edit={{
           slug,
           title: view.trip.title,
-          days: view.dateOptions.flatMap((o) => expandDays(o.start, o.end)),
+          multi: dests.some((d) => d.name),
+          dests,
           places: view.placeOptions.map((o) => ({
             id: o.id,
             name: o.name,

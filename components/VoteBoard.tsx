@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { setVote } from "@/lib/actions/votes";
 import { formatVnd } from "@/lib/domain/money";
 import { voteReminder } from "@/lib/domain/reminders";
@@ -126,6 +126,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
   };
 
   const voted = mine.size > 0;
+  const multi = dateOptions.some((o) => o.destination); // chọn giữa nhiều nơi đi
   const notVotedNames = voteSummary.notVotedIds
     .filter((id) => id !== viewerId)
     .map((id) => view.members.find((m) => m.id === id)?.name ?? "");
@@ -163,7 +164,11 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
           <>
             <p className="py-1">
               {creator?.name} rủ bạn đi chơi. Chạm vào{" "}
-              <b>{dateOptions.length > 1 ? "những ngày" : "ngày"} bạn đi được</b>.
+              <b>
+                {multi ? "những chuyến" : dateOptions.length > 1 ? "những ngày" : "ngày"} bạn đi
+                được
+              </b>
+              .
             </p>
             <PickNameLine
               slug={slug}
@@ -176,7 +181,9 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
       </header>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-heading font-extrabold">Bạn đi được hôm nào nè?</h2>
+        <h2 className="text-heading font-extrabold">
+          {multi ? "Bạn muốn đi đâu nè?" : "Bạn đi được hôm nào nè?"}
+        </h2>
         <div className="flex items-start justify-between gap-2 text-caption text-text-muted">
           <p>Chọn nhiều cũng được, chạm là lưu</p>
           {/* Luôn chiếm chỗ để bảng chọn không nhảy. */}
@@ -187,7 +194,15 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
         {dateOptions.map((o) => (
           <OptionCard
             key={o.id}
-            title={o.label}
+            title={
+              o.destination ? (
+                <>
+                  <b className="block font-extrabold">{o.destination}</b> {o.label}
+                </>
+              ) : (
+                o.label
+              )
+            }
             voters={o.voterIds}
             leading={o.leading}
             selected={mine.has(o.id)}
@@ -229,7 +244,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
         </p>
       ) : view.viewer.isCreator ? null : (
         <p className="text-center text-caption text-text-muted">
-          Cả nhóm chọn xong, {creator?.name} sẽ chốt ngày đi.
+          Cả nhóm chọn xong, {creator?.name} sẽ chốt {multi ? "nơi đi và ngày" : "ngày đi"}.
         </p>
       )}
 
@@ -296,7 +311,7 @@ function OptionCard({
   view,
   onTap,
 }: {
-  title: string;
+  title: ReactNode;
   detail?: string;
   url?: string | null;
   voters: string[];

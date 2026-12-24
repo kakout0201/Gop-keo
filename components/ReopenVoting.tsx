@@ -6,7 +6,7 @@ import { reopenVoting } from "@/lib/actions/trip";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 // S6: người tạo cho cả nhóm chọn lại (US-07, AC-07.1).
-export function ReopenVoting({ slug }: { slug: string }) {
+export function ReopenVoting({ slug, multi }: { slug: string; multi: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,12 +36,12 @@ export function ReopenVoting({ slug }: { slug: string }) {
         onClick={() => setOpen(true)}
         className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-border-strong bg-surface font-bold"
       >
-        Chọn lại ngày đi
+        {multi ? "Chọn lại nơi đi và ngày" : "Chọn lại ngày đi"}
       </button>
       <ConfirmDialog
         open={open}
         title="Cho cả nhóm chọn lại?"
-        body="Kèo quay về bước chọn ngày. Ngày mọi người đã chọn, chi tiêu và lịch trình vẫn giữ nguyên."
+        body={`Kèo quay về bước ${multi ? "chọn nơi đi và ngày" : "chọn ngày"}. Lựa chọn của mọi người, chi tiêu và lịch trình vẫn giữ nguyên.`}
         confirmLabel="Mở lại"
         pending={pending}
         error={error}

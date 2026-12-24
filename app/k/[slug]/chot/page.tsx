@@ -11,22 +11,34 @@ export default async function ClosePage({ params }: PageProps<"/k/[slug]/chot">)
   if (!view) notFound();
   if (!view.viewer.isCreator || view.trip.status !== "voting") redirect(`/k/${slug}`);
   const { votedCount, memberCount } = view.voteSummary;
+  const multi = view.dateOptions.some((o) => o.destination);
   return (
     <main className="flex flex-1 flex-col px-4 py-4">
       <CloseTripForm
+        // Sửa kèo xong mở lại thì chọn sẵn lại từ đầu; phiếu mới tới thì giữ lựa chọn người chốt đang bấm.
+        key={[
+          multi,
+          ...view.dateOptions.map((o) => o.id),
+          ...view.placeOptions.map((o) => o.id),
+        ].join()}
         slug={slug}
         subline={`${view.trip.title} · ${votedCount}/${memberCount} đã chọn`}
         note={closingNote(view)}
         defaults={defaultClosingChoice(view)}
         dates={view.dateOptions.map((o) => ({
           id: o.id,
-          title: o.label,
+          title: o.destination ?? o.label,
+          detail: o.destination ? o.label : undefined,
+          // P07: dòng tóm tắt không có thứ ("21–22/11 · Homestay Biển Xanh").
+          short: [o.destination, o.label.split(" ").pop()].filter(Boolean).join(" "),
           votes: o.voterIds.length,
           top: o.leading,
         }))}
+        multi={multi}
         places={view.placeOptions.map((o) => ({
           id: o.id,
           title: o.name,
+          short: o.name,
           detail: o.pricePerNightVnd !== null ? `${formatVnd(o.pricePerNightVnd)}/đêm` : undefined,
           votes: o.voterIds.length,
           top: o.leading,

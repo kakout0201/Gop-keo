@@ -31,11 +31,19 @@ export async function myTrips(): Promise<MyTrip[]> {
   const trips = data.map((r) => r.members.trips);
   const closedIds = trips.flatMap((t) => t.closed_date_option_id ?? []);
   const dates = closedIds.length
-    ? await db().from("date_options").select("id, start_date, end_date").in("id", closedIds)
+    ? await db()
+        .from("date_options")
+        .select("id, destination, start_date, end_date")
+        .in("id", closedIds)
     : { data: [], error: null };
   if (dates.error) return failed(dates.error.code);
   const labels = new Map(
-    dates.data.map((d) => [d.id, formatDateRange(String(d.start_date), String(d.end_date))]),
+    dates.data.map((d) => [
+      d.id,
+      [d.destination, formatDateRange(String(d.start_date), String(d.end_date))]
+        .filter(Boolean)
+        .join(" · "),
+    ]),
   );
   return trips.map((t) => {
     const label = t.closed_date_option_id && labels.get(t.closed_date_option_id);

@@ -350,6 +350,15 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 ### US-32 Kèo của bạn [R19, v1.3]
 - **AC-32.1** Máy mới: trang chủ không có mục này. Máy đã vào kèo: có tên kèo, trạng thái, chạm là mở kèo.
 
+### US-33 Phân vân nhiều nơi [R2, v1.4]
+- **AC-33.1** Given bấm "Nhóm đang phân vân nhiều nơi?", nhập Vũng Tàu 8, 9, 10/1 và Đà Lạt 9, 10/1, When tạo kèo, Then S3 hỏi "Bạn muốn
+  đi đâu nè?" với "Vũng Tàu T6–CN 8–10/1" và "Đà Lạt T7–CN 9–10/1", số người chọn tính riêng. Ngày đã chọn trước khi bấm vẫn còn.
+- **AC-33.2** Nơi có tên mà chưa có ngày → "Chọn ngày cho Đà Lạt nhé"; có ngày mà chưa có tên → "Có nơi đã chọn ngày mà chưa ghi tên"; nơi
+  đó tự mở ra, chữ đã nhập còn nguyên. Nơi trống hoàn toàn thì bỏ qua. Ghi một nơi hai lần (không kể hoa thường) → báo gộp ngày vào một chỗ.
+- **AC-33.3** Given Đà Lạt có 1 người chọn, When sửa tên thành "Đà Lạt mộng mơ", Then vẫn 1 người chọn, kể cả khi sửa nhiều lần trong cùng tab. Bỏ nơi đó → lượt chọn mất.
+- **AC-33.4** S5 chọn sẵn nơi nhiều người chọn nhất và "Chưa chọn chỗ ở". Chốt xong: thẻ ghim, thẻ xem trước link, "Kèo của bạn", ảnh
+  tổng kết có tên nơi đi; ở thẻ xem trước và ảnh "Kỷ niệm", số tiền gõ trong tên nơi bị che.
+
 ## D. Chung (mọi màn)
 - **AC-G.1** Chấm đỏ không bao giờ hiện trên tab đang mở (E3).
 - **AC-G.2** Ở 360px không có cuộn ngang; số tiền và ₫ không bị tách dòng.

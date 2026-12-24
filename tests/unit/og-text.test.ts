@@ -17,6 +17,9 @@ describe("maskMoney", () => {
       "0000.1111.2222",
       "0000-1111-2222",
       "0000 111 222",
+      "0000/111/222",
+      "0000_111_222",
+      "0️⃣0️⃣0️⃣0️⃣1️⃣1️⃣1️⃣2️⃣2️⃣2️⃣",
       "000 11 22 33 44",
       "https://zalo.me/g/abc",
       "gopkeo.vercel.app/k/abc",
@@ -48,5 +51,6 @@ describe("ogText", () => {
   it("bỏ emoji và chữ ngoài font (next/og sẽ gọi dịch vụ ngoài nếu còn); hết chữ thì dùng câu thay thế", () => {
     expect(ogText("🏖️ Vũng Tàu 🎉 海", "x")).toBe("Vũng Tàu");
     expect(ogText("👨‍👩‍👧 ✨ !!", "Kèo đi chơi")).toBe("Kèo đi chơi");
+    expect(ogText("Đà Lạt 500😀k", "x")).toBe("Đà Lạt …");
   });
 });

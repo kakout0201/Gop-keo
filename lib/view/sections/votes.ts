@@ -12,8 +12,15 @@ export function applyVotes(view: TripView, bundle: TripBundle, ctx: ViewContext)
       .map((v) => v.member_id)
       .sort((a, b) => order.get(a)! - order.get(b)!);
 
-  const dates = bundle.dateOptions.map((o) => ({
+  // Ngày sớm trước (đã xếp ở truy vấn); hai nơi cùng ngày thì theo tên để thứ tự không đổi giữa hai lần tải.
+  const byDate = [...bundle.dateOptions].sort(
+    (a, b) =>
+      a.start_date.localeCompare(b.start_date) ||
+      (a.destination ?? "").localeCompare(b.destination ?? "", "vi"),
+  );
+  const dates = byDate.map((o) => ({
     id: o.id,
+    destination: o.destination,
     start: o.start_date,
     end: o.end_date,
     label: formatDateRange(o.start_date, o.end_date),

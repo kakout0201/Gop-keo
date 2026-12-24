@@ -9,14 +9,17 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 ### US-01 Tạo kèo
 - **AC-01.1** Given tôi mở trang chủ lần đầu, When tôi bấm "Tạo chuyến đi", nhập "Vũng Tàu 2N1Đ", tên "Hùng",
   chạm 14, 15, 21, 22, 28, 29/11/2026 và bấm "Tạo chuyến đi", Then tôi tới S2, kèo có 3 lựa chọn ngày
-  "T7–CN 14–15/11", "T7–CN 21–22/11", "T7–CN 28–29/11", và tôi là thành viên "Hùng" (người tạo).
+  "T7–CN 14–15/11", "T7–CN 21–22/11", "T7–CN 28–29/11", và tôi là thành viên "Hùng" (người tạo), đã chọn cả 3 ngày
+  ("Bạn rủ · 1/1 đã chọn"); không ngày nào có "★ Nhiều người chọn nhất".
 - **AC-01.2** Given lịch ở S1, When tôi chạm ngày đã qua, Then ngày đó không chọn được.
-- **AC-01.3** Given tôi chọn 30/11 và 1/12, When tôi chuyển sang tháng 12, Then dòng "Đã chọn" gộp được
-  ngày của cả hai tháng thành một lựa chọn "T2–T3 30/11–1/12" (G12).
+- **AC-01.3** Given tôi chạm 30/11, chuyển sang tháng 12 rồi chạm 1/12, Then có một lựa chọn "T2–T3 30/11–1/12" (G12).
 - **AC-01.4** Given tôi thêm chỗ "Homestay Biển Xanh" giá 2.800.000, When tạo kèo, Then S3 hiện
   "Homestay Biển Xanh · 2.800.000 ₫/đêm". Link chỗ bắt đầu bằng `http://` hoặc `javascript:` bị từ chối.
-- **AC-01.5** Given tên kèo để trống hoặc chưa chọn ngày nào, When bấm "Tạo chuyến đi", Then nút báo lỗi ngay
-  dưới ô, dữ liệu đã nhập giữ nguyên.
+- **AC-01.5** Given tên kèo để trống hoặc chưa chọn ngày nào, When bấm "Tạo chuyến đi", Then báo ngay
+  dưới ô ("Tên chuyến đi không được để trống"), dữ liệu đã nhập giữ nguyên.
+- **AC-01.10 [v1.5]** "Đi nhiều ngày": chạm 14 rồi 19 → cả dải 14–19 sáng lên, danh sách ghi "T2–T7 14–19/12 · 6 ngày". "Đi trong ngày": chạm 16 rồi 17 →
+  hai lựa chọn riêng. Ngày về cách ngày đi quá 14 ngày → tính là lựa chọn khác và có câu báo. Bấm "Bỏ" ở danh sách thì bỏ đúng lựa chọn đó.
+- **AC-01.11 [v1.5]** `/tao` có nút `<` về trang chủ. Máy đã từng chọn tên → "Tên của bạn" điền sẵn, có "Sửa nếu không phải bạn".
 - **AC-01.6** Given mạng lỗi khi gửi, Then hiện banner lỗi + "Thử lại", không tạo kèo trùng khi bấm lại.
 - **AC-01.7** Given giá chỗ để trống, "0" hay "000", Then tạo được kèo và không màn nào hiện "0 ₫/đêm"; giá từ 1 đến
   999 → báo "Giá chỗ ở tối thiểu 1.000 ₫". Gõ toàn số 0 rồi rời ô thì ô tự xóa trắng. Ô giá có gợi ý số tiền như AC-09.9.
@@ -29,7 +32,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   ngày bạn đi được, không cần đăng ký: {link}" và nút "Copy link".
 - **AC-02.2** When bấm "Gửi vào Zalo" trên điện thoại có chia sẻ hệ thống, Then bảng chia sẻ mở với tin mời;
   máy không có thì nút là "Copy tin mời gửi Zalo", tin được copy và báo "Đã copy".
-- **AC-02.3** Given đã có Linh, Tuấn, Mai vào kèo, Then S2 hiện avatar và "3 người đã vào kèo". Chưa có ai thì hiện "Đã có bạn (Hùng) ·
+- **AC-02.3** Given kèo có thêm Linh, Tuấn, Mai, Then S2 hiện avatar và "Trong kèo đã có thêm 3 người". Chưa có ai thì hiện "Đã có bạn (Hùng) ·
   Gửi link để mọi người vào chọn ngày nhé!".
 - **AC-02.4** When chạm "Vui vẻ" / "Lịch sự" / "Ngắn gọn" ở S2, Then tin mời đổi theo mẫu R11 ("Lịch sự" không có "nè/nha"),
   sửa được trước khi gửi; gửi hay copy đúng chữ đang hiện.
@@ -298,9 +301,10 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 ### US-26 Tạo kèo mới với nhóm này [R13, v1.1]
 - **AC-26.1** Given kèo đã chốt và máy đã chọn tên, Then S6 có link "Tạo kèo mới với nhóm này"; kèo đang vote hoặc máy
   chưa chọn tên thì không có.
-- **AC-26.2** When Hùng chạm link, Then mở S1 với "Tên của bạn" = Hùng và "Rủ lại nhóm cũ: Tuấn, …".
-- **AC-26.3** Given máy của Tuấn đã chọn tên Tuấn ở kèo cũ, When mở link kèo mới và chạm vote, Then ô "Tên của bạn"
-  điền sẵn "Tuấn", sửa được; chưa có gì được ghi cho tới khi Tuấn bấm "Vào kèo".
+- **AC-26.2** When Hùng chạm link, Then mở S1 với "Tên của bạn" = Hùng và "Rủ lại nhóm cũ" có chip của từng người, chọn sẵn tất cả.
+- **AC-26.3 [v1.5]** Given Hùng bỏ chọn Linh rồi tạo kèo, Then kèo mới có Hùng và Tuấn, không có Linh; thêm khoản chi chia được ngay cho Tuấn. Tuấn mở link,
+  chạm tên mình là vào, không phải gõ; máy của Tuấn đợi 24 giờ mới nhập được tài khoản. Không số tài khoản nào được chép sang.
+- **AC-26.5** Given máy đã chọn tên ở kèo khác mở một kèo chưa có tên mình, Then ô "Tên của bạn" điền sẵn tên đó, sửa được; chưa ghi gì cho tới khi bấm "Vào kèo".
 - **AC-26.4** Given máy không thuộc kèo cũ, When mở `/tao?tu=<slug>`, Then form như thường, không có tên nhóm cũ.
 
 ### US-27 Ảnh tổng kết kèo [R14, v1.1]
@@ -351,12 +355,16 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-32.1** Máy mới: trang chủ không có mục này. Máy đã vào kèo: có tên kèo, trạng thái, chạm là mở kèo.
 
 ### US-33 Phân vân nhiều nơi [R2, v1.4]
-- **AC-33.1** Given bấm "Nhóm đang phân vân nhiều nơi?", nhập Vũng Tàu 8, 9, 10/1 và Đà Lạt 9, 10/1, When tạo kèo, Then S3 hỏi "Bạn muốn
-  đi đâu nè?" với "Vũng Tàu T6–CN 8–10/1" và "Đà Lạt T7–CN 9–10/1", số người chọn tính riêng. Ngày đã chọn trước khi bấm vẫn còn.
-- **AC-33.2** Nơi có tên mà chưa có ngày → "Chọn ngày cho Đà Lạt nhé"; có ngày mà chưa có tên → "Có nơi đã chọn ngày mà chưa ghi tên"; nơi
+- **AC-33.1** Given chọn "Đang phân vân nhiều nơi", nhập Vũng Tàu 8–10/1 và Đà Lạt 9–10/1, When tạo kèo, Then S3 hỏi "Bạn muốn
+  đi đâu nè?", Vũng Tàu rồi Đà Lạt đúng thứ tự nhập, mỗi nơi có ngày và chỗ ở của mình, số người chọn tính riêng. Đã gõ tên chuyến đi và chọn ngày trước
+  khi đổi thì tên đó thành nơi đầu tiên, ngày vẫn còn. Lịch của nơi thứ hai mở ở tháng vừa xem.
+- **AC-33.2** Nơi có tên mà chưa có ngày → "Chọn ngày cho Đà Lạt nhé"; có ngày hay chỗ ở mà chưa có tên → "Có nơi chưa ghi tên, bạn ghi giúp nhé"; nơi
   đó tự mở ra, chữ đã nhập còn nguyên. Nơi trống hoàn toàn thì bỏ qua. Ghi một nơi hai lần (không kể hoa thường) → báo gộp ngày vào một chỗ.
 - **AC-33.3** Given Đà Lạt có 1 người chọn, When sửa tên thành "Đà Lạt mộng mơ", Then vẫn 1 người chọn, kể cả khi sửa nhiều lần trong cùng tab. Bỏ nơi đó → lượt chọn mất.
-- **AC-33.4** S5 chọn sẵn nơi nhiều người chọn nhất và "Chưa chọn chỗ ở". Chốt xong: thẻ ghim, thẻ xem trước link, "Kèo của bạn", ảnh
+- **AC-33.5 [v1.5]** Đà Lạt có "KS Ngàn Sao", Vũng Tàu có "KS Bãi Sau": S5 chọn Đà Lạt thì chỉ thấy KS Ngàn Sao và "Chưa chọn chỗ ở"; gọi thẳng action chốt Đà Lạt với
+  KS Bãi Sau → `VALIDATION`, DB không đổi. Đổi tên Đà Lạt ở "Sửa kèo" thì KS Ngàn Sao đi theo, lượt chọn còn nguyên.
+- **AC-33.6 [v1.5]** Để trống "Tên chung của kèo" → tên kèo là "Vũng Tàu hay Đà Lạt".
+- **AC-33.4** S5 chọn sẵn nơi nhiều người chọn nhất và chỗ ở nhiều người chọn nhất của nơi đó (chưa ai chọn chỗ ở thì "Chưa chọn chỗ ở"). Chốt xong: thẻ ghim, thẻ xem trước link, "Kèo của bạn", ảnh
   tổng kết có tên nơi đi; ở thẻ xem trước và ảnh "Kỷ niệm", số tiền gõ trong tên nơi bị che.
 
 ### US-34 Link lịch trình tham khảo [R18, v1.4]
@@ -367,6 +375,11 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-35.1** Ở form thêm một việc, bấm "Có nhiều việc? Ghi một lúc" → chữ đã gõ đi theo. Gõ "7h30 Ăn bánh khọt", "2h chiều tắm biển", "Chụp hình
   ở hải đăng" → xem trước 07:30, 14:00, "–"; nút ghi "Thêm 3 việc"; lưu xong ngày đó có đủ 3 mục.
 - **AC-35.2** Mất mạng → báo, chữ còn nguyên. Bấm dồn chỉ thêm một lần. Quá 80 ký tự một dòng, quá 30 dòng, hoặc quá 100 mục → báo, không lưu dòng nào.
+
+### US-36 Đã chốt ngày đi rồi [R2, v1.5]
+- **AC-36.1** Given "Đã biết đi đâu" + "Đã chốt ngày đi rồi", nhập "Nhậu ốc thứ 7", chạm 16, When bấm "Tạo chuyến đi", Then tới S2 với tin mời không nói "chọn ngày";
+  mở kèo thấy thẻ "Đã chốt" và đủ 4 tab, thêm khoản chi được ngay.
+- **AC-36.2** Chọn hai khoảng ngày hoặc hai chỗ ở → báo tại ô, không tạo kèo; gọi thẳng action → `VALIDATION`.
 
 ## D. Chung (mọi màn)
 - **AC-G.1** Chấm đỏ không bao giờ hiện trên tab đang mở (E3).

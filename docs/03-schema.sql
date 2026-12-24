@@ -94,6 +94,7 @@ create table public.date_options (
   destination text check (char_length(btrim(destination)) between 1 and 40), -- US-33; null = kèo chỉ chọn ngày
   start_date  date not null,
   end_date    date not null,
+  position    smallint not null default 0,   -- v1.5: thứ tự người tạo nhập; 0 = kèo cũ, xếp theo ngày
   created_at  timestamptz not null default now(),
   check (end_date >= start_date and end_date - start_date <= 13),
   unique nulls not distinct (trip_id, destination, start_date),
@@ -104,9 +105,10 @@ create table public.place_options (
   id                   uuid primary key default gen_random_uuid(),
   trip_id              uuid not null references public.trips(id) on delete cascade,
   name                 text not null check (char_length(btrim(name)) between 1 and 80),
+  destination          text check (char_length(btrim(destination)) between 1 and 40), -- v1.5: nơi đi của chỗ ở; null = kèo một nơi, hoặc kèo cũ
   price_per_night_vnd  bigint check (price_per_night_vnd between 0 and 1000000000),
   url                  text check (url ~ '^https://' and char_length(url) <= 500),
-  position             smallint not null check (position between 1 and 6),
+  position             smallint not null check (position between 1 and 10),  -- v1.5: 6 → 10
   created_at           timestamptz not null default now(),
   unique (trip_id, position),
   unique (trip_id, id)

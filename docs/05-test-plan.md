@@ -138,6 +138,10 @@ Mỗi test tạo kèo riêng (slug ngẫu nhiên), không phụ thuộc thứ t�
 | I-53 | **Ghi nhiều việc (US-35):** đúng thứ tự dòng, việc chuẩn bị bỏ giờ; sai một dòng hoặc vượt 100 mục → không thêm dòng nào |
 | I-54 | **Link tham khảo (US-34):** thành viên dán, đổi, bỏ; có hoạt động khi đổi; chỉ `https://` |
 | I-55 | **IDOR US-34, US-35:** người kèo khác qua action và gọi thẳng RPC → `NOT_MEMBER`, DB không đổi |
+| I-56 | **Chỗ ở theo nơi đi (v1.5):** đúng thứ tự nhập; đổi tên nơi giữ lượt chọn của chỗ ở; chốt chéo nơi (qua action và gọi thẳng RPC) → `VALIDATION`, DB không đổi; chỗ ở không rõ nơi (kèo cũ) chốt được; quá 6 chỗ một nơi, quá 10 chỗ, nơi lạ → `VALIDATION` |
+| I-57 | **Tạo kèo đã chốt (US-36):** `closed`, đủ tab, ghi khoản chi được ngay; 2 ngày / 2 chỗ / kèm nơi đi → `VALIDATION`, không tạo kèo; mở lại được |
+| I-58 | **Chép nhóm cũ (R13), R12:** thành viên có sẵn không máy gốc, không `member_devices`, không tài khoản; máy lạ chạm tên → `savePayoutAccount` `NEW_DEVICE_COOLDOWN`; trùng tên người tạo → `VALIDATION` |
+| I-59 | **Tương thích ngược (v1.5):** gọi `app_create_trip` / `app_update_trip` theo tham số cũ vẫn chạy; mỗi hàm chỉ có một chữ ký |
 | I-50 | **Sửa tên, R12:** máy lạ nhận tên người khác → sửa tên `FORBIDDEN`, DB không đổi, không lập được tên giả |
 | I-51 | **Giai đoạn (R2, v1.4):** chưa chốt → `createExpense` `NOT_CLOSED`, DB không đổi, máy lạ vẫn `NOT_MEMBER`; đã chốt → ok; mở lại mà đã có khoản → ok |
 | I-29 | **Quyền hàm SQL:** liệt kê mọi hàm schema `public` (`pg_proc`), gọi `rpc` bằng anon key → tất cả bị từ chối; `has_function_privilege('anon'/'authenticated', f, 'execute')` = false; `service_role` = true |

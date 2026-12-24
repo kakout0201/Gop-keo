@@ -85,11 +85,11 @@ type TripView = {
   moneyVersion: number;            // trips.money_version, gửi kèm markSent/markReceived (kiến trúc D10)
   members: { id: string; name: string; joinOrder: number; initials: string; colorIndex: number;
              hasVoted: boolean; hasPayoutAccount: boolean;
-             isNew: boolean }[];   // vào kèo < 48 giờ và không phải người tạo → nhãn "mới" (PRD R1)
+             isNew: boolean }[];   // vào kèo < 48 giờ và không có tên sẵn từ lúc tạo kèo → nhãn "mới" (PRD R1, R13)
   creatorMemberId: string;
-  dateOptions: { id: string; start: string; end: string; label: string;   // "T7–CN 21–22/11"
+  dateOptions: { id: string; destination: string | null; start: string; end: string; label: string;   // "T7–CN 21–22/11"
                  voterIds: string[]; leading: boolean }[];
-  placeOptions: { id: string; name: string; pricePerNightVnd: number | null; url: string | null;
+  placeOptions: { id: string; destination: string | null; name: string; pricePerNightVnd: number | null; url: string | null;
                   voterIds: string[]; leading: boolean }[];
   voteSummary: { votedCount: number; memberCount: number; notVotedIds: string[] };
   expenses: { id: string; title: string; amountVnd: number; payerId: string; version: number;
@@ -182,20 +182,25 @@ z.object({
     name: PlaceName,
     pricePerNightVnd: Vnd.min(1000).max(1_000_000_000).nullable(),
     url: z.string().url().startsWith("https://").max(500).nullable(),
-  })).max(6),
+    destination: Destination.nullable().default(null),   // v1.5
+  })).max(10),
+  closed: z.boolean().default(false),                    // v1.5 (US-36): tạo xong là đã chốt
+  members: z.array(MemberName).max(19).default([]),       // v1.5 (R13): tên có sẵn, không gắn máy
 })
 // kiểm thêm: start ≤ end, end − start ≤ 13 ngày, start ≥ hôm nay (giờ VN), các khoảng của cùng một nơi không chồng nhau;
-// destination: hoặc mọi lựa chọn đều có, hoặc không lựa chọn nào có (US-33)
+// destination: hoặc mọi lựa chọn đều có, hoặc không lựa chọn nào có (US-33); chỗ ở phải thuộc một nơi trong dateRanges (kèo một nơi: null),
+// tối đa 6 chỗ mỗi nơi. closed: đúng 1 khoảng ngày không kèm nơi đi, tối đa 1 chỗ ở. members: không trùng nhau, không trùng creatorName (theo nameKey)
 → { slug: string }
 ```
 Lỗi: `VALIDATION`, `LIMIT_REACHED` (20 kèo/thiết bị/24h), `RATE_LIMITED` (`create_trip:ip` 10/1h, 50/24h).
-Ghi: trip, member #1, member_devices (`claimed_via='created'`), options, event `trip_created`. Sau đó client chuyển tới `/k/{slug}/chia-se`.
+Ghi: trip, member #1, member_devices (`claimed_via='created'`), options, lượt chọn của người tạo cho mọi lựa chọn ngày, event `trip_created`; `members` → thành viên #2… với
+`created_by_device_id` null, không có `member_devices`, không event. `closed` → kèo ở trạng thái `closed`. Sau đó client chuyển tới `/k/{slug}/chia-se`.
 
 **`updateTrip`** — US-08 · người tạo · chỉ khi `voting`
 ```ts
 z.object({ slug: Slug, title: TripTitle,
   dateRanges: /* như trên */, places: z.array(z.object({ id: Id.optional(), name: PlaceName,
-  pricePerNightVnd: ..., url: ... })).max(6) })
+  pricePerNightVnd: ..., url: ..., destination: ... })).max(10) })
 → { ok: true }
 ```
 Lựa chọn ngày có `id` thì giữ phiếu kể cả khi đổi `destination`; không `id` thì khớp theo `destination` + `start`. `id` của kèo khác → `TRIP_NOT_FOUND`; lựa chọn bị bỏ thì xóa cùng phiếu. Lỗi: `FORBIDDEN`, `TRIP_CLOSED`.
@@ -203,7 +208,8 @@ Lựa chọn ngày có `id` thì giữ phiếu kể cả khi đổi `destination
 **`closeTrip`** — US-06 · người tạo · chỉ khi `voting`
 ```ts
 z.object({ slug: Slug, dateOptionId: Id, placeOptionId: Id.nullable() })
-// placeOptionId bắt buộc nếu kèo có ≥ 1 chỗ và lựa chọn ngày không kèm nơi đi
+// placeOptionId bắt buộc nếu kèo có ≥ 1 chỗ và lựa chọn ngày không kèm nơi đi;
+// chỗ ở có destination khác nơi đi của dateOptionId → VALIDATION (v1.5)
 → { ok: true }
 ```
 
@@ -230,6 +236,7 @@ z.object({ slug: Slug, memberId: Id, confirmOtherDevice: z.boolean().default(fal
 - Thiết bị đang là thành viên khác trong kèo → đổi sang thành viên mới (bỏ gắn cũ).
 - Thành viên đã có thiết bị khác và `confirmOtherDevice=false` → `NAME_IN_USE_ELSEWHERE`.
 - Xác nhận → thêm thiết bị, event `member_new_device` (ai cũng thấy).
+- Tên chép sẵn (R13) được nhận lần đầu → event `member_joined` (v1.5).
 - Máy gọi là máy gốc (`members.created_by_device_id`) → `claimed_via='created'`, không bị chờ. Máy khác →
   `claimed_via='claimed'` → 24 giờ không lưu/xóa được TK (R12).
   Kết quả kèm `payoutCooldownUntil: string | null` để UI báo trước nếu người này là người được nợ.

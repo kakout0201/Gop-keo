@@ -18,11 +18,18 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 - **Thao tác 1 giây & chống lỡ tay** `feat/fast-inputs-and-bank-picker` (không đổi DB): chip + ô tìm ngân hàng, gợi ý số tiền,
   giữ link và tin mời đã sửa ở S2, Toast dưới tiêu đề. PR #24 đã merge, production `39a01fa` smoke 4/4.
 
+### v1.3 — Vá theo người dùng thật & lịch trình (2026-12-24)
+- Chủ dự án: brief được đổi theo nhu cầu thiết yếu. iPhone 14 Plus trong Zalo: tải ảnh lỗi, "Gửi ảnh" chạy được.
+- **PR 1** `fix/tester-round-1` (không đổi DB): lưu ảnh trên iOS, banner "0 ₫", hoạt động gom theo ngày, gõ tắt số tiền, bấm dồn
+  không tạo trùng, giá "2800k" không còn thành 2.800 ₫, link chỗ ở sau khi chốt, tin nhắc nhập tài khoản.
+- **Tiếp theo:** lịch trình chuyến đi (có migration), "Kèo của bạn" ở trang chủ, đếm ngược.
+
 ### v1.2 — Gắn kết chuyến đi & Thẻ Kỷ niệm (2026-12-24)
 - **PR 1** `feat/categories-and-trip-pin`: phân loại khoản chi (R16), ghim ghi chú và album ảnh ở S6 (R17, US-29). Có migration
   `20261224045941_categories_and_trip_pin.sql`: đã `db push` (11/11). PR #25 đã merge, production `f9278c6` smoke 4/4.
 - **PR 2** `feat/social-recap-and-qr-layout` (không đổi DB): hai kiểu ảnh tổng kết "Chốt sổ" / "Kỷ niệm" (R14), hàng 2 nút
-  ảnh QR, dòng "{Tên} ghim" (R17), banner khoản chi không bị sự kiện khác đẩy mất. Antigravity kiểm đạt, đã vá 2 chỗ gãy chữ ở 360px; PR #26 merge khi CI xanh.
+  ảnh QR, dòng "{Tên} ghim" (R17), banner khoản chi không bị sự kiện khác đẩy mất. Antigravity kiểm đạt, đã vá 2 chỗ gãy chữ ở 360px; PR #26 đã merge, production
+  `463b816` smoke 4/4.
 - **Chưa kiểm chứng:** lưu và gửi ảnh "Kỷ niệm" trên điện thoại thật / trong Zalo.
 
 ### v1.1 — Đợt 2 (2026-12-23)

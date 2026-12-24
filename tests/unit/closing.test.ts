@@ -51,7 +51,7 @@ function view(over: Partial<TripView> = {}): TripView {
         id: "p1",
         name: "Homestay Biển Xanh",
         pricePerNightVnd: 2_800_000,
-        url: null,
+        url: "https://example.com/bien-xanh",
         voterIds: ["m1"],
         leading: true,
       },
@@ -134,7 +134,11 @@ describe("pinnedSummary (AC-06.2: ngày, chỗ, ai đi = mọi thành viên)", (
     });
     expect(pinnedSummary(v)).toEqual({
       dateLabel: "T7–CN 21–22/11",
-      place: { name: "Homestay Biển Xanh", pricePerNightVnd: 2_800_000 },
+      place: {
+        name: "Homestay Biển Xanh",
+        pricePerNightVnd: 2_800_000,
+        url: "https://example.com/bien-xanh",
+      },
       memberIds: ["m1", "m2", "m3", "m4"],
     });
   });

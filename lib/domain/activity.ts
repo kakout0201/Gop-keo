@@ -10,7 +10,7 @@ export type ActivityEvent =
   | {
       kind: "expense_created" | "expense_updated" | "expense_deleted";
       actorId: MemberId;
-      payload: { title: string; amountVnd: number };
+      payload: { title: string; amountVnd: number; beforeVnd?: number };
     }
   | {
       kind: "payment_recorded" | "payment_voided" | "payment_disputed";
@@ -43,7 +43,10 @@ export function activityText(event: ActivityEvent, nameOf: (id: MemberId) => str
     case "expense_created":
       return `${actor} thêm khoản ${event.payload.title} ${formatVnd(event.payload.amountVnd)}`;
     case "expense_updated":
-      return `${actor} sửa khoản ${event.payload.title}`;
+      return event.payload.beforeVnd !== undefined &&
+        event.payload.beforeVnd !== event.payload.amountVnd
+        ? `${actor} sửa khoản ${event.payload.title}: ${formatVnd(event.payload.beforeVnd)} → ${formatVnd(event.payload.amountVnd)}`
+        : `${actor} sửa khoản ${event.payload.title}`;
     case "expense_deleted":
       return `${actor} đã xóa khoản ${event.payload.title}`;
     case "payment_recorded": {

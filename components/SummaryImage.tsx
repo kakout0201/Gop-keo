@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { BottomSheet } from "@/components/BottomSheet";
 import { Chip } from "@/components/Chip";
 import { drawMemory, drawSummary } from "@/components/draw-summary";
-import { ShareImageButton } from "@/components/ShareImageButton";
+import { ShareImageButton, useCanShareImages, useIsIos } from "@/components/ShareImageButton";
 import type { MemoryData, SummaryData } from "@/lib/view/summary-image";
 
 const MODES = {
@@ -30,6 +30,8 @@ export function SummaryImage({ summary, memory }: { summary: SummaryData; memory
   const [drawn, setDrawn] = useState<{ mode: Mode; src: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
+  const ios = useIsIos();
+  const canShare = useCanShareImages();
   const drawId = useRef(0); // chỉ nhận kết quả của lần vẽ mới nhất
 
   async function show(next: Mode) {
@@ -80,7 +82,12 @@ export function SummaryImage({ summary, memory }: { summary: SummaryData; memory
             ))}
           </div>
           <p className="text-caption text-text-muted">
-            {hint} Chạm giữ vào ảnh để lưu, hoặc bấm Lưu ảnh.
+            {hint}{" "}
+            {!ios
+              ? "Chạm giữ vào ảnh để lưu, hoặc bấm Lưu ảnh."
+              : canShare
+                ? "Muốn lưu vào máy thì bấm Lưu / Gửi ảnh rồi chọn Lưu hình ảnh."
+                : "Chạm giữ vào ảnh để lưu, hoặc chụp màn hình."}
           </p>
           {failed ? (
             <p role="alert">Không vẽ được ảnh. Đóng lại rồi thử lần nữa.</p>
@@ -98,9 +105,11 @@ export function SummaryImage({ summary, memory }: { summary: SummaryData; memory
           )}
           {src ? (
             <div className="flex gap-2">
-              <a href={src} download={fileName} className={saveClass}>
-                Lưu ảnh
-              </a>
+              {ios ? null : (
+                <a href={src} download={fileName} className={saveClass}>
+                  Lưu ảnh
+                </a>
+              )}
               <ShareImageButton
                 getImage={async () => pngBlob(src)}
                 fileName={fileName}

@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { computeBalances } from "@/lib/domain/balances";
-import { formatVnd, suggestAmounts } from "@/lib/domain/money";
+import { formatVnd, parseVndText, suggestAmounts } from "@/lib/domain/money";
 import { splitEqual } from "@/lib/domain/split";
 import { BIA, EXPENSES, HAI_SAN, HOMESTAY, MEMBERS } from "../../fixtures/vung-tau";
 
@@ -34,6 +34,46 @@ describe("suggestAmounts (AC-09.9)", () => {
   it("trống, toàn 0, từ 4 chữ số hoặc có ký tự khác → không gợi ý", () => {
     for (const t of ["", "0", "000", "1500", "1.5", "-5", "abc"])
       expect(suggestAmounts(t, 500_000_000)).toEqual([]);
+  });
+});
+
+describe("parseVndText (AC-09.11)", () => {
+  it.each([
+    ["1500000", 1_500_000],
+    ["1.500.000", 1_500_000],
+    ["150k", 150_000],
+    ["2800K", 2_800_000],
+    ["1.500k", 1_500_000],
+    ["1tr5", 1_500_000],
+    ["1,5tr", 1_500_000],
+    ["1.25 tr", 1_250_000],
+    ["2tr850", 2_850_000],
+    ["3tr", 3_000_000],
+    ["35k5", 35_500],
+    ["870.000 ₫", 870_000],
+    ["150.000đ", 150_000],
+    ["0", 0],
+  ])("%s → %i", (text, value) => expect(parseVndText(text)).toBe(value));
+  it.each([
+    "",
+    "-5000",
+    "1,5",
+    "1.5",
+    "1.50.000",
+    "0.500tr",
+    "0.150.000",
+    "1,5tr5",
+    "150kk",
+    "k",
+    "abc",
+    "9".repeat(20),
+  ])("không hiểu %s → null, không đoán", (text) => expect(parseVndText(text)).toBeNull());
+  it("đọc lại đúng số do formatVnd in ra", () => {
+    fc.assert(
+      fc.property(fc.nat(1_000_000_000), (n) => {
+        expect(parseVndText(formatVnd(n))).toBe(n);
+      }),
+    );
   });
 });
 

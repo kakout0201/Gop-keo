@@ -233,6 +233,14 @@ describe("activityText", () => {
         nameOf,
       ),
       activityText(
+        {
+          kind: "expense_updated",
+          actorId: "tuan",
+          payload: { title: "Bia", amountVnd: 700_000, beforeVnd: 600_000 },
+        },
+        nameOf,
+      ),
+      activityText(
         { kind: "expense_deleted", actorId: "hung", payload: { title: "Bia", amountVnd: 600_000 } },
         nameOf,
       ),
@@ -262,6 +270,7 @@ describe("activityText", () => {
       "Tuấn vừa mở kèo trên một máy khác",
       `Linh thêm khoản Cà phê 140.000${NBSP}₫`,
       "Tuấn sửa khoản Bia",
+      `Tuấn sửa khoản Bia: 600.000${NBSP}₫ → 700.000${NBSP}₫`,
       "Hùng đã xóa khoản Bia",
       `Khoa đánh dấu đã chuyển 870.000${NBSP}₫ cho Hùng`,
       `Hùng đánh dấu đã nhận 870.000${NBSP}₫ từ Khoa`,

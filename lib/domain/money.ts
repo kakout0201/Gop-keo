@@ -11,6 +11,22 @@ const NBSP = " ";
 // "600000" → "600.000" (chấm nghìn, không có ₫).
 export const groupDigits = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
+// Ô tiền: "1.500.000", "1500000", và cách gõ tắt "150k", "1tr5", "1,5tr". Không hiểu (số lẻ, số âm, chữ lạ) → null, không
+// tự bỏ ký tự: "2800k" từng bị lưu thành 2.800 ₫.
+export function parseVndText(text: string): number | null {
+  const t = text.toLowerCase().replace(/[\s₫đ]/g, "");
+  if (/^([1-9]\d{0,2}(\.\d{3})+|\d+)$/.test(t)) {
+    const plain = Number(t.replace(/\./g, ""));
+    return Number.isSafeInteger(plain) ? plain : null;
+  }
+  const m = /^([1-9]\d{0,2}(?:\.\d{3})+|\d+)(?:[.,](\d{1,2}))?(k|tr)(\d{1,3})?$/.exec(t);
+  if (!m || (m[2] && m[4])) return null;
+  const unit = m[3] === "k" ? 1_000 : 1_000_000;
+  const thousandths = Number((m[2] ?? m[4] ?? "").padEnd(3, "0"));
+  const value = Number(m[1].replace(/\./g, "")) * unit + (thousandths * unit) / 1_000;
+  return Number.isSafeInteger(value) ? value : null;
+}
+
 // Gợi ý khi mới gõ 1–3 chữ số: thêm 3, 4, 5 số 0, chỉ giữ mức không quá trần ("15" → 15.000, 150.000, 1.500.000).
 export function suggestAmounts(text: string, max: number): number[] {
   if (!/^\d{1,3}$/.test(text) || Number(text) === 0) return [];

@@ -3,9 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { CopyField } from "@/components/CopyField";
-import { downloadImage, ShareImageButton } from "@/components/ShareImageButton";
+import { copyText } from "@/components/CopyButton";
+import {
+  downloadImage,
+  ShareImageButton,
+  useCanShareImages,
+  useIsIos,
+} from "@/components/ShareImageButton";
 import { markSent } from "@/lib/actions/payments";
 import { formatVnd } from "@/lib/domain/money";
+import { accountReminder } from "@/lib/domain/reminders";
 
 export type DebtCardData = {
   toId: string;
@@ -44,6 +51,9 @@ export function DebtCard({
   const [open, setOpen] = useState(defaultOpen);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const ios = useIsIos();
+  const canShare = useCanShareImages();
+  const [reminded, setReminded] = useState(false);
   const verb = data.kind === "refund" ? "Hoàn lại cho" : "Trả tiền cho";
   const title = `${verb} ${data.toName}`;
   const headingId = `debt-${data.toId}-${data.kind}`;
@@ -140,27 +150,29 @@ export function DebtCard({
               />
               {/* Máy không gửi được ảnh thì chỉ còn một nút, tự rộng hết hàng. */}
               <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const image = await qrImage(data);
-                    if (image) downloadImage(image, qrFileName(data));
-                  }}
-                  className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-[1.5px] border-border-strong font-extrabold whitespace-nowrap"
-                >
-                  <svg
-                    aria-hidden="true"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
+                {ios ? null : (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const image = await qrImage(data);
+                      if (image) downloadImage(image, qrFileName(data));
+                    }}
+                    className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-[1.5px] border-border-strong font-extrabold whitespace-nowrap"
                   >
-                    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-                  </svg>
-                  Lưu ảnh QR
-                </button>
+                    <svg
+                      aria-hidden="true"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+                    </svg>
+                    Lưu ảnh QR
+                  </button>
+                )}
                 <ShareImageButton
                   getImage={() => qrImage(data)}
                   fileName={qrFileName(data)}
@@ -169,7 +181,18 @@ export function DebtCard({
               </div>
               <ol className="flex list-decimal flex-col gap-1 pl-6">
                 <li>
-                  Bấm <strong>Lưu ảnh QR</strong> (hoặc chạm giữ vào mã).
+                  {!ios ? (
+                    <>
+                      Bấm <strong>Lưu ảnh QR</strong> (hoặc chạm giữ vào mã).
+                    </>
+                  ) : canShare ? (
+                    <>
+                      Bấm <strong>Lưu / Gửi ảnh</strong> → <strong>Lưu hình ảnh</strong> (hoặc chụp
+                      màn hình).
+                    </>
+                  ) : (
+                    "Chạm giữ vào mã để lưu, hoặc chụp màn hình."
+                  )}
                 </li>
                 <li>
                   Mở app ngân hàng → <strong>Quét mã</strong> → chọn ảnh vừa lưu.
@@ -200,9 +223,23 @@ export function DebtCard({
           </dl>
         </>
       ) : (
-        <p className="rounded-input bg-surface-muted px-3 py-3">
-          {data.toName} chưa nhập tài khoản. Bạn có thể nhắc {data.toName}.
-        </p>
+        <div className="flex flex-col gap-1 rounded-input bg-surface-muted px-3 py-3">
+          <p>
+            {data.toName} chưa nhập tài khoản. Bạn có thể nhắc {data.toName}.
+          </p>
+          <button
+            type="button"
+            onClick={async () => {
+              const link = `${window.location.origin}/k/${slug}/tra-tien/tai-khoan`;
+              setReminded(
+                await copyText(accountReminder(data.toName, tripTitle, data.amountVnd, link)),
+              );
+            }}
+            className="min-h-11 self-start text-left font-extrabold text-primary-text underline"
+          >
+            {reminded ? "✓ Đã copy, dán vào Zalo" : `Copy tin nhắc ${data.toName}`}
+          </button>
+        </div>
       )}
 
       {error ? (

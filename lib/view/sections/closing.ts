@@ -53,7 +53,7 @@ export function closingNote(view: TripView): string | null {
 // S6 thẻ ghim (AC-06.2): ngày, chỗ (kèm giá), ai đi = mọi thành viên (kể cả người vào sau khi chốt).
 export function pinnedSummary(view: TripView): {
   dateLabel: string;
-  place: { name: string; pricePerNightVnd: number | null } | null;
+  place: { name: string; pricePerNightVnd: number | null; url: string | null } | null;
   memberIds: string[];
 } | null {
   const closed = view.trip.closed;
@@ -62,7 +62,9 @@ export function pinnedSummary(view: TripView): {
   const place = view.placeOptions.find((o) => o.id === closed.placeOptionId);
   return {
     dateLabel: date?.label ?? "",
-    place: place ? { name: place.name, pricePerNightVnd: place.pricePerNightVnd } : null,
+    place: place
+      ? { name: place.name, pricePerNightVnd: place.pricePerNightVnd, url: place.url }
+      : null,
     memberIds: view.members.map((m) => m.id),
   };
 }

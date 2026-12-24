@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { createTrip, updateTrip } from "@/lib/actions/trip";
 import { AmountSuggestions } from "@/components/AmountSuggestions";
-import { groupDigits } from "@/lib/domain/money";
+import { groupDigits, parseVndText } from "@/lib/domain/money";
 import { Calendar, summarizeRanges, toRanges } from "@/components/Calendar";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useHydrated } from "@/components/useHydrated";
@@ -51,6 +51,7 @@ export function CreateTripForm({
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [pending, startTransition] = useTransition();
+  const busy = useRef(false); // chạm đúp: lần hai không được tạo thêm kèo
   const ready = useHydrated();
   const ranges = toRanges(days);
 
@@ -63,21 +64,38 @@ export function CreateTripForm({
     });
 
   const submit = () => {
+    if (busy.current) return;
     setError(null);
     setFieldErrors({});
+    const unnamed = places.some((p) => !p.name.trim() && (p.price.trim() || p.url.trim()));
+    const badPrice = places.some((p) => p.price.trim() && parseVndText(p.price) === null);
+    if (unnamed || badPrice) {
+      setFieldErrors({
+        places: [
+          unnamed
+            ? "Có chỗ đã nhập giá hoặc link mà chưa có tên"
+            : "Giá mỗi đêm chưa đúng, nhập như 2.800.000",
+        ],
+      });
+      setEditingPlaces(true);
+      setError("Kiểm tra lại các ô được đánh dấu nhé.");
+      return;
+    }
     const filled = places.filter((p) => p.name.trim());
     const placeInput = filled.map((p) => ({
       ...(p.id ? { id: p.id } : {}),
       name: p.name,
-      pricePerNightVnd: Number(p.price.replace(/\D/g, "")) || null, // bỏ trống hoặc toàn số 0 = chưa có giá
+      pricePerNightVnd: parseVndText(p.price) || null, // bỏ trống hoặc toàn số 0 = chưa có giá
       url: p.url.trim() ? p.url.trim() : null,
     }));
+    busy.current = true;
     startTransition(async () => {
       const result = await (
         edit
           ? updateTrip({ slug: edit.slug, title, dateRanges: ranges, places: placeInput })
           : createTrip({ title, creatorName: name, dateRanges: ranges, places: placeInput })
       ).catch(() => null);
+      busy.current = false;
       if (!result) {
         setError(
           edit
@@ -200,9 +218,14 @@ export function CreateTripForm({
                   )
                 }
                 onBlur={() => {
-                  // Toàn số 0 = chưa có giá: xóa trắng cho khỏi tưởng đã nhập.
-                  if (/^[0.\s]+$/.test(place.price))
-                    setPlaces((ps) => ps.map((p, j) => (j === i ? { ...p, price: "" } : p)));
+                  // Hiện đúng số sẽ lưu ("2800k" → 2.800.000). Toàn số 0 = chưa có giá: xóa trắng cho khỏi tưởng đã nhập.
+                  const value = parseVndText(place.price);
+                  if (value !== null)
+                    setPlaces((ps) =>
+                      ps.map((p, j) =>
+                        j === i ? { ...p, price: value ? groupDigits(String(value)) : "" } : p,
+                      ),
+                    );
                 }}
               />
               <AmountSuggestions

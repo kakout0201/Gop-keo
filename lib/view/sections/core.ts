@@ -102,7 +102,7 @@ export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
           : null;
       })
       .filter((x) => x !== null)
-      .slice(0, 30),
+      .slice(0, 100),
   };
 }
 
@@ -132,7 +132,16 @@ function toActivityEvent(e: EventRow): ActivityEvent | null {
       const snap = isRecord(p.after) ? p.after : isRecord(p.before) ? p.before : null;
       if (!snap || typeof snap.title !== "string" || typeof snap.amountVnd !== "number")
         return null;
-      return { kind: e.kind, actorId, payload: { title: snap.title, amountVnd: snap.amountVnd } };
+      const before = isRecord(p.before) ? p.before.amountVnd : undefined;
+      return {
+        kind: e.kind,
+        actorId,
+        payload: {
+          title: snap.title,
+          amountVnd: snap.amountVnd,
+          ...(typeof before === "number" ? { beforeVnd: before } : {}),
+        },
+      };
     }
     case "payment_recorded":
     case "payment_voided":

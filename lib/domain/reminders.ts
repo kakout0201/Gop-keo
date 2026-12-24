@@ -33,6 +33,16 @@ export function individualReminders(r: DebtReminder): { name: string; text: stri
   }));
 }
 
+// S10: người được nhận tiền chưa nhập tài khoản nên chưa có mã QR; người trả nhắc họ.
+export function accountReminder(
+  toName: string,
+  tripTitle: string,
+  amountVnd: number,
+  link: string,
+): string {
+  return `${toName} ơi, kèo ${tripTitle} mình cần chuyển cho bạn ${formatVnd(amountVnd)}. Bạn nhập tài khoản nhận tiền ở đây để mình quét mã QR nhé: ${link}`;
+}
+
 // Màn S2, S3 (không phải màn tiền): giọng bạn bè; mẫu "Lịch sự" không dùng "nè/nha".
 export type InviteStyle = "fun" | "polite" | "short";
 

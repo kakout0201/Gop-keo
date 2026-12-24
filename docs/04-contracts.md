@@ -108,7 +108,7 @@ type TripView = {
   };
   accounts: Record<string, PayoutAccountView>;  // [Q4] chỉ có khi viewer.memberId != null;
                                                 // chỉ chứa người nhận trong me.toPay
-  activity: { id: number; kind: string; actorId: string | null; text: string; createdAt: string }[]; // 30 dòng mới nhất
+  activity: { id: number; kind: string; actorId: string | null; text: string; createdAt: string }[]; // 100 dòng mới nhất
   // gồm cả "Hùng vừa lưu tài khoản nhận tiền (MB Bank)", "Hùng báo chưa nhận được 870.000 ₫ từ Khoa"
 };
 

@@ -222,8 +222,8 @@ test.describe("@slice04 chi tiêu", () => {
     await expect(
       mai.page.getByText(/Tuấn vừa sửa khoản Bia \(\d{2}:\d{2}\): chia 3 người → chia 2 người\./),
     ).toBeVisible();
-    await expect(mai.page.getByText("Phải trả trước đây")).toBeVisible();
-    await expect(mai.page.getByText("Phải trả bây giờ")).toBeVisible();
+    await expect(mai.page.getByText("Trước thay đổi này")).toBeVisible();
+    await expect(mai.page.getByText("Bây giờ bạn trả")).toBeVisible();
     await expect(mai.page.getByText("Hùng, Tuấn: mỗi người trả thêm 100.000 ₫.")).toBeVisible();
     // Chưa có thanh toán → không có phần "được hoàn lại" (slice 05).
     await expect(mai.page.getByText("Bạn được hoàn lại")).toHaveCount(0);

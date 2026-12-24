@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { createExpense, deleteExpense, updateExpense } from "@/lib/actions/expenses";
 import { CATEGORIES, CATEGORY_LABEL, toCategory, type Category } from "@/lib/domain/categories";
-import { formatVnd, groupDigits } from "@/lib/domain/money";
+import { formatVnd, groupDigits, parseVndText } from "@/lib/domain/money";
 import { splitWithFixed } from "@/lib/domain/split";
 import { joinNames } from "@/lib/view/expense-text";
 import { AmountSuggestions } from "@/components/AmountSuggestions";
@@ -30,15 +30,13 @@ type FieldErrors = { amount?: string; title?: string; split?: string };
 const MIN_VND = 1_000;
 const MAX_VND = 500_000_000;
 
-// Ô số tiền: chỉ chữ số và dấu chấm nghìn. Có dấu phẩy hoặc nhóm sau dấu chấm không đủ 3 số → số lẻ.
+// Ô số tiền: chữ số, dấu chấm nghìn, hoặc gõ tắt "150k" (parseVndText).
 function parseAmount(text: string): { value: number | null; error?: string } {
   const trimmed = text.replace(/\s/g, "");
   if (trimmed === "") return { value: null, error: "Nhập số tiền" };
-  if (/[,]/.test(trimmed) || !/^\d{1,3}(\.\d{3})*$|^\d+$/.test(trimmed)) {
-    return { value: null, error: "Số tiền là số nguyên đồng, không có số lẻ" };
-  }
-  const value = Number(trimmed.replace(/\./g, ""));
-  if (!Number.isSafeInteger(value)) return { value: null, error: "Số tiền không hợp lệ" };
+  const value = parseVndText(trimmed);
+  if (value === null)
+    return { value: null, error: "Nhập số nguyên đồng, ví dụ 150.000, 150k hoặc 1tr5" };
   if (value < MIN_VND) return { value, error: `Số tiền tối thiểu ${formatVnd(MIN_VND)}` };
   if (value > MAX_VND) return { value, error: `Số tiền tối đa ${formatVnd(MAX_VND)}` };
   return { value };
@@ -88,6 +86,7 @@ export function ExpenseForm({
   // id riêng mỗi form: Next giữ trang trước (ẩn) trong DOM, id cố định làm nhãn trỏ nhầm sang form ẩn.
   const uid = useId();
   const [pending, startTransition] = useTransition();
+  const busy = useRef(false); // chạm đúp: lần hai không được ghi thêm một khoản
 
   const amount = parseAmount(amountText);
   const split = members.filter((m) => chosen.has(m.id));
@@ -179,6 +178,7 @@ export function ExpenseForm({
   }
 
   const save = () => {
+    if (busy.current) return;
     const next: FieldErrors = {};
     if (amount.error) next.amount = amount.error;
     if (title.trim() === "") next.title = "Nhập khoản này cho việc gì";
@@ -202,6 +202,7 @@ export function ExpenseForm({
         ),
       ],
     };
+    busy.current = true;
     startTransition(async () => {
       let result;
       try {
@@ -211,6 +212,8 @@ export function ExpenseForm({
       } catch {
         setBanner("Mất kết nối, chưa lưu được. Bạn thử lại nhé.");
         return;
+      } finally {
+        busy.current = false;
       }
       if (!result.ok) {
         if (result.error.code === "STALE") loadCurrent(result.error.details?.current);
@@ -287,6 +290,9 @@ export function ExpenseForm({
             autoComplete="off"
             value={amountText}
             onChange={(e) => onAmount(e.target.value)}
+            onBlur={() => {
+              if (amount.value) setAmountText(groupDigits(String(amount.value))); // "150k" → 150.000
+            }}
             aria-invalid={errors.amount ? true : undefined}
             aria-describedby={errors.amount ? `${uid}expense-amount-error` : undefined}
             placeholder="0"

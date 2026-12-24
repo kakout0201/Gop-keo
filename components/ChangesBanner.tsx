@@ -74,16 +74,23 @@ export function ChangesBanner({
       {oweChanged || banner.myPaidVnd > 0 || banner.refund || banner.extraToPayVnd ? (
         <div className="flex flex-col gap-2 rounded-card border-2 border-primary-line bg-surface px-4 py-3">
           <h2 className="font-extrabold">Thay đổi với bạn</h2>
-          {oweChanged ? (
+          {oweChanged && banner.myOweBeforeVnd === 0 ? (
+            <p className="flex justify-between gap-3">
+              <span>Bạn cần trả</span>
+              <span className="font-extrabold whitespace-nowrap tabular-nums">
+                {formatVnd(banner.myOweNowVnd)}
+              </span>
+            </p>
+          ) : oweChanged ? (
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-input bg-background px-3 py-2">
-                <p className="text-caption text-text-muted">Phải trả trước đây</p>
+                <p className="text-caption text-text-muted">Trước thay đổi này</p>
                 <p className="font-extrabold text-text-muted tabular-nums line-through">
                   {formatVnd(banner.myOweBeforeVnd)}
                 </p>
               </div>
               <div className="rounded-input bg-background px-3 py-2">
-                <p className="text-caption text-text-muted">Phải trả bây giờ</p>
+                <p className="text-caption text-text-muted">Bây giờ bạn trả</p>
                 <p className="font-extrabold tabular-nums">{formatVnd(banner.myOweNowVnd)}</p>
               </div>
             </div>

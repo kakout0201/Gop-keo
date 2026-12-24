@@ -21,6 +21,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-01.7** Given giá chỗ để trống, "0" hay "000", Then tạo được kèo và không màn nào hiện "0 ₫/đêm"; giá từ 1 đến
   999 → báo "Giá chỗ ở tối thiểu 1.000 ₫". Gõ toàn số 0 rồi rời ô thì ô tự xóa trắng. Ô giá có gợi ý số tiền như AC-09.9.
 - **AC-01.8** Given trang chưa chạy xong JS, Then nút "Tạo kèo" / "Lưu thay đổi" khóa.
+- **AC-01.9** Given giá "2800k" hay "2tr8", Then ô tự đổi thành 2.800.000; giá không đọc được, hoặc chỗ có giá/link mà chưa có
+  tên → báo lỗi, không lưu nhầm và không âm thầm bỏ chỗ. Bấm "Tạo kèo" hai lần liền chỉ tạo một kèo.
 
 ### US-02 Chia sẻ link
 - **AC-02.1** Given vừa tạo kèo, When ở S2, Then thấy tin mời "Hùng rủ đi Vũng Tàu 2N1Đ nè! Chạm link chọn
@@ -86,6 +88,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-06.2** When bấm "Chốt kèo" ở S5, Then mọi máy thấy thẻ ghim "Đã chốt · T7–CN 21–22/11 · Homestay
   Biển Xanh · 7 người đi" ở đầu tab Kèo và không vote được nữa.
 - **AC-06.3** Given tôi không phải người tạo, Then không thấy nút "Chốt kèo"; gọi thẳng action → `FORBIDDEN`.
+- **AC-06.4** Given chỗ đã chốt có link, Then thẻ ghim S6 vẫn có "Xem chỗ ({tên miền})".
 
 ### US-07 Mở lại vote [Q7]
 - **AC-07.1** Given kèo đã chốt, When người tạo bấm "Mở lại vote" và xác nhận, Then thẻ ghim mất, phiếu cũ
@@ -118,6 +121,9 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   "Số riêng của Tuấn: 200.000 ₫ → không có".
 - **AC-09.10 [R16, v1.2]** S7 có 4 chip "Phân loại (không bắt buộc)"; chọn được một, chạm lại là bỏ chọn; không chọn vẫn lưu
   được. Khoản có phân loại thì S8 hiện nhãn cạnh tên khoản.
+- **AC-09.11** Ô tiền nhận gõ tắt "150k", "1tr5", "1,5tr" và đổi thành số đầy đủ khi rời ô; không đọc được thì báo "Nhập số nguyên
+  đồng, ví dụ 150.000, 150k hoặc 1tr5".
+- **AC-09.12** When bấm "Lưu khoản chi" nhiều lần liền, Then chỉ có một khoản.
 
 ### US-10 Bảng chi tiêu
 - **AC-10.1** Given 3 khoản dữ liệu mẫu, Then S8 hiện "Chi tiêu · 3 khoản · 5.850.000 ₫", từng khoản
@@ -126,12 +132,14 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   Khoa nợ 870.000 ₫.
 - **AC-10.2** Given khoản chia lẻ, Then dòng khoản ghi rõ phần khác ("86.000 ₫/người, Tuấn 84.000 ₫").
 - **AC-10.3** Given chưa có khoản nào, Then "Chưa có khoản chi nào" + nút "Thêm khoản chi".
+- **AC-10.4** "Hoạt động" gom theo ngày ("Hôm nay", "Hôm qua", "T7 21/11"), hiện 5 dòng mới nhất; bấm "Xem n hoạt động trước đó" để
+  mở phần còn lại (tối đa 100 dòng). Sửa số tiền thì ghi rõ "600.000 ₫ → 700.000 ₫".
 
 ### US-11 Sửa / xóa khoản chi
 - **AC-11.1 [Q3]** Given Bia do Tuấn ghi và trả, Then Tuấn và Hùng (người tạo) thấy nút sửa; Mai không thấy.
 - **AC-11.2** Given Bia đang chia 6 (có Mai), When Tuấn sửa thành chia 5 (bỏ Mai) lúc 21:12, Then số dư mọi
   người tính lại; Mai mở tab Chi tiêu thấy banner "Tuấn vừa sửa khoản Bia (21:12): chia 6 người → chia 5 người.
-  Bạn không còn bị tính tiền bia.", "Phải trả trước đây 850.000 ₫ / Phải trả bây giờ 750.000 ₫", và
+  Bạn không còn bị tính tiền bia.", "Trước thay đổi này 850.000 ₫ / Bây giờ bạn trả 750.000 ₫", và
   "Thay đổi với người khác: Hùng, Linh, Tuấn, Nam, Khoa: mỗi người trả thêm 20.000 ₫. Thảo không thay đổi."
 - **AC-11.3** When Mai bấm "Đã hiểu", Then banner mất trên mọi máy của Mai và chấm đỏ tab Chi tiêu tắt.
 - **AC-11.4** Given khoản Bia đã sửa, Then dòng khoản có nhãn "Đã sửa" và "Lịch sử" hiện từng lần sửa
@@ -144,6 +152,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   khi Khoa ở tab khác; Linh (người ghi) không thấy banner này; người không bị tính không thấy.
 - **AC-11.8** Given banner chỉ có khoản mới thêm, Then không có khối "Thay đổi với người khác"; có cả khoản sửa thì khối
   này chỉ tính phần của khoản sửa/xóa. Khoản mới thêm rồi bị sửa/xóa trước khi tôi bấm "Đã hiểu" cũng không tính.
+- **AC-11.10** Given trước đó tôi không nợ ai, Then khối "Thay đổi với bạn" chỉ ghi "Bạn cần trả 150.000 ₫", không có ô "0 ₫".
 - **AC-11.6** When xóa một khoản (xác nhận), Then khoản biến mất khỏi danh sách và số dư, vẫn còn trong
   hoạt động "Hùng đã xóa khoản …".
 
@@ -162,6 +171,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-12.3** Given máy chưa chọn tên, Then không có số TK nào trong HTML/JSON trả về (kiểm bằng xem nguồn).
 - **AC-12.4** When Hùng bấm "Xóa tài khoản", Then người nợ Hùng thấy "Hùng chưa nhập tài khoản. Bạn có thể
   nhắc Hùng." thay cho QR.
+- **AC-12.9** Given người nhận chưa nhập tài khoản, Then thẻ S10 có "Copy tin nhắc Hùng"; tin có số tiền và link mở thẳng màn nhập.
 - **AC-12.7** Given máy gắn vào tên có sẵn chưa đủ 24 giờ, Then S9 không cho lưu/xóa (xem AC-23.1).
 - **AC-12.5** Given Hùng mở kèo khác trên cùng máy, When vào S9, Then ngân hàng/số TK/tên được điền sẵn
   (nhớ trên máy), vẫn phải bấm "Lưu tài khoản".
@@ -301,6 +311,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   người rủ, trạng thái; không có số tiền, số TK, tên khoản chi, tên chỗ. Slug không tồn tại → ảnh 404.
 - **AC-28.2** Given máy chia sẻ được tệp, Then có nút "Gửi ảnh" gửi đúng PNG; đóng bảng chia sẻ thì không có câu lỗi và không
   tự tải ảnh. Máy không hỗ trợ thì không có nút, "Lưu ảnh" như cũ.
+- **AC-28.3** Trên iPhone/iPad không có nút tải ảnh (Zalo báo "Không tìm thấy ứng dụng"), chỉ có "Lưu / Gửi ảnh" mở bảng chia sẻ, hướng dẫn
+  ghi "chọn Lưu hình ảnh". Không mở được thì nút đổi thành "Chưa mở được, bấm lại". Máy không chia sẻ được: chạm giữ hoặc chụp màn hình.
 
 ### US-29 Ghim ghi chú và album ảnh [R17, v1.2]
 - **AC-29.1** Given kèo đã chốt và tôi đã chọn tên, Then thẻ ghim S6 có nút "+ Ghi chú / Link ảnh"; đã có nội dung thì nút là

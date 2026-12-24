@@ -114,6 +114,7 @@ ngân hàng, không chat, không đặt phòng/bản đồ, không ngoại tệ/
 - Chi tiêu ghi được cả khi chưa chốt.
 
 ### R3. Chia một khoản chi (Q1)
+Ô tiền nhận cả gõ tắt "150k", "1tr5", "1,5tr".
 Chia đều cho n người được chọn (1 ≤ n ≤ 20). Khoản chi 1.000 ₫ – 500.000.000 ₫.
 1. Nếu số tiền chia hết cho n: mỗi người = số tiền / n.
 2. Nếu không: mỗi người = số tiền / n **làm tròn đến 1.000 ₫** (từ 500 trở lên làm tròn lên); **người trả**
@@ -250,7 +251,8 @@ Vì ai cũng chọn được tên người khác (Q5), kẻ xấu có thể ch�
 | Đánh dấu "đã nhận" **[Q13]** | Người được nợ trên dòng đó (hoàn tác: người đã đánh dấu) |
 | "Chưa nhận được" (hủy lần đánh dấu `sent`) | Người được nợ trên dòng đó |
 | Xem trước / copy tin nhắc | Người được nợ (tin đòi tiền), ai trong kèo (tin nhắc vote) |
-Mọi thay đổi chi tiêu và tiền ghi vào **hoạt động** của kèo (ai, lúc nào, trước/sau), ai cũng xem được.
+Mọi thay đổi chi tiêu và tiền ghi vào **hoạt động** của kèo (ai, lúc nào, trước/sau), ai cũng xem được. Danh sách gom theo ngày, mở
+sẵn 5 dòng mới nhất.
 
 ### R10. Thông báo trong trang (không gửi ra ngoài)
 - Toast hiện ngay dưới phần tiêu đề (AC-02.7). Toast sau khi lưu: "Đã lưu vote của Tuấn!" (chỉ phiếu đầu ngay sau khi chọn tên; vote thường chỉ hiện "Đang lưu…" cạnh
@@ -259,7 +261,7 @@ Mọi thay đổi chi tiêu và tiền ghi vào **hoạt động** của kèo (a
   (phần tôi phải trả, hoặc số tôi được nhận vì tôi là người trả) kể từ lần tôi bấm "Đã hiểu" gần nhất. Gồm: ai làm,
   lúc nào, khoản nào, phần của tôi trước/sau, đã chuyển bao nhiêu, được hoàn/còn phải trả, thay đổi với người khác (chỉ
   tính khoản **sửa/xóa**, khoản mới thêm không tính).
-  Nhiều thay đổi thì liệt kê từng dòng, mới nhất trên cùng. Khoản mới: "Linh vừa thêm khoản Cà phê 140.000 ₫ (20:05):
+  Trước đó không nợ thì chỉ ghi "Bạn cần trả {x}", không ghi "trước … 0 ₫". Nhiều thay đổi thì liệt kê từng dòng, mới nhất trên cùng. Khoản mới: "Linh vừa thêm khoản Cà phê 140.000 ₫ (20:05):
   phần của bạn 20.000 ₫." Khoản do chính tôi thêm/sửa không vào banner của tôi.
 - **Chấm đỏ** (chỉ trên tab **khác** tab đang mở, E3):
   - Kèo: kèo chưa chốt, tôi đã chọn tên và chưa vote.
@@ -279,6 +281,7 @@ Màn tiền không dùng "nè/nha".
 | Đòi tiền · cả nhóm · ngắn gọn | Kèo {kèo}, còn chờ chuyển cho {tôi}: {A} {x}, {B} {y}. Mã QR có sẵn số tiền: {link} |
 | Đòi tiền · riêng · nhẹ nhàng (P21) | {A} ơi, kèo {kèo} bạn còn {x} chuyển cho {tôi} giúp mình nhé. Mở link để quét mã QR: {link} |
 | Đòi tiền · riêng · ngắn gọn | {A}: kèo {kèo}, bạn còn {x} chuyển cho {tôi}. Mã QR có sẵn số tiền: {link} |
+| Nhắc nhập tài khoản (S10) | {A} ơi, kèo {kèo} mình cần chuyển cho bạn {x}. Bạn nhập tài khoản nhận tiền ở đây để mình quét mã QR nhé: {link} |
 | Hoàn lại (người nhận thừa nhắc người phải hoàn) | Dùng mẫu đòi tiền, thay "chuyển cho" bằng "hoàn lại cho" |
 Tin sửa được trước khi copy; sửa không lưu lại. Tin mời (S2) luôn được gửi kèm link kèo (AC-02.5). Copy xong: "Đã copy. Mở Zalo và dán vào nhóm."
 Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điều hành (Web Share); không có thì "Copy tin mời gửi Zalo".
@@ -314,7 +317,8 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
   khoản, khoản nợ, khoản chi, tên hay giá chỗ ở. Số tiền hay số TK người dùng tự gõ vào tên kèo,
   tên người cũng bị che thành "…". Chữ ngoài font (emoji) bị bỏ, không gọi dịch vụ ngoài.
 - S10 (mã QR) và ảnh tổng kết: máy hỗ trợ chia sẻ tệp thì có thêm nút "Gửi ảnh"; "Lưu ảnh" và chạm giữ giữ nguyên. Người
-  dùng đóng bảng chia sẻ thì không báo gì; chia sẻ lỗi thì tự lưu ảnh. Hai nút lưu
+  dùng đóng bảng chia sẻ thì không báo gì; chia sẻ lỗi thì tự lưu ảnh. **iPhone/iPad** chỉ có một nút "Lưu / Gửi ảnh" (bảng chia sẻ có
+  "Lưu hình ảnh"), vì Zalo trên iOS không tải tệp được. Hai nút lưu
   và gửi nằm cùng một hàng; không có nút gửi thì nút lưu rộng hết hàng.
 
 ### R16. Phân loại khoản chi (v1.2)

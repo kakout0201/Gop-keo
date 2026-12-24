@@ -38,6 +38,16 @@ export function PinnedSummary({ view }: { view: TripView }) {
             : ""}
         </p>
       ) : null}
+      {pinned.place?.url ? (
+        <a
+          href={pinned.place.url}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          className="flex min-h-11 items-center self-start font-bold text-primary-text underline"
+        >
+          Xem chỗ ({new URL(pinned.place.url).hostname})
+        </a>
+      ) : null}
       <div className="flex items-center gap-2">
         <AvatarStack members={goers} size={30} />
         <span className="shrink-0 text-caption text-text-muted">{goers.length} người đi</span>

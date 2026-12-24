@@ -31,6 +31,7 @@ export default async function PlanPage({ params }: PageProps<"/k/[slug]/lich-tri
         slug={slug}
         tripTitle={view.trip.title}
         days={view.plan}
+        planUrl={view.planUrl}
         members={view.members.map((m) => ({ id: m.id, name: m.name }))}
         canEdit={view.viewer.memberId !== null}
       />

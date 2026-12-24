@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { planDays, planText, tripCountdown, type PlanItem } from "@/lib/domain/plan";
+import {
+  firstLink,
+  parsePlanLines,
+  planDays,
+  planText,
+  tripCountdown,
+  type PlanItem,
+} from "@/lib/domain/plan";
 
 const item = (over: Partial<PlanItem>): PlanItem => ({
   id: "x",
@@ -91,3 +98,84 @@ describe("planText", () => {
     );
   });
 });
+
+describe("parsePlanLines (US-35)", () => {
+  const one = (line: string) => {
+    const [item] = parsePlanLines(line, true);
+    return [item.time, item.title];
+  };
+  it.each([
+    ["7:30 Ăn sáng", "07:30", "Ăn sáng"],
+    ["07:30 - Ăn sáng", "07:30", "Ăn sáng"],
+    ["7h Ăn sáng", "07:00", "Ăn sáng"],
+    ["7H30: Ăn sáng", "07:30", "Ăn sáng"],
+    ["7g30 Ăn sáng", "07:30", "Ăn sáng"],
+    ["7 giờ Ăn sáng", "07:00", "Ăn sáng"],
+    ["7 giờ 30 phút, Ăn sáng", "07:30", "Ăn sáng"],
+    ["- 9h sáng đi tắm biển", "09:00", "đi tắm biển"],
+    ["2h chiều tập trung", "14:00", "tập trung"],
+    ["6 giờ tối ăn lẩu", "18:00", "ăn lẩu"],
+    ["12h trưa về", "12:00", "về"],
+    ["1h trưa ngủ", "13:00", "ngủ"],
+    ["10h đêm nhậu", "22:00", "nhậu"],
+    ["12h đêm đón giao thừa", "00:00", "đón giao thừa"],
+    ["1h đêm lên xe", "01:00", "lên xe"],
+    ["0:15 Lên xe", "00:15", "Lên xe"],
+    ["1. 8h Ăn phở", "08:00", "Ăn phở"],
+    ["7h rưỡi ăn sáng", "07:30", "ăn sáng"],
+    ["7h30 phút ăn sáng", "07:30", "ăn sáng"],
+    ["7h30' Ăn sáng", "07:30", "Ăn sáng"],
+    ["7h pha cà phê", "07:00", "pha cà phê"],
+    ["12h tối ngủ", "00:00", "ngủ"],
+    ["⏰ 7h Ăn sáng", "07:00", "Ăn sáng"],
+    ["7h30\tĂn sáng\tNhà Chung", "07:30", "Ăn sáng Nhà Chung"],
+    ["2h chiều tắm biển".normalize("NFD"), "14:00", "tắm biển"],
+    ["7h30-9 Tham quan", "07:30", "7h30-9 Tham quan"],
+    ["7h → 9h ăn", "07:00", "7h → 9h ăn"],
+    ["7h~9h ăn", "07:00", "7h~9h ăn"],
+    // Có giờ kết thúc: giữ cả dòng để không mất chữ.
+    ["7h - 9h Tham quan", "07:00", "7h - 9h Tham quan"],
+    ["14:00-15:30 Nghỉ", "14:00", "14:00-15:30 Nghỉ"],
+  ])("%s", (line, time, title) => expect(one(line)).toEqual([time, title]));
+
+  it.each([
+    "Chụp hình ở hải đăng",
+    "2 người đi chợ",
+    "10g cà phê",
+    "7 hộp sữa",
+    "25h Ăn",
+    "7:75 Ăn",
+    "3 giờ30x",
+    "Ăn lúc 7h",
+    "8h kém 15 xuất phát",
+    "7:30 PM ăn tối",
+    "7h 30 người tập trung",
+    "🏖️ Tắm biển",
+    "7h",
+    "500.000 tiền cọc",
+  ])("không chắc là giờ đầu dòng thì để nguyên: %s", (line) =>
+    expect(one(line)).toEqual([null, line]),
+  );
+
+  it("mỗi dòng một việc, bỏ dòng trống và dấu đầu dòng; việc chuẩn bị không tách giờ", () => {
+    expect(
+      parsePlanLines(" • Đặt phòng \r\n\n  \n---\n\u200b\n* Thuê xe\n✓ Mang loa", false),
+    ).toEqual([
+      { time: null, title: "Đặt phòng" },
+      { time: null, title: "Thuê xe" },
+      { time: null, title: "Mang loa" },
+    ]);
+    expect(parsePlanLines("7h Gọi xe", false)).toEqual([{ time: null, title: "7h Gọi xe" }]);
+    expect(parsePlanLines(" \n ", true)).toEqual([]);
+  });
+});
+
+it.each([
+  ["Xem nè! https://vt.tiktok.com/abc/ #vungtau", "https://vt.tiktok.com/abc/"],
+  ["Link: https://a.vn/x, hay lắm", "https://a.vn/x"],
+  ["(https://a.vn/x)", "https://a.vn/x"],
+  ["https://vi.wikipedia.org/wiki/Hue_(TP)", "https://vi.wikipedia.org/wiki/Hue_(TP)"],
+  ["Https://a.vn/X", "https://a.vn/X"],
+  ["a.vn", "a.vn"],
+  ["", ""],
+])("firstLink (US-34): %s", (text, link) => expect(firstLink(text)).toBe(link));

@@ -12,11 +12,13 @@ import {
 } from "react";
 import { deletePlanItem, savePlanItem, setPlanItemDone } from "@/lib/actions/plan";
 import type { ActionResult } from "@/lib/actions/result";
-import { planText, type PlanDay, type PlanItem } from "@/lib/domain/plan";
+import { MAX_PLAN_TITLE, planText, type PlanDay, type PlanItem } from "@/lib/domain/plan";
 import { safeHost } from "@/lib/view/safe-host";
 import { BottomSheet } from "@/components/BottomSheet";
 import { Chip } from "@/components/Chip";
 import { copyText } from "@/components/CopyButton";
+import { PlanBulkForm } from "@/components/PlanBulkForm";
+import { PlanLink } from "@/components/PlanLink";
 import { Toast } from "@/components/Toast";
 import { useHydrated } from "@/components/useHydrated";
 
@@ -29,21 +31,29 @@ export function PlanBoard({
   slug,
   tripTitle,
   days,
+  planUrl,
   members,
   canEdit,
 }: {
   slug: string;
   tripTitle: string;
   days: PlanDay[];
+  planUrl: string | null;
   members: Member[];
   canEdit: boolean;
 }) {
   const ready = useHydrated();
   const uid = useId();
-  const [editing, setEditing] = useState<{ dayNo: number; itemId: string | null } | null>(null);
+  const [editing, setEditing] = useState<{
+    dayNo: number;
+    itemId: string | null;
+    bulk?: string; // đang ghi nhiều việc một lúc: chữ đã gõ ở form một việc
+  } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   // Đang lưu thì không cho đóng: chạm đúp không thêm mục nữa, lỗi lưu không bị giấu, form mở sau không bị đóng theo.
   const busyRef = useRef(false);
+  // Chữ đang ghi dở ở form nhiều việc: lỡ chạm ra ngoài hay bấm Back thì mở lại vẫn còn.
+  const draftRef = useRef("");
   const close = () => {
     if (!busyRef.current) setEditing(null);
   };
@@ -64,6 +74,7 @@ export function PlanBoard({
 
   return (
     <>
+      <PlanLink slug={slug} url={planUrl} canEdit={canEdit} />
       {items.length === 0 ? (
         <p className="rounded-card border border-dashed border-border-strong px-4 py-4 text-text-muted">
           Chưa có gì trong lịch trình. Mỗi người thêm một việc: mấy giờ đi, ăn ở đâu, ai mang loa.
@@ -85,7 +96,13 @@ export function PlanBoard({
                 type="button"
                 disabled={!ready}
                 aria-label={`Thêm vào ${day.label}`}
-                onClick={() => setEditing({ dayNo: day.dayNo, itemId: null })}
+                onClick={() =>
+                  setEditing({
+                    dayNo: day.dayNo,
+                    itemId: null,
+                    bulk: draftRef.current || undefined,
+                  })
+                }
                 className="min-h-11 shrink-0 font-bold whitespace-nowrap text-primary-text underline"
               >
                 + Thêm
@@ -123,7 +140,17 @@ export function PlanBoard({
         <h2 id={`${uid}form`} className="text-title font-extrabold">
           {editing?.itemId ? "Sửa lịch trình" : "Thêm vào lịch trình"}
         </h2>
-        {editing ? (
+        {editing?.bulk !== undefined ? (
+          <PlanBulkForm
+            slug={slug}
+            dayNo={editing.dayNo}
+            text={editing.bulk}
+            days={days}
+            busyRef={busyRef}
+            draftRef={draftRef}
+            onClose={close}
+          />
+        ) : editing ? (
           <PlanForm
             key={editing.itemId ?? "new"}
             slug={slug}
@@ -133,6 +160,10 @@ export function PlanBoard({
             days={days}
             members={members}
             busyRef={busyRef}
+            onBulk={(dayNo, bulk) => {
+              draftRef.current = bulk;
+              setEditing({ dayNo, itemId: null, bulk });
+            }}
             onClose={close}
           />
         ) : null}
@@ -228,6 +259,7 @@ function PlanForm({
   days,
   members,
   busyRef,
+  onBulk,
   onClose,
 }: {
   slug: string;
@@ -237,6 +269,7 @@ function PlanForm({
   days: PlanDay[];
   members: Member[];
   busyRef: RefObject<boolean>;
+  onBulk: (dayNo: number, text: string) => void;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -325,12 +358,22 @@ function PlanForm({
         <input
           {...field("title")}
           value={title}
-          maxLength={80}
+          maxLength={MAX_PLAN_TITLE}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={dayNo === 0 ? "VD: Mang loa, thuê xe máy" : "VD: Ăn bánh căn Nhà Chung"}
           className={`${inputClass(errors.title)} h-[52px]`}
         />
         {errorText("title")}
+        {itemId || note || url || assigneeId ? null : ( // form kia không có các ô này, sang đó là mất chữ
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => onBulk(dayNo, `${dayNo === 0 ? "" : time} ${title}`.trim())}
+            className="min-h-11 self-start text-left font-bold text-primary-text underline"
+          >
+            Có nhiều việc? Ghi một lúc
+          </button>
+        )}
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 font-extrabold">Ngày nào</legend>

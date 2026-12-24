@@ -78,6 +78,7 @@ type TripView = {
           closed?: { dateOptionId: string; placeOptionId: string | null; closedAt: string };
           pinnedNote: string | null; pinnedNoteBy: string | null; photoAlbumUrl: string | null;   // v1.2 (R17)
           countdown: string | null };   // v1.3 (R18): "Còn 5 ngày", "Ngày 2/3"; null = chưa chốt / đã đi xong
+  planUrl: string | null;   // v1.4 (US-34)
   plan: { dayNo: number; label: string; isToday: boolean; items: PlanItem[] }[];   // v1.3 (R18): 0 = "Chuẩn bị", rồi từng ngày
   viewer: { memberId: string | null; isCreator: boolean;
             isOriginDevice: boolean };  // tên đang dùng là tên đầu tiên máy này tạo trong kèo (R12)
@@ -372,6 +373,8 @@ savePlanItem:    { slug, itemId: Id | null, expectedVersion: number | null, dayN
                    title: PlanTitle, note: PlanNote, url: PlanUrl, assigneeId: Id | null } → { ok: true }   // itemId null = thêm
 setPlanItemDone: { slug, itemId, done: boolean } → { ok: true }            // không đổi version
 deletePlanItem:  { slug, itemId, expectedVersion: number } → { ok: true }  // event plan_item_deleted {title}
+addPlanItems:    { slug, dayNo: 0..14, items: { time: "HH:MM" | null, title: PlanTitle }[] (1..30) } → { ok: true }  // v1.4, cả loạt hoặc không gì; loạt y hệt trong 10 phút → ok, không thêm
+setPlanUrl:      { slug, url: PlanUrl } → { ok: true }   // v1.4, trống = bỏ; event trip_pin_updated {plan: true} khi có đổi, mỗi người 1 dòng/10 phút
 ```
 Lỗi: `NOT_MEMBER`, `VALIDATION`, `STALE` (người khác vừa sửa), `LIMIT_REACHED` (100 mục), `TRIP_NOT_FOUND` (mục hoặc người lo không
 thuộc kèo, hoặc mục vừa bị xóa). `dayNo = 0` thì giờ bị bỏ. Thêm, sửa, tích xong không ghi event.

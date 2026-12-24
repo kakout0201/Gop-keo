@@ -97,6 +97,7 @@ export type TripView = {
     dots: { keo: boolean; chiTieu: boolean; traTien: boolean };
   };
   plan: PlanDay[]; // R18: "Chuẩn bị" rồi từng ngày
+  planUrl: string | null; // link lịch trình tham khảo cả nhóm ghim
   accounts: Record<string, PayoutAccountView>;
   activity: { id: number; kind: string; actorId: string | null; text: string; createdAt: string }[];
 };

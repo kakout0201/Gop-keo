@@ -72,6 +72,8 @@ thiết bị đó với một **thành viên** của kèo. Một thiết bị ch
 | US-31 | Là người gõ nhầm tên lúc vào kèo, tôi sửa được tên mình mà không mất phiếu hay khoản chi. | S3, S6 | Should |
 | US-32 | Là người đã vào kèo, tôi mở trang chủ là thấy các kèo của mình, không phải lục lại link trong Zalo. | Trang chủ | Should |
 | US-33 | Là người tạo mà nhóm còn phân vân nhiều nơi, tôi đưa ra từng nơi kèm ngày riêng (Vũng Tàu 8–10/1, Đà Lạt 9–10/1), cả nhóm chọn một lần là ra cả nơi đi và ngày. | S1, S3, S5, S6 | Should |
+| US-34 | Là người thấy một lịch trình hay trên TikTok, Facebook, tôi dán link vào đầu tab Lịch trình cho cả nhóm xem. | S12 | Should |
+| US-35 | Là người đã nghĩ sẵn cả ngày, tôi ghi nhiều việc một lúc, mỗi dòng một việc, có giờ hay không cũng được. | S12 | Should |
 
 ### D. Không làm ở v1
 Giữ toàn bộ "Không làm" của brief (không app cài đặt, không đăng ký/OTP, không giữ tiền hay đối soát
@@ -369,6 +371,11 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
   ngày đã chốt vẫn hiện, ghi "ngoài ngày đã chốt".
 - **Mọi người đã chọn tên** đều thêm, sửa, xóa được; ai có link cũng xem được. Hai người cùng sửa một mục: người lưu sau được báo,
   chữ đang gõ còn nguyên, bấm lần nữa mới ghi đè. Xóa phải bấm hai lần và có dòng hoạt động "Linh xóa "Ăn sáng" khỏi lịch trình".
+- **Link tham khảo (v1.4, US-34).** Đầu tab có một link `https://`, mọi người đã chọn tên đều dán, đổi, bỏ được, có dòng hoạt động "Linh
+  cập nhật link lịch trình tham khảo". Dán cả câu kèm link thì chỉ lấy link. App không tự đọc nội dung link.
+- **Ghi nhiều việc một lúc (v1.4, US-35).** Chọn ngày, mỗi dòng một việc, tối đa 30 việc mỗi lần, lưu được hết hoặc không lưu gì. Giờ ở đầu
+  dòng được tách ra ("7:30", "7h", "7h30", "7g30", "7 giờ", "7h rưỡi", "2h chiều" → 14:00); không chắc là giờ thì để nguyên chữ; "7h - 9h Tham quan"
+  lấy 07:00 và giữ cả dòng. Lỡ đóng form thì chữ còn khi mở lại, "Thôi" mới bỏ; rớt mạng bấm lại không bị thêm hai lần. Có xem trước đúng những gì sẽ lưu. Việc chuẩn bị không tách giờ.
 - "Copy lịch trình gửi Zalo": chữ thuần theo từng ngày, bỏ ngày trống, kèm link.
 - Thẻ ghim S6 có đếm ngược: "Còn 5 ngày" → "Ngày mai đi" → "Ngày 2/3" (chuyến một ngày: "Hôm nay") → đi xong thì ẩn.
 

@@ -1,6 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { claimMember, joinAsNewMember, renameMember } from "@/lib/actions/members";
-import { deletePlanItem, savePlanItem, setPlanItemDone } from "@/lib/actions/plan";
+import {
+  addPlanItems,
+  deletePlanItem,
+  savePlanItem,
+  setPlanItemDone,
+  setPlanUrl,
+} from "@/lib/actions/plan";
 import { myTrips } from "@/lib/db/my-trips";
 import { callRpc } from "@/lib/db/rpc";
 import { getTripView } from "@/lib/view/get-trip-view";
@@ -156,6 +162,95 @@ describe("Lịch trình (R18)", () => {
     expect([await fingerprint(sql, a.trip.tripId), await fingerprint(sql, b.trip.tripId)]).toEqual(
       before,
     );
+  });
+});
+
+describe("Thêm nhiều việc một lúc và link tham khảo (US-34, US-35)", () => {
+  const add = (c: Crew, titles: string[], over: object = {}) =>
+    addPlanItems({
+      slug: c.trip.slug,
+      dayNo: 1,
+      items: titles.map((title) => ({ time: null, title })),
+      ...over,
+    });
+
+  it("I-53 thêm cả loạt: đúng thứ tự dòng, có giờ xếp trước; việc chuẩn bị bỏ giờ", async () => {
+    const c = await crew();
+    actAs(c, "Linh");
+    const titles = Array.from({ length: 30 }, (_, i) => `Việc ${i + 1}`);
+    expect(code(await add(c, titles))).toBe("ok");
+    expect((await items(c)).map((i) => i.title)).toEqual(titles);
+    // Mạng rớt sau khi đã lưu, bấm lại: không thêm hai lần. Thêm một dòng mới thì là loạt khác.
+    expect(code(await add(c, titles))).toBe("ok");
+    expect(await items(c)).toHaveLength(30);
+    expect(code(await add(c, ["Việc 1", "Việc mới"]))).toBe("ok");
+    expect(await items(c)).toHaveLength(32);
+    const timed = [{ time: "07:30", title: "Ăn sáng" }];
+    expect(code(await add(c, [], { items: timed }))).toBe("ok");
+    expect((await items(c))[0]).toMatchObject({ time: "07:30", title: "Ăn sáng", dayNo: 1 });
+    expect(code(await add(c, [], { items: timed, dayNo: 0 }))).toBe("ok");
+    expect((await items(c))[0]).toMatchObject({ time: null, title: "Ăn sáng", dayNo: 0 });
+  });
+
+  it("I-53 sai một dòng hoặc vượt 100 mục → không thêm dòng nào", async () => {
+    const c = await crew();
+    actAs(c, "Hùng");
+    await sql`insert into plan_items (trip_id, day_no, title)
+              select ${c.trip.tripId}, 1, 'Việc ' || n from generate_series(1, 98) n`;
+    const before = await fingerprint(sql, c.trip.tripId);
+    for (const [bad, over] of [
+      [["ok", "a".repeat(81)], {}],
+      [["ok", " "], {}],
+      [[], {}],
+      [Array.from({ length: 31 }, () => "x"), {}],
+      [["ok"], { dayNo: 15 }],
+      [[], { items: [{ time: "24:00", title: "ok" }] }],
+    ] as [string[], object][])
+      expect(code(await add(c, bad, over))).toBe("VALIDATION");
+    expect(code(await add(c, ["a", "b", "c"]))).toBe("LIMIT_REACHED");
+    expect(await fingerprint(sql, c.trip.tripId)).toBe(before);
+    expect(code(await add(c, ["a", "b"]))).toBe("ok");
+  });
+
+  it("I-54 link tham khảo: ai cũng dán, đổi, bỏ được; có hoạt động; chỉ nhận https", async () => {
+    const c = await crew();
+    const { slug, tripId } = c.trip;
+    actAs(c, "Linh");
+    const url = "https://vt.tiktok.com/abc/";
+    expect(code(await setPlanUrl({ slug, url }))).toBe("ok");
+    const view = (await getTripView(slug))!;
+    expect(view.planUrl).toBe(url);
+    expect(view.activity[0].text).toBe("Linh cập nhật link lịch trình tham khảo");
+    const before = await fingerprint(sql, tripId);
+    expect(code(await setPlanUrl({ slug, url }))).toBe("ok"); // không đổi gì: không thêm hoạt động
+    for (const bad of ["http://a.vn", "javascript:alert(1)", `https://a.vn/${"a".repeat(500)}`])
+      expect(code(await setPlanUrl({ slug, url: bad }))).toBe("VALIDATION");
+    expect(await fingerprint(sql, tripId)).toBe(before);
+    expect(code(await setPlanUrl({ slug, url: " " }))).toBe("ok");
+    const after = (await getTripView(slug))!;
+    expect(after.planUrl).toBeNull();
+    // Đổi liên tục chỉ ghi một dòng trong 10 phút, không đẩy mất cảnh báo khác.
+    expect(after.activity.filter((a) => a.text.includes("link lịch trình"))).toHaveLength(1);
+  });
+
+  it("I-55 IDOR: người kèo khác, kể cả gọi thẳng RPC → NOT_MEMBER, DB không đổi", async () => {
+    const [a, b] = [await crew(), await crew(["Khoa", "Mai"])];
+    const before = await fingerprint(sql, b.trip.tripId);
+    actAs(a, "Hùng");
+    expect(code(await add(b, ["x"]))).toBe("NOT_MEMBER");
+    expect(code(await setPlanUrl({ slug: b.trip.slug, url: "https://a.vn" }))).toBe("NOT_MEMBER");
+    const intruder = { p_trip_id: b.trip.tripId, p_device_id: await deviceOf(a, "Hùng") };
+    expect(
+      await callRpc("app_add_plan_items", {
+        ...intruder,
+        p_day_no: 1,
+        p_items: [{ time: null, title: "x" }],
+      }),
+    ).toMatchObject({ code: "NOT_MEMBER" });
+    expect(await callRpc("app_set_plan_url", { ...intruder, p_url: "https://a.vn" })).toMatchObject(
+      { code: "NOT_MEMBER" },
+    );
+    expect(await fingerprint(sql, b.trip.tripId)).toBe(before);
   });
 });
 

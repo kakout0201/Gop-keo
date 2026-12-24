@@ -135,6 +135,9 @@ Mỗi test tạo kèo riêng (slug ngẫu nhiên), không phụ thuộc thứ t�
 | I-48 | **Sửa tên:** trùng → `NAME_TAKEN`; không đổi → không ghi event; vẫn đúng thành viên |
 | I-49 | **Kèo của bạn:** chỉ kèo máy mình đang gắn tên, đúng trạng thái; không cookie → rỗng |
 | I-52 | **Nhiều nơi đi (US-33):** hai nơi trùng ngày; đổi chéo tên giữ phiếu theo id; kèo một nơi ↔ nhiều nơi giữ phiếu; id của kèo khác → `TRIP_NOT_FOUND`, DB hai kèo không đổi; chốt không cần chỗ ở; dữ liệu từ bản code cũ vẫn chạy |
+| I-53 | **Ghi nhiều việc (US-35):** đúng thứ tự dòng, việc chuẩn bị bỏ giờ; sai một dòng hoặc vượt 100 mục → không thêm dòng nào |
+| I-54 | **Link tham khảo (US-34):** thành viên dán, đổi, bỏ; có hoạt động khi đổi; chỉ `https://` |
+| I-55 | **IDOR US-34, US-35:** người kèo khác qua action và gọi thẳng RPC → `NOT_MEMBER`, DB không đổi |
 | I-50 | **Sửa tên, R12:** máy lạ nhận tên người khác → sửa tên `FORBIDDEN`, DB không đổi, không lập được tên giả |
 | I-51 | **Giai đoạn (R2, v1.4):** chưa chốt → `createExpense` `NOT_CLOSED`, DB không đổi, máy lạ vẫn `NOT_MEMBER`; đã chốt → ok; mở lại mà đã có khoản → ok |
 | I-29 | **Quyền hàm SQL:** liệt kê mọi hàm schema `public` (`pg_proc`), gọi `rpc` bằng anon key → tất cả bị từ chối; `has_function_privilege('anon'/'authenticated', f, 'execute')` = false; `service_role` = true |
@@ -168,7 +171,7 @@ Vai: **N** = người ngoài (không cookie, **và** cookie của thành viên k
 | `closeTrip` | `NOT_MEMBER` | `FORBIDDEN` | ok (người tạo) |
 | `reopenVoting` | `NOT_MEMBER` | `FORBIDDEN` | ok (người tạo, kèo đã chốt) |
 | `updateTripPin` | `NOT_MEMBER` | — (mọi thành viên được) | ok (thành viên thường) |
-| `savePlanItem`, `setPlanItemDone`, `deletePlanItem` | `NOT_MEMBER` | — (mọi thành viên được) | ok (thành viên thường) |
+| `savePlanItem`, `addPlanItems`, `setPlanItemDone`, `deletePlanItem`, `setPlanUrl` | `NOT_MEMBER` | — (mọi thành viên được) | ok (thành viên thường) |
 | `renameMember` | `NOT_MEMBER` | `FORBIDDEN` (máy lạ nhận tên người khác) | ok |
 | `claimMember` | ok với tên chưa có máy; `NAME_IN_USE_ELSEWHERE` với tên đã có máy khi chưa xác nhận | — | ok (đã xác nhận) |
 | `joinAsNewMember` | ok; `NAME_TAKEN` khi trùng | — | ok |

@@ -26,7 +26,10 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
   `db push` sau (code cũ không có câu báo cho `NOT_CLOSED`); chưa push thì chỉ có giao diện chặn, gọi thẳng action vẫn ghi được.
   PR #29 đã merge, production `6e39869` smoke 4/4; **chưa `db push`**.
 - **PR 2** `feat/vote-destination` (US-33): chọn nơi đi kèm ngày của từng nơi. Có migration `20261224122251_vote_destination.sql`: code
-  mới đọc cột mới nên phải `db push` **trước** khi merge; code đang chạy vẫn đúng sau khi push. **PR 3** (sau): ghim link tham khảo và thêm nhiều mục lịch trình một lúc.
+  mới đọc cột mới nên phải `db push` **trước** khi merge; code đang chạy vẫn đúng sau khi push. PR #30 đã mở.
+- **PR 3** `feat/plan-bulk-link` (US-34, US-35), nối tiếp nhánh PR 2: ghim link lịch trình tham khảo, ghi nhiều việc một lúc. Có migration
+  `20261224124055_plan_link_and_bulk.sql`, cũng phải `db push` **trước** khi merge. Nhánh này có đủ 3 migration chưa đẩy: đứng ở đây
+  chạy `npx supabase db push` một lần, rồi merge PR 2, sau đó PR 3. Trước khi đẩy, bản preview của hai PR báo lỗi vì thiếu cột.
 - **Chưa kiểm chứng:** người lớn tuổi, người chưa dùng bao giờ tự dùng không cần hướng dẫn.
 
 ### v1.3 — Vá theo người dùng thật & lịch trình (2026-12-24)

@@ -60,6 +60,7 @@ test.describe("@slice02b tạo kèo và vote", () => {
     await expect(page.getByText("bạn đã chọn")).toBeVisible();
     await expect(page.getByText(/Bạn là\s*Tuấn/)).toBeVisible();
     await expect(page.getByRole("checkbox").first()).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByText("✓ Đã lưu lựa chọn của bạn.")).toBeVisible();
     const cookie = (await tuan.cookies()).find((c) => c.name === "gk_device");
     expect(cookie?.httpOnly).toBe(true);
 
@@ -75,6 +76,7 @@ test.describe("@slice02b tạo kèo và vote", () => {
     // Chạm lại để bỏ phiếu (1 chạm).
     await page.getByRole("checkbox").first().click();
     await expect(page.getByRole("checkbox").first()).toHaveAttribute("aria-checked", "false");
+    await expect(page.getByText("✓ Đã lưu lựa chọn của bạn.")).toHaveCount(0);
 
     await hung.close();
     await tuan.close();

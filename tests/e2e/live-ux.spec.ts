@@ -179,7 +179,7 @@ test.describe("@live-ux lỗi từ test thật", () => {
     await expect(saving).toBeVisible();
     release();
     await expect(saving).toBeHidden();
-    await expect(page.getByText(/Đã lưu lựa chọn/)).toHaveCount(0); // vote thường không hiện toast
+    await expect(page.getByText(/Đã lưu lựa chọn của .+!/)).toHaveCount(0); // vote thường không hiện toast
     await expect(option).toContainText("1 người chọn");
 
     const guest = await (await newDevice(browser)).newPage();

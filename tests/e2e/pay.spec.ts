@@ -82,7 +82,14 @@ test.describe("@slice05 trả tiền", () => {
     // Hùng được nợ mà chưa nhập TK: thẻ mời nhập ở tab Trả tiền (Q9).
     await hung.page.goto(`/k/${slug}/tra-tien`);
     await expect(hung.page.getByText(/Tổng bạn được nhận lại\s*1\.740\.000\s₫/)).toBeVisible();
-    await hung.page.getByRole("link", { name: "Nhập tài khoản nhận tiền" }).click();
+    // AC-16.6: chưa có tài khoản mà bấm nhắc thì vẫn quay lại được (màn này không có thanh tab).
+    await hung.page.goto(`/k/${slug}/tra-tien/nhac`);
+    await hung.page.getByRole("link", { name: "Quay lại" }).click();
+    await hung.page.waitForURL(new RegExp(`/k/${slug}/tra-tien$`));
+    await hung.page
+      .locator("main:visible")
+      .getByRole("link", { name: "Nhập tài khoản nhận tiền" })
+      .click();
     await hung.page.waitForURL(new RegExp(`/k/${slug}/tra-tien/tai-khoan$`));
 
     // AC-12.1, AC-12.2: S9 tự đổi tên sang IN HOA không dấu, có QR xem trước và câu ai thấy số TK.

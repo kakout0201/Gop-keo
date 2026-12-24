@@ -42,7 +42,7 @@ test.describe("@polish hoàn thiện UX", () => {
     );
     await expect(first).toHaveAttribute("aria-checked", "true");
     expect(posts).toBe(1);
-    await expect(page.getByText(/Đã lưu lựa chọn/)).toHaveCount(0);
+    await expect(page.getByText(/Đã lưu lựa chọn của .+!/)).toHaveCount(0);
 
     // Chạm rồi sang trang khác trước khi hết 250ms.
     await voteAndSave(page, () =>

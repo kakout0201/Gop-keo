@@ -31,14 +31,16 @@ export function BalanceList({
                 {nameOf(b.memberId)}
                 {mine ? " (bạn)" : ""}
               </span>
-              {leftTexts(transfers, b.memberId, b.balanceVnd).map((t) => (
-                <span key={t.label} className="whitespace-nowrap">
-                  {t.label}
-                  {t.vnd ? (
-                    <strong className="font-extrabold tabular-nums"> {formatVnd(t.vnd)}</strong>
-                  ) : null}
-                </span>
-              ))}
+              <span className="ml-auto flex flex-col items-end">
+                {leftTexts(transfers, b.memberId, b.balanceVnd).map((t) => (
+                  <span key={t.label} className="whitespace-nowrap">
+                    {t.label}
+                    {t.vnd ? (
+                      <strong className="font-extrabold tabular-nums"> {formatVnd(t.vnd)}</strong>
+                    ) : null}
+                  </span>
+                ))}
+              </span>
             </li>
           );
         })}

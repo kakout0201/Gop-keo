@@ -218,6 +218,11 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
         </section>
       ) : null}
 
+      {viewerId && voted ? (
+        <p className={`-mb-3 text-center font-bold text-primary-text ${saving ? "invisible" : ""}`}>
+          ✓ Đã lưu lựa chọn của bạn.
+        </p>
+      ) : null}
       {!viewerId ? (
         <p className="text-center text-caption text-text-muted">
           Lần đầu chạm sẽ hỏi tên bạn. Không cần mật khẩu.

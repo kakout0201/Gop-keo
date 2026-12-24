@@ -55,7 +55,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   được lưu, toast "Đã lưu lựa chọn của Tuấn!", dòng đầu đổi thành "5/7 người đã chọn · bạn đã chọn", và có
   dòng "Bạn là Tuấn · Sửa tên · Không phải bạn?".
 - **AC-04.3** Given đã chọn tên, When chạm thêm "Homestay Biển Xanh", Then lưu ngay (1 chạm), ô đó nền
-  `primary-soft` + ô tích; chạm lại thì bỏ phiếu.
+  `primary-soft` + ô tích; chạm lại thì bỏ phiếu. Đã chọn ít nhất một ô và lưu xong thì
+  cuối màn có "✓ Đã lưu lựa chọn của bạn."
 - **AC-04.4** Given lựa chọn có nhiều phiếu nhất, Then có nhãn "★ Nhiều người chọn nhất" ở dòng riêng, không tô nền;
   hai lựa chọn hòa thì cả hai có nhãn.
 - **AC-04.5** Given máy B mất mạng, When chạm vote, Then ô quay lại trạng thái cũ và báo lỗi.
@@ -229,7 +230,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   và dán vào nhóm."
 - **AC-16.5** When chọn "Nhắn riêng từng người", Then P21: mỗi người 1 tin chỉ có phần của họ, nút "Copy tin
   cho Khoa"; copy xong nút đổi "Đã copy tin cho Khoa · dán vào Zalo".
-- **AC-16.6** Given Hùng chưa nhập TK, When bấm nhắc, Then được mời nhập tài khoản trước.
+- **AC-16.6** Given Hùng chưa nhập TK, When bấm nhắc, Then được mời nhập tài khoản trước, có nút quay lại tab Trả tiền.
 - **AC-16.7** Link trong tin mở thẳng tab Trả tiền của kèo.
 - **AC-16.8** Given đã copy tin nhắc, When bấm "Xong" (hoặc rời trang) rồi mở lại, Then thấy "Xem trước tin nhắc", không
   còn màn "Tin nhắc đã copy". Tiêu đề trang: "Nhắc trả tiền · Góp Kèo".

@@ -89,6 +89,33 @@ test("@plan lên lịch trình cả nhóm, sửa tên, quay lại từ trang ch�
   await linh.reload();
   await expect(tick).toBeChecked();
 
+  // AC-30.8: đang lưu mà bấm ra ngoài thì form chưa đóng, lỗi (nếu có) không bị giấu.
+  await lm.getByRole("button", { name: "Thêm vào Ngày 3" }).click();
+  await ld.getByLabel("Làm gì, ở đâu").fill("Trả xe máy");
+  await linh.route("**/lich-trinh", async (route) => {
+    if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 1_000));
+    await route.continue();
+  });
+  await ld.getByRole("button", { name: "Lưu" }).click();
+  await linh.keyboard.press("Escape");
+  await expect(ld.getByRole("button", { name: "Đang lưu…" })).toBeVisible();
+  await expect(ld).toHaveCount(0);
+  await expect(lm.getByText("Trả xe máy")).toBeVisible();
+  await linh.unroute("**/lich-trinh");
+
+  // AC-30.7: mất mạng thì báo, chữ đang gõ còn nguyên, kể cả khi trang tới lượt tự tải lại.
+  await lm.getByRole("button", { name: "Thêm vào Ngày 3" }).click();
+  await ld.getByLabel("Làm gì, ở đâu").fill("Mua quà");
+  await linh.context().setOffline(true);
+  await ld.getByRole("button", { name: "Lưu" }).click();
+  await expect(ld.getByText(/Mất kết nối/)).toBeVisible();
+  await linh.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await linh.waitForTimeout(500); // đủ để một lần tải lại (nếu có) xóa mất form
+  await expect(ld.getByLabel("Làm gì, ở đâu")).toHaveValue("Mua quà");
+  await linh.context().setOffline(false);
+  await ld.getByRole("button", { name: "Lưu" }).click();
+  await expect(lm.getByText("Mua quà")).toBeVisible();
+
   // AC-30.4: hai người cùng sửa: người sau được báo, chữ đang gõ còn nguyên, bấm lần nữa mới ghi đè.
   await main.getByRole("button", { name: "Sửa Ăn tối lẩu gà lá é" }).click();
   await dialog.getByLabel("Làm gì, ở đâu").fill("Ăn tối nướng ngói");
@@ -121,7 +148,7 @@ test("@plan lên lịch trình cả nhóm, sửa tên, quay lại từ trang ch�
   await page.getByRole("button", { name: "Chốt kèo" }).click();
   await page.waitForURL(/da-chot=1|\/k\/[A-Za-z0-9]{16}$/);
   await expectOneLine(main.getByText(/^Còn \d+ ngày$/));
-  await main.getByRole("link", { name: /^Lịch trình\s*3 mục$/ }).click();
+  await main.getByRole("link", { name: /^Lịch trình\s*5 mục$/ }).click();
   await expect(main.getByRole("heading", { name: /^Ngày 1 · (T\d|CN) 14\/\d+$/ })).toBeVisible();
 
   await main.getByRole("button", { name: "Copy lịch trình gửi Zalo" }).click();

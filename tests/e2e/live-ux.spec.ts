@@ -133,6 +133,8 @@ test.describe("@live-ux lỗi từ test thật", () => {
     await other.getByRole("button", { name: "Chọn tên của bạn" }).click();
     await other.getByRole("dialog").getByRole("button", { name: "Hùng" }).click();
     await other.getByRole("button", { name: "Đúng, mình là Hùng" }).click();
+    await expect(other.getByRole("button", { name: "đổi", exact: true })).toBeVisible();
+    await expect(other.getByRole("button", { name: "sửa tên" })).toHaveCount(0); // AC-31.2
     await other.getByRole("button", { name: "đổi", exact: true }).click();
     const warning = other.getByRole("dialog", { name: "Đổi sang tên khác?" });
     await expect(warning).toContainText("phải đợi 24 giờ");

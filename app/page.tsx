@@ -5,7 +5,7 @@ import { myTrips } from "@/lib/db/my-trips";
 // Trang chủ: giới thiệu 1 câu, nút "Tạo kèo", và những kèo máy này đang tham gia (đọc cookie nên nằm trong Suspense).
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col justify-center gap-6 px-4 py-8">
+    <main className="flex flex-1 flex-col gap-6 px-4 pt-[20vh] pb-8">
       <div className="flex flex-col gap-2">
         <h1 className="text-display font-extrabold">Góp Kèo</h1>
         <p className="text-body">

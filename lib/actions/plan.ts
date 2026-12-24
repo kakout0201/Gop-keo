@@ -8,7 +8,7 @@ import { callRpc, type RpcResult } from "@/lib/db/rpc";
 import { MAX_PLAN_DAY } from "@/lib/domain/plan";
 import { Id, PlanNote, PlanTitle, PlanUrl, Slug } from "@/lib/schemas";
 
-// Lịch trình (04-contracts §3.6, PRD R18) · mọi thành viên, kèo đang vote hay đã chốt.
+// Lịch trình (04-contracts §3.7, PRD R18) · mọi thành viên, kèo đang vote hay đã chốt.
 
 const Version = z.number().int().min(1);
 

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { renameMember } from "@/lib/actions/members";
+import { claimMember, joinAsNewMember, renameMember } from "@/lib/actions/members";
 import { deletePlanItem, savePlanItem, setPlanItemDone } from "@/lib/actions/plan";
 import { myTrips } from "@/lib/db/my-trips";
 import { callRpc } from "@/lib/db/rpc";
@@ -175,6 +175,19 @@ describe("Sửa tên và Kèo của bạn", () => {
     expect(view.members.map((m) => m.name)).toEqual(["Hùng", "Tuấn"]);
     expect(view.viewer.memberId).toBe(c.id["Tuán"]);
     expect(view.activity[0].text).toBe("Tuán đổi tên thành Tuấn");
+  });
+
+  it("I-50 máy lạ nhận tên người khác không đổi được tên đó để lập tên giả và né 24 giờ (R12)", async () => {
+    const c = await crew(["Hùng", "Linh"]);
+    const { slug, tripId } = c.trip;
+    newDevice();
+    expect(
+      code(await claimMember({ slug, memberId: c.id["Hùng"], confirmOtherDevice: true })),
+    ).toBe("ok");
+    const before = await fingerprint(sql, tripId);
+    expect(code(await renameMember({ slug, displayName: "Hùng cũ" }))).toBe("FORBIDDEN");
+    expect(await fingerprint(sql, tripId)).toBe(before);
+    expect(code(await joinAsNewMember({ slug, displayName: "Hùng" }))).not.toBe("ok");
   });
 
   it("I-49 trang chủ chỉ thấy kèo máy mình đang gắn tên, ghi đúng trạng thái", async () => {

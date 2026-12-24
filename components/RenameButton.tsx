@@ -47,11 +47,15 @@ export function RenameButton({
         type="button"
         disabled={disabled}
         onClick={() => setText(name)}
-        className="underline disabled:no-underline"
+        className="-my-3 py-3 underline disabled:no-underline"
       >
         sửa tên
       </button>
-      <BottomSheet open={text !== null} onClose={close} labelledBy={`${uid}title`}>
+      <BottomSheet
+        open={text !== null}
+        onClose={() => !pending && close()}
+        labelledBy={`${uid}title`}
+      >
         <h2 id={`${uid}title`} className="text-title font-extrabold">
           Sửa tên của bạn
         </h2>
@@ -87,6 +91,7 @@ export function RenameButton({
           </button>
           <button
             type="button"
+            disabled={pending}
             onClick={close}
             className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-border-strong font-bold"
           >

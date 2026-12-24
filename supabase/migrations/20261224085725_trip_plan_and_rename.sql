@@ -140,6 +140,7 @@ begin
 end $$;
 
 -- 2. Sửa tên của chính mình (gõ nhầm lúc vào kèo). Tên mới không được trùng người khác trong kèo (R1).
+-- Chỉ máy đã tạo tên: nếu không, máy lạ nhận tên "Hùng", đổi tên đó đi rồi vào lại bằng "Hùng" mới là né được 24 giờ (R12).
 create function public.app_rename_member(p_trip_id uuid, p_device_id uuid, p_display_name text, p_name_key text)
 returns jsonb
 language plpgsql
@@ -155,6 +156,9 @@ begin
   v_member := app_member_of_device(p_trip_id, p_device_id);
   if v_member is null then
     return jsonb_build_object('ok', false, 'code', 'NOT_MEMBER');
+  end if;
+  if not exists (select 1 from members where id = v_member and created_by_device_id = p_device_id) then
+    return jsonb_build_object('ok', false, 'code', 'FORBIDDEN');
   end if;
   if exists (select 1 from members where trip_id = p_trip_id and name_key = p_name_key and id <> v_member) then
     return jsonb_build_object('ok', false, 'code', 'NAME_TAKEN');

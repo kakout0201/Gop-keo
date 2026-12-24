@@ -101,9 +101,11 @@ export async function renameMember(input: unknown): Promise<ActionResult<{ ok: t
       p_name_key: nameKey(data.displayName),
     });
     if (!result.ok) {
-      return result.code === "NAME_TAKEN"
-        ? fail("NAME_TAKEN", "Trong kèo đã có người tên này, bạn chọn tên khác nhé.")
-        : fail(result.code);
+      if (result.code === "NAME_TAKEN")
+        return fail("NAME_TAKEN", "Trong kèo đã có người tên này, bạn chọn tên khác nhé.");
+      if (result.code === "FORBIDDEN")
+        return fail("FORBIDDEN", "Chỉ sửa được tên ở máy đã tạo tên này.");
+      return fail(result.code);
     }
     revalidatePath(`/k/${data.slug}`, "layout");
     updateTag(`trip-meta:${data.slug}`); // tên người rủ trên thẻ xem trước link

@@ -49,10 +49,14 @@ export function ViewerName({
     <>
       <div className="text-caption text-text-muted">
         {label} <b className="text-text">{name}</b> ·{" "}
-        <RenameButton slug={slug} name={name} disabled={pending || disabled} /> ·{" "}
+        {isOriginDevice ? (
+          <>
+            <RenameButton slug={slug} name={name} disabled={pending || disabled} /> ·{" "}
+          </>
+        ) : null}
         <button
           type="button"
-          className="underline disabled:no-underline"
+          className="-my-3 min-w-11 py-3 underline disabled:no-underline"
           disabled={pending || disabled}
           onClick={hasPayoutAccount && !isOriginDevice ? () => setAsking(true) : release}
         >

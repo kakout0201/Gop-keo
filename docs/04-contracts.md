@@ -246,7 +246,7 @@ z.object({ slug: Slug }) → { ok: true }
 ```ts
 z.object({ slug: Slug, displayName: MemberName }) → { ok: true }
 ```
-Lỗi: `NOT_MEMBER`, `NAME_TAKEN` (trùng người khác), `VALIDATION`. Event `member_renamed` `{from, to}`; tên không đổi thì không ghi event.
+Lỗi: `NOT_MEMBER`, `FORBIDDEN` (không phải máy đã tạo tên, R12), `NAME_TAKEN` (trùng người khác), `VALIDATION`. Event `member_renamed` `{from, to}`; tên không đổi thì không ghi event.
 
 ### 3.3 Vote — `lib/actions/votes.ts`
 

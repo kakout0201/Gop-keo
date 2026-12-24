@@ -98,7 +98,8 @@ ngân hàng, không chat, không đặt phòng/bản đồ, không ngoại tệ/
 - "đổi" (dòng "Bạn đang vote với tên … · đổi" ở S3, "Bạn đang xem với tên … · đổi" ở S6) = bỏ gắn tên trên máy này
   rồi chọn lại. Có cả sau khi chốt kèo, vì nhiều người dùng chung máy.
 - "sửa tên" cạnh "đổi" (v1.3): sửa tên của chính mình, theo cùng luật tên và luật trùng tên ở trên; hoạt động ghi "Tuán đổi tên
-  thành Tuấn". Phiếu, khoản chi, tài khoản gắn theo thành viên nên giữ nguyên.
+  thành Tuấn". Phiếu, khoản chi, tài khoản gắn theo thành viên nên giữ nguyên. Chỉ hiện và chỉ
+  làm được ở **máy đã tạo tên** (R12): nếu không, máy lạ nhận tên "Hùng" có thể đổi tên đó đi rồi lập "Hùng" giả để né 24 giờ.
 - Máy chưa chọn tên: đầu S3 và S6 có dòng "Bạn chưa chọn tên · Chọn tên của bạn", mở "Bạn là ai?" chỉ để gắn tên
   (không thêm hay bỏ phiếu). Chọn xong thấy ngay phiếu cũ và quyền của tên đó, không cần tải lại trang.
 - Màu avatar theo thứ tự vào kèo, 7 màu trong tokens; (Q10) từ người thứ 8 lặp lại từ đầu.
@@ -250,7 +251,7 @@ Vì ai cũng chọn được tên người khác (Q5), kẻ xấu có thể ch�
 | Thêm khoản chi | Người đã chọn tên |
 | Thêm / sửa / xóa ghi chú và link album ảnh (R17) | Người đã chọn tên |
 | Thêm / sửa / tích xong / xóa mục lịch trình (R18) | Người đã chọn tên |
-| Sửa tên | Chính người đó |
+| Sửa tên | Chính người đó, ở máy đã tạo tên |
 | Sửa / xóa khoản chi | Người ghi khoản đó, người trả khoản đó, hoặc người tạo kèo |
 | Nhập / xóa tài khoản nhận tiền | Chính người đó, trừ máy mới chưa đủ 24 giờ (R12) |
 | Xem số TK | Người đã chọn tên **[Q4]** |

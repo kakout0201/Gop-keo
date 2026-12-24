@@ -574,6 +574,16 @@ const MATRIX: Row[] = [
   },
   {
     action: "renameMember",
+    role: "K",
+    expect: "FORBIDDEN", // máy lạ nhận tên người khác (R12)
+    setup: async (t) => {
+      newDevice();
+      await claimMember({ slug: t.slug, memberId: t.creatorId, confirmOtherDevice: true });
+    },
+    act: (t) => renameMember({ slug: t.slug, displayName: "Lan" }),
+  },
+  {
+    action: "renameMember",
     role: "Đ",
     expect: "ok",
     setup: (t) => asPlainMember(t),

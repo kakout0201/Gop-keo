@@ -331,10 +331,13 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-30.4** Given Linh vừa sửa mục Hùng đang mở, When Hùng lưu, Then báo "Người khác vừa sửa mục này…", chữ Hùng gõ còn nguyên;
   bấm lần nữa mới ghi đè.
 - **AC-30.5** Bấm "Lưu" dồn dập chỉ thêm một mục.
+- **AC-30.7** Mất mạng lúc lưu → báo "Mất kết nối…", chữ đang gõ còn nguyên; trang không tự tải lại khi đang mất mạng (mọi màn).
+- **AC-30.8** Đang lưu thì chạm ra ngoài, Esc hay "Thôi" không đóng form.
 - **AC-30.6** Xóa phải bấm hai lần; hoạt động ghi "Hùng xóa "Xe đón ở Quận 1" khỏi lịch trình". Chưa chọn tên thì chỉ xem.
 
 ### US-31 Sửa tên [R1, v1.3]
 - **AC-31.1** Linhh sửa thành "Linh" → mọi nơi hiện tên mới, vẫn là người đó. Trùng tên người khác → "Trong kèo đã có người tên này…".
+- **AC-31.2** Máy nhận lại tên từ máy khác không thấy "sửa tên"; gọi thẳng action → `FORBIDDEN`.
 
 ### US-32 Kèo của bạn [R19, v1.3]
 - **AC-32.1** Máy mới: trang chủ không có mục này. Máy đã vào kèo: có tên kèo, trạng thái, chạm là mở kèo.

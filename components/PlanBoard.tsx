@@ -1,7 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useId,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+  type RefObject,
+} from "react";
 import { deletePlanItem, savePlanItem, setPlanItemDone } from "@/lib/actions/plan";
 import type { ActionResult } from "@/lib/actions/result";
 import { planText, type PlanDay, type PlanItem } from "@/lib/domain/plan";
@@ -34,6 +42,11 @@ export function PlanBoard({
   const uid = useId();
   const [editing, setEditing] = useState<{ dayNo: number; itemId: string | null } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  // Đang lưu thì không cho đóng: chạm đúp không thêm mục nữa, lỗi lưu không bị giấu, form mở sau không bị đóng theo.
+  const busyRef = useRef(false);
+  const close = () => {
+    if (!busyRef.current) setEditing(null);
+  };
   // Next giữ trang đã rời cùng state: đóng form để lần sau mở lại với nội dung mới nhất.
   useEffect(() => () => setEditing(null), []);
 
@@ -106,11 +119,7 @@ export function PlanBoard({
           Copy lịch trình gửi Zalo
         </button>
       ) : null}
-      <BottomSheet
-        open={editing !== null}
-        onClose={() => setEditing(null)}
-        labelledBy={`${uid}form`}
-      >
+      <BottomSheet open={editing !== null} onClose={close} labelledBy={`${uid}form`}>
         <h2 id={`${uid}form`} className="text-title font-extrabold">
           {editing?.itemId ? "Sửa lịch trình" : "Thêm vào lịch trình"}
         </h2>
@@ -123,7 +132,8 @@ export function PlanBoard({
             dayNo={editing.dayNo}
             days={days}
             members={members}
-            onDone={() => setEditing(null)}
+            busyRef={busyRef}
+            onClose={close}
           />
         ) : null}
       </BottomSheet>
@@ -147,6 +157,7 @@ function PlanRow({
   onEdit: () => void;
   onError: (message: string) => void;
 }) {
+  const router = useRouter();
   const [done, setDone] = useOptimistic(item.done);
   const [, startTransition] = useTransition();
   const prep = item.dayNo === 0;
@@ -156,7 +167,9 @@ function PlanRow({
       const result = await setPlanItemDone({ slug, itemId: item.id, done: !done }).catch(
         () => null,
       );
-      if (!result?.ok) onError(result ? result.error.message : OFFLINE);
+      if (result?.ok) return;
+      onError(result ? result.error.message : OFFLINE);
+      if (result) router.refresh(); // vd mục vừa bị người khác xóa
     });
   return (
     <li className="flex items-start gap-3 py-2">
@@ -198,7 +211,7 @@ function PlanRow({
           type="button"
           onClick={onEdit}
           aria-label={`Sửa ${item.title}`}
-          className="min-h-11 shrink-0 font-bold text-primary-text underline"
+          className="min-h-11 min-w-11 shrink-0 text-right font-bold text-primary-text underline"
         >
           Sửa
         </button>
@@ -214,7 +227,8 @@ function PlanForm({
   dayNo: initialDay,
   days,
   members,
-  onDone,
+  busyRef,
+  onClose,
 }: {
   slug: string;
   item: PlanItem | null; // bản mới nhất từ server; null khi thêm mới hoặc mục vừa bị xóa
@@ -222,7 +236,8 @@ function PlanForm({
   dayNo: number;
   days: PlanDay[];
   members: Member[];
-  onDone: () => void;
+  busyRef: RefObject<boolean>;
+  onClose: () => void;
 }) {
   const router = useRouter();
   const uid = useId();
@@ -238,26 +253,26 @@ function PlanForm({
   const [confirming, setConfirming] = useState(false);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [pending, startTransition] = useTransition();
-  const busy = useRef(false); // chạm đúp: lần hai không được thêm một mục nữa
   if (stale && item && item.version !== version) {
     setVersion(item.version);
     setStale(false);
   }
 
   const submit = (action: () => Promise<ActionResult<{ ok: true }>>) => {
-    if (busy.current) return;
-    busy.current = true;
+    if (busyRef.current) return;
+    busyRef.current = true;
     setErrors({});
     startTransition(async () => {
       const result = await action().catch(() => null);
-      busy.current = false;
+      busyRef.current = false;
       if (result?.ok) {
-        onDone();
+        onClose();
         return;
       }
-      setConfirming(false);
       if (result?.error.code === "STALE") setStale(true);
-      router.refresh(); // lấy bản người khác vừa sửa hoặc xóa
+      else setConfirming(false);
+      // Lấy bản người khác vừa sửa hoặc xóa. Mất mạng thì không: refresh lỗi là Next tải lại cả trang, mất chữ đang gõ.
+      if (result) router.refresh();
       const fields = (result?.error.details?.fieldErrors ?? {}) as Record<string, string[]>;
       const shown = { title: fields.title?.[0], note: fields.note?.[0], url: fields.url?.[0] };
       setErrors({
@@ -286,6 +301,7 @@ function PlanForm({
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
+        setConfirming(false);
         submit(() =>
           savePlanItem({
             slug,
@@ -419,7 +435,8 @@ function PlanForm({
       ) : null}
       <button
         type="button"
-        onClick={onDone}
+        disabled={pending}
+        onClick={onClose}
         className="flex h-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-border-strong font-bold"
       >
         Thôi

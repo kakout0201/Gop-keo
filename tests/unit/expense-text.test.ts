@@ -214,6 +214,16 @@ describe("lịch sử khoản chi", () => {
     ]);
   });
 
+  it("R16: đổi phân loại; bản cũ chưa có phân loại coi như không có", () => {
+    expect(
+      historyChanges(snap({ category: "food" }), snap({ category: "transport" }), nameOf),
+    ).toEqual(["Phân loại: Ăn uống → Đi lại"]);
+    expect(historyChanges(snap(), snap({ category: "fun" }), nameOf)).toEqual([
+      "Phân loại: không có → Vui chơi",
+    ]);
+    expect(historyChanges(snap(), snap({ category: null }), nameOf)).toEqual([]);
+  });
+
   it("thêm hoặc xóa: không có dòng trước → sau", () => {
     expect(historyChanges(null, snap(), nameOf)).toEqual([]);
     expect(historyChanges(snap(), null, nameOf)).toEqual([]);

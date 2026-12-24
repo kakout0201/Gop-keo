@@ -31,6 +31,9 @@ export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
             },
           }
         : {}),
+      // R17: mở lại vote thì ẩn hẳn, không gửi xuống máy.
+      pinnedNote: trip.status === "closed" ? trip.pinned_note : null,
+      photoAlbumUrl: trip.status === "closed" ? trip.photo_album_url : null,
     },
     viewer: {
       memberId: ctx.viewerMemberId,
@@ -110,6 +113,10 @@ function toActivityEvent(e: EventRow): ActivityEvent | null {
     case "member_new_device":
     case "account_deleted":
       return { kind: e.kind, actorId };
+    case "trip_pin_updated": {
+      const [note, album] = [p.note === true, p.album === true];
+      return note || album ? { kind: e.kind, actorId, payload: { note, album } } : null;
+    }
     case "expense_created":
     case "expense_updated":
     case "expense_deleted": {

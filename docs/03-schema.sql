@@ -33,6 +33,8 @@ create table public.trips (
   closed_date_option_id   uuid,             -- FK thêm bên dưới
   closed_place_option_id  uuid,             -- FK thêm bên dưới; null nếu kèo không có chỗ
   closed_at               timestamptz,
+  pinned_note             text check (char_length(pinned_note) <= 500),   -- v1.2 (R17)
+  photo_album_url         text check (photo_album_url ~ '^https://' and char_length(photo_album_url) <= 500),  -- v1.2 (R17)
   -- Tăng 1 mỗi khi khoản chi hoặc lần chuyển đổi (kiến trúc D10). app_mark_sent / app_mark_received kiểm lại
   -- giá trị này bên trong hàm để remainingVnd do TS tính không bị cũ.
   money_version           bigint not null default 0 check (money_version >= 0),
@@ -145,6 +147,7 @@ create table public.expenses (
   title                  text not null check (char_length(btrim(title)) between 1 and 60),
   amount_vnd             bigint not null check (amount_vnd between 1000 and 500000000),
   payer_member_id        uuid not null,
+  category               text check (category in ('food', 'stay', 'transport', 'fun')),  -- v1.2 (R16); null = không phân loại
   created_by_member_id   uuid not null,
   updated_by_member_id   uuid not null,
   version                int  not null default 1,
@@ -270,18 +273,18 @@ create index payments_trip_idx on public.payments (trip_id, created_at) where vo
 
 -- ---------------------------------------------------------------------------
 -- Hoạt động của kèo (lịch sử, banner P11, "mở trên máy khác").
--- kind: trip_created | trip_updated | trip_closed | trip_reopened | member_joined
+-- kind: trip_created | trip_updated | trip_closed | trip_reopened | trip_pin_updated | member_joined
 --       | member_new_device | expense_created | expense_updated | expense_deleted
 --       | payment_recorded | payment_voided | payment_disputed | account_saved | account_deleted
 -- payload: before/after của khoản chi (tiêu đề, số tiền, người trả, phần chia); account_saved có
---          bankBin, bankName, isChange. KHÔNG BAO GIỜ chứa số TK, tên chủ TK, IP, token.
+--          bankBin, bankName, isChange; trip_pin_updated chỉ có note, album (true = phần đó vừa đổi). KHÔNG BAO GIỜ chứa số TK, tên chủ TK, IP, token.
 -- ---------------------------------------------------------------------------
 create table public.trip_events (
   id               bigint generated always as identity primary key,
   trip_id          uuid not null references public.trips(id) on delete cascade,
   actor_member_id  uuid,
   kind             text not null check (kind in (
-                     'trip_created','trip_updated','trip_closed','trip_reopened',
+                     'trip_created','trip_updated','trip_closed','trip_reopened','trip_pin_updated',
                      'member_joined','member_new_device',
                      'expense_created','expense_updated','expense_deleted',
                      'payment_recorded','payment_voided','payment_disputed',

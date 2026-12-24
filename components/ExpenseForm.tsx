@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { createExpense, deleteExpense, updateExpense } from "@/lib/actions/expenses";
+import { CATEGORIES, CATEGORY_LABEL, toCategory, type Category } from "@/lib/domain/categories";
 import { formatVnd, groupDigits } from "@/lib/domain/money";
 import { splitWithFixed } from "@/lib/domain/split";
 import { joinNames } from "@/lib/view/expense-text";
@@ -19,6 +20,7 @@ export type ExpenseDraft = {
   title: string;
   amountVnd: number;
   payerId: string;
+  category: Category | null;
   splitMemberIds: string[];
   fixedShares: { memberId: string; amountVnd: number }[]; // R3a: số riêng
   version: number;
@@ -66,6 +68,7 @@ export function ExpenseForm({
     initial ? groupDigits(String(initial.amountVnd)) : "",
   );
   const [title, setTitle] = useState(initial?.title ?? "");
+  const [category, setCategory] = useState(initial?.category ?? null);
   const [payerId, setPayerId] = useState(initial?.payerId ?? viewerId);
   const [chosen, setChosen] = useState<Set<string>>(
     new Set(initial?.splitMemberIds ?? members.map((m) => m.id)),
@@ -146,6 +149,7 @@ export function ExpenseForm({
     if (typeof c.amountVnd === "number") setAmountText(groupDigits(String(c.amountVnd)));
     if (typeof c.title === "string") setTitle(c.title);
     if (typeof c.payerId === "string") setPayerId(c.payerId);
+    if (c.category !== undefined) setCategory(toCategory(c.category));
     if (Array.isArray(c.splitMemberIds)) setChosen(new Set(c.splitMemberIds));
     if (Array.isArray(c.fixedShares)) {
       setFixedText(
@@ -163,6 +167,7 @@ export function ExpenseForm({
     (amountText !== groupDigits(String(base.amountVnd)) ||
       title !== base.title ||
       payerId !== base.payerId ||
+      category !== base.category ||
       chosen.size !== base.splitMemberIds.length ||
       base.splitMemberIds.some((id) => !chosen.has(id)) ||
       fixedEntries.length !== base.fixedShares.length ||
@@ -187,6 +192,7 @@ export function ExpenseForm({
       title,
       amountVnd: amount.value,
       payerId,
+      category,
       splitMemberIds: [...chosen], // không lọc theo members: sau STALE có thể có người vừa vào kèo, chưa có chip
       fixedShares: [
         ...fixedShares,
@@ -330,6 +336,29 @@ export function ExpenseForm({
             {errors.title}
           </p>
         ) : null}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span id={`${uid}expense-category`} className="font-extrabold">
+          Phân loại <span className="font-normal text-text-muted">(không bắt buộc)</span>
+        </span>
+        <div
+          role="group"
+          aria-labelledby={`${uid}expense-category`}
+          className="flex flex-wrap gap-2"
+        >
+          {CATEGORIES.map((c) => (
+            // checkbox chứ không radio: chạm lại chip đang chọn là bỏ chọn
+            <Chip
+              key={c}
+              type="checkbox"
+              on={category === c}
+              onChange={() => setCategory(category === c ? null : c)}
+            >
+              {CATEGORY_LABEL[c]}
+            </Chip>
+          ))}
+        </div>
       </div>
 
       <div className="flex flex-col gap-2">

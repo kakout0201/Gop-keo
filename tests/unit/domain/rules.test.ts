@@ -248,6 +248,10 @@ describe("activityText", () => {
         nameOf,
       ),
       activityText({ kind: "account_deleted", actorId: "hung" }, nameOf),
+      activityText(
+        { kind: "trip_pin_updated", actorId: "linh", payload: { note: true, album: true } },
+        nameOf,
+      ),
     ];
     expect(texts).toEqual([
       "Hùng tạo kèo",
@@ -265,6 +269,7 @@ describe("activityText", () => {
       `Hùng báo chưa nhận được 870.000${NBSP}₫ từ Khoa`,
       "Hùng vừa lưu tài khoản nhận tiền (MB Bank)",
       "Hùng vừa xóa tài khoản nhận tiền",
+      "Linh cập nhật ghi chú và link album ảnh",
     ]);
   });
 });

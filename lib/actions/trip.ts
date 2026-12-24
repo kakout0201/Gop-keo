@@ -9,7 +9,7 @@ import { callRpc } from "@/lib/db/rpc";
 import { ensureDevice } from "@/lib/device";
 import { currentIpKey, RATE_LIMITS, toBytea } from "@/lib/rate-limit";
 import { randomSlug } from "@/lib/slug";
-import { Id, Slug } from "@/lib/schemas";
+import { Id, PhotoAlbumUrl, PinnedNote, Slug } from "@/lib/schemas";
 import { CreateTripInput, UpdateTripInput } from "@/lib/trip-input";
 
 // US-01 (04-contracts §3.1). Tạo cookie nếu chưa có.
@@ -127,6 +127,32 @@ export async function reopenVoting(input: unknown): Promise<ActionResult<{ ok: t
     if (!result.ok) return fail(result.code);
     revalidatePath(`/k/${data.slug}`, "layout");
     updateTag(`trip-meta:${data.slug}`); // ảnh và thẻ xem trước link
+    return ok({ ok: true as const });
+  });
+}
+
+// US-29 (04-contracts §3.1 updateTripPin) · mọi thành viên. Chỉ gửi ô đã sửa: ô không gửi giữ giá trị hiện tại, để người
+// dán link ảnh không ghi đè ghi chú người khác vừa sửa.
+export async function updateTripPin(input: unknown): Promise<ActionResult<{ ok: true }>> {
+  const Input = z.object({
+    slug: Slug,
+    pinnedNote: PinnedNote.optional(),
+    photoAlbumUrl: PhotoAlbumUrl.optional(),
+  });
+  return runAction("updateTripPin", Input, input, async (data) => {
+    const ctx = await loadTripContext(data.slug);
+    if (!ctx) return fail("TRIP_NOT_FOUND");
+    if (!ctx.deviceId || !ctx.memberId) return fail("NOT_MEMBER");
+    const result = await callRpc("app_update_trip_pin", {
+      p_trip_id: ctx.trip.id,
+      p_device_id: ctx.deviceId,
+      p_pinned_note: data.pinnedNote ?? null,
+      p_photo_album_url: data.photoAlbumUrl ?? null,
+      p_set_note: data.pinnedNote !== undefined,
+      p_set_album: data.photoAlbumUrl !== undefined,
+    });
+    if (!result.ok) return fail(result.code);
+    revalidatePath(`/k/${data.slug}`, "layout");
     return ok({ ok: true as const });
   });
 }

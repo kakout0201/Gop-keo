@@ -13,6 +13,8 @@ type TripRow = {
   closed_date_option_id: string | null;
   closed_place_option_id: string | null;
   closed_at: string | null;
+  pinned_note: string | null;
+  photo_album_url: string | null;
   money_version: number;
   created_at: string;
 };
@@ -43,6 +45,7 @@ type ExpenseRow = {
   title: string;
   amount_vnd: number;
   payer_member_id: string;
+  category: string | null;
   created_by_member_id: string;
   version: number;
   created_at: string;
@@ -107,7 +110,7 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
   const { data: trip, error } = await client
     .from("trips")
     .select(
-      "id, slug, title, status, creator_member_id, closed_date_option_id, closed_place_option_id, closed_at, money_version, created_at",
+      "id, slug, title, status, creator_member_id, closed_date_option_id, closed_place_option_id, closed_at, pinned_note, photo_album_url, money_version, created_at",
     )
     .eq("slug", slug)
     .maybeSingle<TripRow>();
@@ -142,7 +145,7 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
     client
       .from("expenses")
       .select(
-        "id, title, amount_vnd, payer_member_id, created_by_member_id, version, created_at, updated_at",
+        "id, title, amount_vnd, payer_member_id, category, created_by_member_id, version, created_at, updated_at",
       )
       .eq("trip_id", trip.id)
       .is("deleted_at", null)

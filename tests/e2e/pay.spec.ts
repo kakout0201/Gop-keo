@@ -248,4 +248,31 @@ test.describe("@slice05 trả tiền", () => {
     ).toBeVisible();
     await expect(debtCard(khoa.page).getByText("9999 8888 7777")).toBeVisible();
   });
+
+  test("AC-12.10: chung máy, đổi sang tên khác rồi bấm Back về S9: không giữ tài khoản của người trước", async ({
+    browser,
+  }) => {
+    test.setTimeout(90_000);
+    const { page, slug } = await createTripAsHung(browser);
+    const main = page.locator("main:visible");
+    await closeTrip(page, slug);
+    await saveAccount(page, slug, "000011112222");
+    await page.goto(`/k/${slug}/tra-tien/tai-khoan`);
+    await expect(main.getByLabel("Số tài khoản")).toHaveValue("000011112222");
+    await main.getByRole("link", { name: "Quay lại Trả tiền" }).click();
+    await page.getByRole("link", { name: "Kèo", exact: true }).click();
+    await main.getByRole("button", { name: "Không phải bạn?" }).click();
+    await main.getByRole("button", { name: "Chọn tên của bạn" }).click();
+    await main.getByRole("dialog").getByLabel("Tên của bạn").fill("Mai");
+    await main.getByRole("dialog").getByRole("button", { name: "Vào kèo" }).click();
+    await expect(main.getByText(/Bạn là\s*Mai/)).toBeVisible();
+    await page.goBack();
+    await page.goBack();
+    await page.waitForURL(/\/tai-khoan$/);
+    // Số nhớ trên máy vẫn điền sẵn, nhưng phải có dòng báo để Mai không lưu nhầm tài khoản của Hùng.
+    await expect(main.getByText(/^Đang điền sẵn tài khoản đã lưu trên máy này/)).toBeVisible();
+    await main.getByRole("button", { name: "Xóa trắng" }).click();
+    await expect(main.getByLabel("Số tài khoản")).toHaveValue("");
+    await expect(main.getByLabel("Số tài khoản")).toBeFocused();
+  });
 });

@@ -351,8 +351,16 @@ test.describe("@slice07 nhập số riêng", () => {
     await openAddExpense(page, slug);
     // Màn mặc định không có ô số riêng (một chạm vẫn là chia đều).
     await expect(page.getByLabel("Phần của Tuấn")).toHaveCount(0);
-    await page.getByLabel("Số tiền").fill("400000");
+    // Đọc giọng nói / dán chữ đầy đủ (AC-09.11).
+    await page.getByLabel("Số tiền").fill("400 nghìn");
     await page.getByLabel("Cho việc gì").fill("Bia");
+    await expect(page.getByLabel("Số tiền")).toHaveValue("400.000");
+    // AC-09.13: nút đảo chiều.
+    await page.getByRole("button", { name: "Bỏ chọn hết" }).click();
+    await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Chọn cả nhóm" }).click();
+    await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(3);
+    await expect(page.getByRole("button", { name: "Bỏ chọn hết" })).toBeVisible();
     await page.getByRole("radio", { name: "Chia không đều" }).check();
     await page.getByLabel("Phần của Tuấn").fill("200000");
     await expect(page.getByText("Tuấn trả 200.000 ₫.")).toBeVisible();
@@ -371,6 +379,18 @@ test.describe("@slice07 nhập số riêng", () => {
     await page.getByRole("button", { name: "Lưu khoản chi" }).click();
     await page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
     await expect(balanceRow(page, /Tuấn/)).toContainText(/200\.000\s₫/);
+
+    // AC-10.6: Mai không sửa được nhưng xem được phần của từng người.
+    await mai.page.goto(`/k/${slug}/chi-tieu`);
+    await expect(mai.page.getByRole("link", { name: "Sửa khoản Bia" })).toHaveCount(0);
+    await mai.page.getByRole("link", { name: "Xem chi tiết khoản Bia" }).click();
+    const parts = mai.page.getByRole("list", { name: "Phần của từng người" });
+    await expect(parts.getByRole("listitem")).toHaveText([
+      /Hùng\s*100\.000\s₫/,
+      /Tuấn\s*200\.000\s₫/,
+      /Mai\s*100\.000\s₫/,
+    ]);
+    await expectNoSeriousA11y(mai.page, parts);
 
     // Mở sửa: ô số riêng hiện sẵn; bỏ số riêng → lịch sử có dòng "Số riêng của Tuấn".
     await page.getByRole("link", { name: "Sửa khoản Bia" }).click();

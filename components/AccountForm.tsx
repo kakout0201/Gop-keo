@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { BankPicker } from "@/components/BankPicker";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { setFlashToast } from "@/components/FlashToast";
@@ -61,10 +61,21 @@ export function AccountForm({
   previewNote: string;
 }) {
   const router = useRouter();
-  const [initial] = useState(() => current ?? remembered());
+  const [initial] = useState(() => current ?? (blockedMessage ? null : remembered()));
   const [bankBin, setBankBin] = useState(initial?.bankBin ?? "");
   const [accountNumber, setAccountNumber] = useState(initial?.accountNumber ?? "");
   const [accountName, setAccountName] = useState(initial?.accountName ?? "");
+  // Điền sẵn từ máy này mà kèo chưa lưu: mượn máy thì đây có thể là tài khoản của người khác.
+  const [prefilled, setPrefilled] = useState(!current && initial !== null);
+  const numberInput = useRef<HTMLInputElement>(null);
+  const clearFields = () => {
+    setBankBin("");
+    setAccountNumber("");
+    setAccountName("");
+    setPrefilled(false);
+    setErrors({});
+    setError(null);
+  };
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -113,6 +124,7 @@ export function AccountForm({
         return;
       }
       remember({ bankBin, accountNumber: digits, accountName: name });
+      setPrefilled(false);
       setFlashToast("Đã lưu tài khoản nhận tiền.");
       router.push(`/k/${slug}/tra-tien`);
     });
@@ -127,6 +139,7 @@ export function AccountForm({
       }
       // Máy dùng chung: xóa luôn TK nhớ trên máy (Bước 17, security LOW 8).
       forget();
+      clearFields(); // Next giữ form này: mở lại không được thấy số vừa xóa
       setConfirmDelete(false);
       setFlashToast("Đã xóa tài khoản nhận tiền.");
       router.push(`/k/${slug}/tra-tien`);
@@ -152,6 +165,22 @@ export function AccountForm({
         </p>
       ) : null}
 
+      {prefilled ? (
+        <div className="flex flex-col items-start rounded-card bg-primary-soft px-4 pt-3">
+          <p>Đang điền sẵn tài khoản đã lưu trên máy này ({initial?.accountName}).</p>
+          <button
+            type="button"
+            onClick={() => {
+              clearFields();
+              numberInput.current?.focus(); // nút này vừa biến mất
+            }}
+            className="min-h-11 font-extrabold text-primary-text underline"
+          >
+            Xóa trắng
+          </button>
+        </div>
+      ) : null}
+
       <BankPicker
         value={bankBin}
         disabled={blocked}
@@ -168,6 +197,7 @@ export function AccountForm({
         </label>
         <input
           id="account-number"
+          ref={numberInput}
           inputMode="numeric"
           autoComplete="off"
           value={accountNumber}

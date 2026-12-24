@@ -43,6 +43,7 @@ export default async function AccountPage({ params }: PageProps<"/k/[slug]/tra-t
       </header>
       {me ? (
         <AccountFormLoader
+          key={view.viewer.memberId} // đổi sang tên khác trên cùng máy: không giữ tài khoản của người trước
           slug={slug}
           intro={
             receivingLeft > 0

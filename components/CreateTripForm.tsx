@@ -30,7 +30,7 @@ type DestDraft = {
 };
 
 // Chế độ sửa (S1, US-08): dữ liệu kèo hiện tại; không có ô "Tên của bạn".
-export type EditTrip = {
+type EditTrip = {
   slug: string;
   title: string;
   multi: boolean; // chọn giữa nhiều nơi đi

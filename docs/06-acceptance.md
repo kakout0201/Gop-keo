@@ -40,6 +40,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   kèo"; bấm gửi/copy luôn thì link tự nối vào cuối, ô tin hiện đúng chữ đã gửi.
 - **AC-02.6** Given đã tự sửa tin, When chạm mẫu khác, Then hiện "Đã thay tin bạn vừa sửa." và nút "Lấy lại tin đã sửa" trả về
   nguyên văn cùng mẫu cũ, kể cả khi đã chạm thử thêm mẫu khác.
+- **AC-02.8 [v1.5]** Given đã sửa hoặc xóa trắng tin mời, When chạm lại đúng mẫu đang chọn, Then câu mẫu trở lại (tin đã sửa vẫn lấy lại
+  được như AC-02.6). Ở 360px, 3 mẫu nằm trên một hàng.
 - **AC-02.7** Toast ở mọi màn hiện ngay dưới phần tiêu đề, không che `<h1>` (kể cả tên kèo nhiều dòng) và không chặn chạm. Báo
   "Chốt kèo rồi!" nằm trong trang, trên thẻ ghim, không che ngày vừa chốt.
 
@@ -130,9 +132,10 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   "Phần riêng của Tuấn: 200.000 ₫ → không có".
 - **AC-09.10 [R16, v1.2]** S7 có 4 chip "Phân loại (không bắt buộc)"; chọn được một, chạm lại là bỏ chọn; không chọn vẫn lưu
   được. Khoản có phân loại thì S8 hiện nhãn cạnh tên khoản.
-- **AC-09.11** Ô "Số tiền" và "Số riêng" nhận "150k", "1tr5", "1,5tr" (dán hoặc bàn phím đầy đủ) và đổi thành số đầy đủ khi rời ô; không đọc được thì báo "Nhập số nguyên
+- **AC-09.11** Ô "Số tiền" và "Số riêng" nhận "150k", "1tr5", "1,5tr", "2,8 triệu", "500 nghìn", "300 ngàn", "2 củ" (dán, đọc giọng nói hoặc bàn phím đầy đủ; "5 triệu 50" hay "2 triệu 800 nghìn" thì không đoán) và đổi thành số đầy đủ khi rời ô; không đọc được thì báo "Nhập số nguyên
   đồng, ví dụ 150.000".
 - **AC-09.12** When bấm "Lưu khoản chi" nhiều lần liền, Then chỉ có một khoản.
+- **AC-09.13 [v1.5]** Ở "Chia cho ai?", đang chọn đủ cả nhóm thì nút ghi "Bỏ chọn hết"; chưa đủ thì ghi "Chọn cả nhóm".
 
 ### US-10 Bảng chi tiêu
 - **AC-10.1** Given 3 khoản dữ liệu mẫu, Then S8 hiện "Chi tiêu · 3 khoản · 5.850.000 ₫", từng khoản
@@ -142,6 +145,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-10.5 [R4, v1.4]** Given An đã chuyển Dũng 100.000 ₫ rồi khoản đó sửa thành Chi trả, Then S8 ghi An vừa "cần trả 100.000 ₫" vừa
   "được nhận lại 100.000 ₫", không ghi "đã xong".
 - **AC-10.2** Given khoản chia lẻ, Then dòng khoản ghi rõ phần khác ("86.000 ₫/người, Tuấn 84.000 ₫").
+- **AC-10.6 [v1.5]** Given khoản chia không đều hoặc có người không tính, chưa sửa lần nào, When người không có quyền sửa xem S8, Then có
+  "Xem chi tiết" mở trang chỉ đọc, ghi phần của từng người.
 - **AC-10.3** Given chưa có khoản nào, Then "Chưa có khoản chi nào" + nút "Thêm khoản chi".
 - **AC-10.4** "Hoạt động" gom theo ngày ("Hôm nay", "Hôm qua", "T7 21/11"), hiện 5 dòng mới nhất; bấm "Xem n hoạt động trước đó" để
   mở phần còn lại (tối đa 100 dòng). Sửa số tiền thì ghi rõ "600.000 ₫ → 700.000 ₫".
@@ -185,7 +190,10 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-12.9** Given người nhận chưa nhập tài khoản, Then nút chính của thẻ S10 là "Nhắc Hùng nhập tài khoản" (copy tin nhắc), "Mình đã chuyển…" là nút phụ; tin có số tiền và link mở thẳng màn nhập.
 - **AC-12.7** Given máy gắn vào tên có sẵn chưa đủ 24 giờ, Then S9 không cho lưu/xóa (xem AC-23.1).
 - **AC-12.5** Given Hùng mở kèo khác trên cùng máy, When vào S9, Then ngân hàng/số TK/tên được điền sẵn
-  (nhớ trên máy), vẫn phải bấm "Lưu tài khoản".
+  (nhớ trên máy), vẫn phải bấm "Lưu tài khoản". [v1.5] Có dòng "Đang điền sẵn tài khoản đã lưu trên máy này (NGUYEN VAN HUNG)" và nút
+  "Xóa trắng" (chỉ xóa chữ trong ô); lưu xong thì dòng này mất.
+- **AC-12.10 [v1.5]** Given Hùng vừa xem S9, When cùng máy đổi sang tên Mai rồi mở lại S9 (kể cả bấm Back), Then form dựng lại cho Mai: có dòng
+  báo như trên, không giữ âm thầm tài khoản của Hùng. Xóa tài khoản xong mở lại thì ô trống. Máy đang chờ 24 giờ thì không điền sẵn.
 - **AC-12.6 [Q9]** Given Hùng được nợ mà chưa nhập TK, When ở tab Kèo hoặc Chi tiêu, Then tab Trả tiền có chấm đỏ.
 
 ### US-13 Thấy mình nợ ai và QR
@@ -374,6 +382,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 ### US-35 Ghi nhiều việc một lúc [R18, v1.4]
 - **AC-35.1** Ở form thêm một việc, bấm "Có nhiều việc? Ghi một lúc" → chữ đã gõ đi theo. Gõ "7h30 Ăn bánh khọt", "2h chiều tắm biển", "Chụp hình
   ở hải đăng" → xem trước 07:30, 14:00, "–"; nút ghi "Thêm 3 việc"; lưu xong ngày đó có đủ 3 mục.
+  [v1.5] Đầu dòng là giờ nhưng số sai ("25h Ăn khuya", "7h99 Ăn sáng", "7h5 Ăn") → dòng đó báo "Giờ chưa đúng nên sẽ lưu không có giờ", vẫn thêm được.
 - **AC-35.2** Mất mạng → báo, chữ còn nguyên. Bấm dồn chỉ thêm một lần. Quá 80 ký tự một dòng, quá 30 dòng, hoặc quá 100 mục → báo, không lưu dòng nào.
 
 ### US-36 Đã chốt ngày đi rồi [R2, v1.5]

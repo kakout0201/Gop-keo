@@ -104,6 +104,7 @@ export function ExpenseForm({
   const amount = parseAmount(amountText);
   const split = members.filter((m) => chosen.has(m.id));
   const excluded = members.filter((m) => !chosen.has(m.id));
+  const everyone = excluded.length === 0;
   const fixedEntries = showFixed
     ? split.flatMap((m) =>
         (fixedText[m.id] ?? "").trim() === "" ? [] : [{ m, ...parseFixed(fixedText[m.id]) }],
@@ -405,12 +406,12 @@ export function ExpenseForm({
           <button
             type="button"
             onClick={() => {
-              setChosen(new Set(members.map((m) => m.id)));
+              setChosen(new Set(everyone ? [] : members.map((m) => m.id)));
               setErrors((x) => ({ ...x, split: undefined }));
             }}
             className="min-h-11 font-extrabold text-primary-text underline"
           >
-            Chọn cả nhóm
+            {everyone ? "Bỏ chọn hết" : "Chọn cả nhóm"}
           </button>
         </div>
         <div className="flex flex-wrap gap-2">

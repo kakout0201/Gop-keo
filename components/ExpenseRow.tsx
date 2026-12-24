@@ -15,6 +15,11 @@ export function ExpenseRow({
   nameOf: (id: string) => string;
 }) {
   const href = `/k/${slug}/chi-tieu/${expense.id}`;
+  // Sửa được hay đã sửa thì đã có link tới trang khoản chi; còn lại chỉ cần khi mỗi người một phần khác nhau (AC-10.6).
+  const viewOnly =
+    !expense.canEdit &&
+    !expense.edited &&
+    (expense.excludedIds.length > 0 || expense.shares.some((s) => s.fixed));
   return (
     <li className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-3">
       <div className="flex items-start justify-between gap-3">
@@ -36,7 +41,7 @@ export function ExpenseRow({
         </span>
       </div>
       <p className="text-caption text-text-muted">{expenseLine(expense, nameOf)}</p>
-      {expense.canEdit || expense.edited ? (
+      {expense.canEdit || expense.edited || viewOnly ? (
         <div className="flex justify-end gap-4">
           {expense.edited ? (
             <Link
@@ -45,6 +50,15 @@ export function ExpenseRow({
               className="flex min-h-11 items-center font-extrabold text-primary-text underline"
             >
               Lịch sử
+            </Link>
+          ) : null}
+          {viewOnly ? (
+            <Link
+              href={href}
+              aria-label={`Xem chi tiết khoản ${expense.title}`}
+              className="flex min-h-11 items-center font-extrabold text-primary-text underline"
+            >
+              Xem chi tiết
             </Link>
           ) : null}
           {expense.canEdit ? (

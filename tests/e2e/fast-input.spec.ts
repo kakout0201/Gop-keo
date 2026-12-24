@@ -114,6 +114,19 @@ test.describe("@fast thao tác 1 giây", () => {
     await page.waitForURL(/\/tra-tien$/);
     await page.goto(`/k/${slug}/tra-tien/tai-khoan`);
     await expect(banks.getByRole("radio", { name: "Agribank" })).toBeChecked();
+    const notice = page.getByText("Đang điền sẵn tài khoản đã lưu trên máy này (NGUYEN VAN HUNG).");
+    await expect(notice).toHaveCount(0); // đã lưu ở kèo này rồi
+
+    // AC-12.5: kèo khác trên cùng máy: điền sẵn, báo rõ, xóa trắng được (mượn máy).
+    const other = await createTrip(page, "Nhậu ốc");
+    await page.goto(`/k/${other}/tra-tien/tai-khoan`);
+    await expect(page.getByLabel("Số tài khoản")).toHaveValue("000011112222");
+    await expectNoSeriousA11y(page, notice);
+    await page.getByRole("button", { name: "Xóa trắng" }).click();
+    await expect(page.getByLabel("Số tài khoản")).toHaveValue("");
+    await expect(page.getByLabel("Tên chủ tài khoản")).toHaveValue("");
+    await expect(banks.getByRole("radio", { checked: true })).toHaveCount(0);
+    await expect(notice).toHaveCount(0);
   });
 
   test("AC-02.5, AC-02.6: mất link thì nhắc và chèn lại; đổi mẫu lấy lại được tin đã sửa", async ({
@@ -156,5 +169,15 @@ test.describe("@fast thao tác 1 giây", () => {
     await expect(text).toHaveValue(`Vote đi\n${link}`);
     await expect(page.getByRole("radio", { name: "Vui vẻ" })).toBeChecked();
     await expect(restore).toHaveCount(0);
+
+    // AC-02.8: xóa trắng rồi chạm lại đúng mẫu đang chọn thì câu mẫu trở lại; 3 mẫu nằm trên một hàng.
+    await text.fill("");
+    await page.getByRole("radio", { name: "Vui vẻ" }).click();
+    await expect(text).toHaveValue(/^Hùng rủ đi Vũng Tàu 2N1Đ nè!/);
+    const tops = await page
+      .getByRole("radiogroup", { name: "Kiểu tin mời" })
+      .getByRole("radio")
+      .evaluateAll((all) => all.map((el) => el.getBoundingClientRect().top));
+    expect(new Set(tops).size).toBe(1);
   });
 });

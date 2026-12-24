@@ -8,7 +8,7 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { placeFits } from "@/lib/view/sections/closing";
 import { pickCount } from "@/lib/view/vote-text";
 
-export type CloseOption = {
+type CloseOption = {
   id: string;
   title: string;
   detail?: string;

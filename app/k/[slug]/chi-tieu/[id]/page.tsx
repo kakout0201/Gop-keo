@@ -62,6 +62,16 @@ export default async function EditExpensePage({ params }: PageProps<"/k/[slug]/c
             {expense.category ? `${CATEGORY_LABEL[expense.category]} · ` : ""}
             {expenseLine(expense, nameOf)}
           </p>
+          <ul aria-label="Phần của từng người" className="border-t border-border pt-2">
+            {expense.shares.map((s) => (
+              <li key={s.memberId} className="flex justify-between gap-3 py-1">
+                <span className="min-w-0">{nameOf(s.memberId)}</span>
+                <span className="font-extrabold whitespace-nowrap tabular-nums">
+                  {formatVnd(s.amountVnd)}
+                </span>
+              </li>
+            ))}
+          </ul>
           <p className="text-caption text-text-muted">
             Chỉ người ghi, người trả hoặc người tạo kèo mới sửa được khoản này.
           </p>

@@ -40,12 +40,15 @@ export function ShareImageButton({
     setFailed(false);
     const image = await getImage().catch(() => null);
     try {
-      if (!image) return;
+      if (!image) {
+        setFailed(ios); // iOS chỉ có nút này: không vẽ được ảnh thì cũng phải báo
+        return;
+      }
       await navigator.share({ files: [new File([image], fileName, { type: "image/png" })] });
     } catch (e) {
-      if (!image || (e instanceof DOMException && e.name === "AbortError")) return;
+      if (e instanceof DOMException && e.name === "AbortError") return;
       if (ios) setFailed(true);
-      else downloadImage(image, fileName);
+      else if (image) downloadImage(image, fileName);
     } finally {
       busy.current = false;
     }

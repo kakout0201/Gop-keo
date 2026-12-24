@@ -3,6 +3,7 @@ import { PinEditor } from "@/components/PinEditor";
 import { formatVnd } from "@/lib/domain/money";
 import { pinnedSummary } from "@/lib/view/sections/closing";
 import type { TripView } from "@/lib/view/types";
+import { safeHost } from "@/lib/view/safe-host";
 
 // S6 thẻ ghim (P08, AC-06.2): "Đã chốt", ngày, chỗ · giá, avatar mọi thành viên, "N người đi", ghi chú và album ảnh (US-29).
 export function PinnedSummary({ view }: { view: TripView }) {
@@ -45,7 +46,7 @@ export function PinnedSummary({ view }: { view: TripView }) {
           rel="noopener noreferrer nofollow"
           className="flex min-h-11 items-center self-start font-bold text-primary-text underline"
         >
-          Xem chỗ ({new URL(pinned.place.url).hostname})
+          Xem chỗ ({safeHost(pinned.place.url)})
         </a>
       ) : null}
       <div className="flex items-center gap-2">
@@ -67,7 +68,7 @@ export function PinnedSummary({ view }: { view: TripView }) {
           rel="noopener noreferrer nofollow"
           className="flex min-h-12 items-center justify-center rounded-full border-[1.5px] border-primary px-4 py-2 text-center font-extrabold [overflow-wrap:anywhere] text-primary-text"
         >
-          Album ảnh cả nhóm ({new URL(photoAlbumUrl).hostname})
+          Album ảnh cả nhóm ({safeHost(photoAlbumUrl)})
         </a>
       ) : null}
       {view.viewer.memberId ? <PinEditor slug={slug} pin={{ pinnedNote, photoAlbumUrl }} /> : null}

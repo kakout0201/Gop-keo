@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { setVote } from "@/lib/actions/votes";
 import { formatVnd } from "@/lib/domain/money";
 import { voteReminder } from "@/lib/domain/reminders";
+import { safeHost } from "@/lib/view/safe-host";
 import { withMyVotes, type VoteView } from "@/lib/view/optimistic-votes";
 import { AvatarStack } from "@/components/MemberAvatar";
 import { copyText } from "@/components/CopyButton";
@@ -353,12 +354,4 @@ function OptionCard({
       ) : null}
     </div>
   );
-}
-
-function safeHost(url: string): string {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return url;
-  }
 }

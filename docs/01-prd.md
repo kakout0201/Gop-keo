@@ -114,7 +114,7 @@ ngân hàng, không chat, không đặt phòng/bản đồ, không ngoại tệ/
 - Chi tiêu ghi được cả khi chưa chốt.
 
 ### R3. Chia một khoản chi (Q1)
-Ô tiền nhận cả gõ tắt "150k", "1tr5", "1,5tr".
+Dán hoặc gõ bằng bàn phím đầy đủ thì ô tiền nhận cả "150k", "1tr5", "1,5tr" (điện thoại hiện bàn phím số, dùng chip gợi ý).
 Chia đều cho n người được chọn (1 ≤ n ≤ 20). Khoản chi 1.000 ₫ – 500.000.000 ₫.
 1. Nếu số tiền chia hết cho n: mỗi người = số tiền / n.
 2. Nếu không: mỗi người = số tiền / n **làm tròn đến 1.000 ₫** (từ 500 trở lên làm tròn lên); **người trả**

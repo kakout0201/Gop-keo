@@ -82,6 +82,21 @@ test("@tester gõ sai, bấm dồn, iPhone trong Zalo, lần đầu có nợ, ho
   await add("300k", "Bia");
   await expect(main.getByText(/Chi tiêu · 1 khoản · 300\.000\s₫/)).toBeVisible();
 
+  // AC-09.11: xóa lùi trong "1.5k" không được thành 15; ô "Số riêng" cũng hiểu "100k", không lưu thành 100 ₫.
+  await page.goto(`${url}/chi-tieu/them`);
+  const amountBox = main.getByRole("textbox", { name: "Số tiền" });
+  await amountBox.pressSequentially("1.5k");
+  await amountBox.press("Backspace");
+  await expect(amountBox).toHaveValue("1.5");
+  await amountBox.pressSequentially("tr");
+  await main.getByRole("button", { name: "Có người trả số riêng?" }).click();
+  await expect(amountBox).toHaveValue("1.500.000");
+  const fixedBox = main.getByRole("textbox", { name: "Số riêng của Mai" });
+  await fixedBox.pressSequentially("100k");
+  await fixedBox.blur();
+  await expect(fixedBox).toHaveValue("100.000");
+  await expect(main.getByText(/Số riêng: Mai 100\.000\s₫\./)).toBeVisible();
+
   // AC-11.10: lần đầu có nợ thì chỉ nói số cần trả, không có "trước … 0 ₫".
   const maiMain = mai.locator("main:visible");
   await mai.goto(`${url}/chi-tieu`);

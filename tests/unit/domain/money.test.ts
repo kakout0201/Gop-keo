@@ -54,10 +54,20 @@ describe("parseVndText (AC-09.11)", () => {
     ["150.000đ", 150_000],
     ["0", 0],
   ])("%s → %i", (text, value) => expect(parseVndText(text)).toBe(value));
-  it.each(["", "-5000", "1,5", "1.5", "1.50.000", "1,5tr5", "150kk", "k", "abc", "9".repeat(20)])(
-    "không hiểu %s → null, không đoán",
-    (text) => expect(parseVndText(text)).toBeNull(),
-  );
+  it.each([
+    "",
+    "-5000",
+    "1,5",
+    "1.5",
+    "1.50.000",
+    "0.500tr",
+    "0.150.000",
+    "1,5tr5",
+    "150kk",
+    "k",
+    "abc",
+    "9".repeat(20),
+  ])("không hiểu %s → null, không đoán", (text) => expect(parseVndText(text)).toBeNull());
   it("đọc lại đúng số do formatVnd in ra", () => {
     fc.assert(
       fc.property(fc.nat(1_000_000_000), (n) => {

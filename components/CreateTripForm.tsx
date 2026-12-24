@@ -74,7 +74,7 @@ export function CreateTripForm({
         places: [
           unnamed
             ? "Có chỗ đã nhập giá hoặc link mà chưa có tên"
-            : "Giá mỗi đêm chưa đúng, nhập như 2.800.000 hoặc 2800k",
+            : "Giá mỗi đêm chưa đúng, nhập như 2.800.000",
         ],
       });
       setEditingPlaces(true);

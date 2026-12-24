@@ -15,11 +15,11 @@ export const groupDigits = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\
 // tự bỏ ký tự: "2800k" từng bị lưu thành 2.800 ₫.
 export function parseVndText(text: string): number | null {
   const t = text.toLowerCase().replace(/[\s₫đ]/g, "");
-  if (/^(\d{1,3}(\.\d{3})+|\d+)$/.test(t)) {
+  if (/^([1-9]\d{0,2}(\.\d{3})+|\d+)$/.test(t)) {
     const plain = Number(t.replace(/\./g, ""));
     return Number.isSafeInteger(plain) ? plain : null;
   }
-  const m = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:[.,](\d{1,2}))?(k|tr)(\d{1,3})?$/.exec(t);
+  const m = /^([1-9]\d{0,2}(?:\.\d{3})+|\d+)(?:[.,](\d{1,2}))?(k|tr)(\d{1,3})?$/.exec(t);
   if (!m || (m[2] && m[4])) return null;
   const unit = m[3] === "k" ? 1_000 : 1_000_000;
   const thousandths = Number((m[2] ?? m[4] ?? "").padEnd(3, "0"));

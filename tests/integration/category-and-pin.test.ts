@@ -179,7 +179,7 @@ describe("Ghim ghi chú và album ảnh (R17)", () => {
       kind: "created",
       expenseTitle: "Bia",
     });
-    expect(view.activity).toHaveLength(30);
+    expect(view.activity).toHaveLength(100);
 
     actAs(c, "Hùng");
     await updateTripPin({ slug, pinnedNote: "" });

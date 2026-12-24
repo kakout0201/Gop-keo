@@ -121,8 +121,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   "Số riêng của Tuấn: 200.000 ₫ → không có".
 - **AC-09.10 [R16, v1.2]** S7 có 4 chip "Phân loại (không bắt buộc)"; chọn được một, chạm lại là bỏ chọn; không chọn vẫn lưu
   được. Khoản có phân loại thì S8 hiện nhãn cạnh tên khoản.
-- **AC-09.11** Ô tiền nhận gõ tắt "150k", "1tr5", "1,5tr" và đổi thành số đầy đủ khi rời ô; không đọc được thì báo "Nhập số nguyên
-  đồng, ví dụ 150.000, 150k hoặc 1tr5".
+- **AC-09.11** Ô "Số tiền" và "Số riêng" nhận "150k", "1tr5", "1,5tr" (dán hoặc bàn phím đầy đủ) và đổi thành số đầy đủ khi rời ô; không đọc được thì báo "Nhập số nguyên
+  đồng, ví dụ 150.000".
 - **AC-09.12** When bấm "Lưu khoản chi" nhiều lần liền, Then chỉ có một khoản.
 
 ### US-10 Bảng chi tiêu

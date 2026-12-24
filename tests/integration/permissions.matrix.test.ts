@@ -175,7 +175,7 @@ const MATRIX: Row[] = [
     role: "Đ",
     expect: "ok",
     setup: async (t) => {
-      const crew = await prepareMatrixExpense(t);
+      const crew = await prepareMatrixExpense(sql, t);
       actAs(crew, "Khoa");
     },
     act: (t) => {
@@ -195,7 +195,7 @@ const MATRIX: Row[] = [
     role: who === null ? "N" : who === "Khoa" ? "K" : "Đ",
     expect: who === null ? "NOT_MEMBER" : who === "Khoa" ? "FORBIDDEN" : "ok",
     setup: async (t) => {
-      const crew = await prepareMatrixExpense(t);
+      const crew = await prepareMatrixExpense(sql, t);
       if (who === null) newDevice();
       else actAs(crew, who);
     },
@@ -218,7 +218,7 @@ const MATRIX: Row[] = [
     role: who === null ? "N" : who === "Khoa" ? "K" : "Đ",
     expect: who === null ? "NOT_MEMBER" : who === "Khoa" ? "FORBIDDEN" : "ok",
     setup: async (t) => {
-      const crew = await prepareMatrixExpense(t);
+      const crew = await prepareMatrixExpense(sql, t);
       if (who === null) newDevice();
       else actAs(crew, who);
     },
@@ -238,7 +238,7 @@ const MATRIX: Row[] = [
     role: "Đ",
     expect: "ok",
     setup: async (t) => {
-      const crew = await prepareMatrixExpense(t);
+      const crew = await prepareMatrixExpense(sql, t);
       actAs(crew, "Khoa");
     },
     act: async (t) => {
@@ -338,7 +338,7 @@ const MATRIX: Row[] = [
     role: "K",
     expect: "FORBIDDEN",
     setup: async (t) => {
-      await prepareMatrixExpense(t);
+      await prepareMatrixExpense(sql, t);
       await claimOnNewDevice(t, "Tuấn");
     },
     act: (t) => savePayoutAccount(accountInput(t)),
@@ -347,7 +347,7 @@ const MATRIX: Row[] = [
     action: "savePayoutAccount",
     role: "Đ",
     expect: "ok",
-    setup: async (t) => actAs(await prepareMatrixExpense(t), "Tuấn"),
+    setup: async (t) => actAs(await prepareMatrixExpense(sql, t), "Tuấn"),
     act: (t) => savePayoutAccount(accountInput(t)),
   },
   {
@@ -362,7 +362,7 @@ const MATRIX: Row[] = [
     role: "K",
     expect: "FORBIDDEN",
     setup: async (t) => {
-      const crew = await prepareMatrixExpense(t);
+      const crew = await prepareMatrixExpense(sql, t);
       actAs(crew, "Tuấn");
       await savePayoutAccount(accountInput(t));
       await claimOnNewDevice(t, "Tuấn");
@@ -374,7 +374,7 @@ const MATRIX: Row[] = [
     role: "Đ",
     expect: "ok",
     setup: async (t) => {
-      actAs(await prepareMatrixExpense(t), "Tuấn");
+      actAs(await prepareMatrixExpense(sql, t), "Tuấn");
       await savePayoutAccount(accountInput(t));
     },
     act: (t) => deletePayoutAccount({ slug: t.slug }),
@@ -384,7 +384,7 @@ const MATRIX: Row[] = [
     role: "N",
     expect: "NOT_MEMBER",
     setup: async (t) => {
-      await prepareMatrixExpense(t);
+      await prepareMatrixExpense(sql, t);
       newDevice();
     },
     act: (t) => markSent(sentInput(t)),
@@ -394,7 +394,7 @@ const MATRIX: Row[] = [
     action: "markSent",
     role: "K",
     expect: "NOTHING_TO_PAY",
-    setup: async (t) => actAs(await prepareMatrixExpense(t), "Tuấn"),
+    setup: async (t) => actAs(await prepareMatrixExpense(sql, t), "Tuấn"),
     act: (t) => {
       const { crew } = matrixExpense(t);
       return markSent({ ...sentInput(t), toMemberId: crew.id["Khoa"] });
@@ -404,7 +404,7 @@ const MATRIX: Row[] = [
     action: "markSent",
     role: "Đ",
     expect: "ok",
-    setup: async (t) => actAs(await prepareMatrixExpense(t), "Khoa"),
+    setup: async (t) => actAs(await prepareMatrixExpense(sql, t), "Khoa"),
     act: (t) => markSent(sentInput(t)),
   },
   {
@@ -437,7 +437,7 @@ const MATRIX: Row[] = [
     role: "N",
     expect: "NOT_MEMBER",
     setup: async (t) => {
-      await prepareMatrixExpense(t);
+      await prepareMatrixExpense(sql, t);
       newDevice();
     },
     act: (t) => markReceived(receivedInput(t)),
@@ -447,14 +447,14 @@ const MATRIX: Row[] = [
     action: "markReceived",
     role: "K",
     expect: "NOTHING_TO_PAY",
-    setup: async (t) => actAs(await prepareMatrixExpense(t), "Hùng"),
+    setup: async (t) => actAs(await prepareMatrixExpense(sql, t), "Hùng"),
     act: (t) => markReceived(receivedInput(t)),
   },
   {
     action: "markReceived",
     role: "Đ",
     expect: "ok",
-    setup: async (t) => actAs(await prepareMatrixExpense(t), "Tuấn"),
+    setup: async (t) => actAs(await prepareMatrixExpense(sql, t), "Tuấn"),
     act: (t) => markReceived(receivedInput(t)),
   },
   {
@@ -669,7 +669,7 @@ async function claimOnNewDevice(t: TestTrip, name: string) {
 }
 const matrixPayments = new Map<string, string>();
 async function paymentByKhoa(t: TestTrip) {
-  const crew = await prepareMatrixExpense(t);
+  const crew = await prepareMatrixExpense(sql, t);
   actAs(crew, "Khoa");
   const r = await markSent(sentInput(t));
   if (!r.ok) throw new Error(r.error.code);

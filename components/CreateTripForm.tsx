@@ -24,7 +24,7 @@ const input =
 const label = "text-caption font-extrabold";
 
 // S1 Tạo kèo (US-01): tên kèo, tên mình, ngày (lịch nhiều ngày), 0–6 chỗ. Lỗi giữ nguyên dữ liệu đã nhập.
-// Có `edit` → chế độ sửa kèo (US-08): bỏ ngày/chỗ thì lựa chọn và phiếu của nó mất.
+// Có `edit` → chế độ sửa kèo (US-08): bỏ ngày/chỗ thì lựa chọn và lượt chọn của nó mất.
 // `from` (slice 08, "Tạo kèo mới với nhóm này"): tên của tôi ở kèo cũ để điền sẵn, và tên những người còn lại.
 export function CreateTripForm({
   minDate,
@@ -73,7 +73,7 @@ export function CreateTripForm({
       setFieldErrors({
         places: [
           unnamed
-            ? "Có chỗ đã nhập giá hoặc link mà chưa có tên"
+            ? "Có chỗ ở đã nhập giá hoặc link mà chưa có tên"
             : "Giá mỗi đêm chưa đúng, nhập như 2.800.000",
         ],
       });
@@ -135,7 +135,7 @@ export function CreateTripForm({
       }}
     >
       <label className="flex flex-col gap-1.5">
-        <span className={label}>Tên kèo</span>
+        <span className={label}>Tên chuyến đi</span>
         <input
           className={input}
           value={title}
@@ -185,7 +185,7 @@ export function CreateTripForm({
 
       {editingPlaces ? (
         <fieldset className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3">
-          <legend className={`${label} px-1`}>Chỗ đề xuất (không bắt buộc)</legend>
+          <legend className={`${label} px-1`}>Chỗ ở (không bắt buộc)</legend>
           {places.map((place, i) => (
             <div
               key={i}
@@ -193,7 +193,7 @@ export function CreateTripForm({
             >
               <input
                 className={input}
-                aria-label={`Tên chỗ ${i + 1}`}
+                aria-label={`Tên chỗ ở ${i + 1}`}
                 placeholder="VD: Homestay Biển Xanh"
                 value={place.name}
                 maxLength={80}
@@ -208,7 +208,7 @@ export function CreateTripForm({
               </span>
               <input
                 className={input}
-                aria-label={`Giá mỗi đêm chỗ ${i + 1}`}
+                aria-label={`Giá mỗi đêm chỗ ở ${i + 1}`}
                 placeholder="VD: 2.800.000 (không bắt buộc)"
                 inputMode="numeric"
                 value={place.price}
@@ -239,7 +239,7 @@ export function CreateTripForm({
               />
               <input
                 className={input}
-                aria-label={`Link chỗ ${i + 1}`}
+                aria-label={`Link chỗ ở ${i + 1}`}
                 placeholder="https://... (không bắt buộc)"
                 inputMode="url"
                 value={place.url}
@@ -252,7 +252,7 @@ export function CreateTripForm({
                 className="min-h-11 self-start font-bold text-primary-text underline"
                 onClick={() => setPlaces((ps) => ps.filter((_, j) => j !== i))}
               >
-                Bỏ chỗ này
+                Bỏ chỗ ở này
               </button>
             </div>
           ))}
@@ -262,7 +262,7 @@ export function CreateTripForm({
               className="min-h-11 rounded-full border-[1.5px] border-border-strong font-bold"
               onClick={() => setPlaces((ps) => [...ps, emptyPlace()])}
             >
-              + Thêm chỗ
+              + Thêm chỗ ở
             </button>
           ) : null}
           {fieldError("places")}
@@ -279,12 +279,12 @@ export function CreateTripForm({
           {places.length ? (
             <>
               <span>
-                <b>Chỗ đề xuất:</b> {places.length} chỗ
+                <b>Chỗ ở:</b> {places.length} chỗ
               </span>
               <span className="font-extrabold text-primary-text">Sửa</span>
             </>
           ) : (
-            <span className="font-bold">+ Thêm chỗ (không bắt buộc)</span>
+            <span className="font-bold">+ Thêm chỗ ở (không bắt buộc)</span>
           )}
         </button>
       )}
@@ -295,7 +295,7 @@ export function CreateTripForm({
         disabled={pending || !ready}
         className="flex h-14 w-full items-center justify-center rounded-full bg-primary text-[18px] font-extrabold text-on-primary disabled:opacity-70"
       >
-        {edit ? (pending ? "Đang lưu…" : "Lưu thay đổi") : pending ? "Đang tạo…" : "Tạo kèo"}
+        {edit ? (pending ? "Đang lưu…" : "Lưu thay đổi") : pending ? "Đang tạo…" : "Tạo chuyến đi"}
       </button>
     </form>
   );

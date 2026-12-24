@@ -53,7 +53,7 @@ export function PinnedSummary({ view }: { view: TripView }) {
           rel="noopener noreferrer nofollow"
           className="flex min-h-11 items-center self-start font-bold text-primary-text underline"
         >
-          Xem chỗ ({safeHost(pinned.place.url)})
+          Xem chỗ ở ({safeHost(pinned.place.url)})
         </a>
       ) : null}
       <div className="flex items-center gap-2">

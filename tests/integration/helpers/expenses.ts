@@ -3,7 +3,7 @@ import { joinAsNewMember } from "@/lib/actions/members";
 import { DEVICE_COOKIE } from "@/lib/device";
 import type { Sql } from "./db";
 import { cookieValue, newDevice, putCookie } from "./request";
-import { tripByAction, type TestTrip } from "./trips";
+import { closeInDb, tripByAction, type TestTrip } from "./trips";
 
 // Nhóm dữ liệu mẫu (05-test-plan §7) dựng hoàn toàn qua Server Action: Hùng tạo kèo, 6 người còn lại vào kèo từ máy
 // riêng (IP riêng). Tên là giả, theo tests/fixtures/vung-tau.ts.
@@ -40,8 +40,10 @@ async function joinCrew(
   return crew;
 }
 
+// Kèo đã chốt, để ghi khoản chi được ngay.
 export async function crewByAction(sql: Sql, names: readonly string[] = VUNG_TAU): Promise<Crew> {
   const trip = await tripByAction(sql, { creatorName: names[0] });
+  await closeInDb(sql, trip);
   return joinCrew(trip, names, names[0]);
 }
 
@@ -110,7 +112,8 @@ export async function seedVungTau(
 // khoản "Bia" do Linh ghi, Tuấn trả, chia 4. Lưu theo tripId để phần act của dòng ma trận lấy lại.
 const matrixExpenses = new Map<string, { crew: Crew; expenseId: string }>();
 
-export async function prepareMatrixExpense(trip: TestTrip): Promise<Crew> {
+export async function prepareMatrixExpense(sql: Sql, trip: TestTrip): Promise<Crew> {
+  await closeInDb(sql, trip);
   const crew = await joinCrew(trip, ["Hùng", "Linh", "Tuấn", "Khoa"]);
   const expenseId = await addExpense(crew, {
     by: "Linh",

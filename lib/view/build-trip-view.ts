@@ -16,5 +16,11 @@ export function buildTripView(bundle: TripBundle, ctx: ViewContext): TripView {
   applyExpenses(view, bundle, ctx);
   applyPayments(view, bundle, ctx);
   applyPlan(view, bundle, ctx);
+  view.trip.canAddExpense = view.trip.status === "closed" || view.expenses.length > 0;
+  // transfers: mở lại rồi xóa hết khoản chi vẫn có thể còn dòng hoàn tiền phải thấy được.
+  view.trip.tabsOpen =
+    view.trip.canAddExpense ||
+    view.transfers.length > 0 ||
+    view.plan.some((d) => d.items.length > 0);
   return view;
 }

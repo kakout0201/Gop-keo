@@ -1,5 +1,5 @@
 import { expect as baseExpect, test, type Page } from "@playwright/test";
-import { expectNoSeriousA11y, newDevice } from "./helpers";
+import { closeTrip, expectNoSeriousA11y, newDevice } from "./helpers";
 
 // Gói "Tối ưu thao tác 1 giây & Chống lỡ tay": chọn ngân hàng, gợi ý số tiền, giữ link/tin mời, Toast dưới tiêu đề.
 const expect = baseExpect.configure({ timeout: 15_000 });
@@ -7,13 +7,13 @@ const LONG_TITLE = "Vũng Tàu 2N1Đ cả nhà mình đi tắm biển ăn hải 
 
 async function createTrip(page: Page, title = "Vũng Tàu 2N1Đ"): Promise<string> {
   await page.goto("/tao");
-  await page.getByLabel("Tên kèo").fill(title);
+  await page.getByLabel("Tên chuyến đi").fill(title);
   await page.getByLabel("Tên của bạn").fill("Hùng");
   await page.getByRole("button", { name: "Tháng sau" }).click();
   await page.getByRole("button", { name: /^Ngày 14\// }).click();
-  await page.getByRole("button", { name: "+ Thêm chỗ (không bắt buộc)" }).click();
-  await page.getByLabel("Tên chỗ 1").fill("Homestay Biển Xanh");
-  const price = page.getByLabel("Giá mỗi đêm chỗ 1");
+  await page.getByRole("button", { name: "+ Thêm chỗ ở (không bắt buộc)" }).click();
+  await page.getByLabel("Tên chỗ ở 1").fill("Homestay Biển Xanh");
+  const price = page.getByLabel("Giá mỗi đêm chỗ ở 1");
   // AC-01.7: toàn số 0 thì rời ô là xóa trắng.
   await price.fill("000");
   await price.blur();
@@ -27,7 +27,7 @@ async function createTrip(page: Page, title = "Vũng Tàu 2N1Đ"): Promise<strin
   await expectNoSeriousA11y(page, price);
   await page.getByRole("button", { name: /^2\.800\.000\s₫$/ }).click();
   await expect(price).toHaveValue("2.800.000");
-  await page.getByRole("button", { name: "Tạo kèo" }).click();
+  await page.getByRole("button", { name: "Tạo chuyến đi" }).click();
   await page.waitForURL(/\/chia-se$/);
   return page.url().split("/k/")[1].split("/")[0];
 }
@@ -52,6 +52,7 @@ test.describe("@fast thao tác 1 giây", () => {
     await page.getByRole("button", { name: "Copy link" }).click();
     await expectToastBelowTitle(page, "Đã copy link kèo.");
 
+    await closeTrip(page, slug);
     // Vào S7 bằng nút ở S8 (không goto): Next giữ S8 ẩn, toast phải hiện khi S8 hiện lại.
     await page.goto(`/k/${slug}/chi-tieu`);
     await page.getByRole("link", { name: "Thêm khoản chi" }).click();
@@ -64,8 +65,8 @@ test.describe("@fast thao tác 1 giây", () => {
     await expect(amount).toHaveValue("1.500.000");
     await expect(hints).toHaveCount(0);
     // Số riêng: trần là số tiền của khoản (200.000 và 20.000 được, 2.000.000 thì không).
-    await page.getByRole("button", { name: "Có người trả số riêng?" }).click();
-    const fixed = page.getByLabel("Số riêng của Hùng");
+    await page.getByRole("radio", { name: "Chia không đều" }).check();
+    const fixed = page.getByLabel("Phần của Hùng");
     await fixed.fill("20");
     await expect(hints).toHaveText([/^20\.000\s₫$/, /^200\.000\s₫$/]);
     await expectNoSeriousA11y(page, fixed);

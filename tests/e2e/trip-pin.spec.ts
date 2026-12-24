@@ -6,11 +6,11 @@ const expect = baseExpect.configure({ timeout: 15_000 });
 
 async function closedTrip(page: Page): Promise<string> {
   await page.goto("/tao");
-  await page.getByLabel("Tên kèo").fill("Vũng Tàu 2N1Đ");
+  await page.getByLabel("Tên chuyến đi").fill("Vũng Tàu 2N1Đ");
   await page.getByLabel("Tên của bạn").fill("Hùng");
   await page.getByRole("button", { name: "Tháng sau" }).click();
   await page.getByRole("button", { name: /^Ngày 14\// }).click();
-  await page.getByRole("button", { name: "Tạo kèo" }).click();
+  await page.getByRole("button", { name: "Tạo chuyến đi" }).click();
   await page.waitForURL(/\/chia-se$/);
   const slug = page.url().split("/k/")[1].split("/")[0];
   await page.goto(`/k/${slug}/chot`);
@@ -82,7 +82,7 @@ test.describe("@pin phân loại và ghim", () => {
     await expect(sheet).toHaveCount(0);
 
     // Mở lại vote thì ẩn, chốt lại thì hiện lại (R17).
-    await main.getByRole("button", { name: "Mở lại vote" }).click();
+    await main.getByRole("button", { name: "Chọn lại ngày đi" }).click();
     await main.getByRole("dialog").getByRole("button", { name: "Mở lại" }).click();
     await expect(main.getByRole("link", { name: "Chốt kèo" })).toBeVisible();
     await expect(album).toHaveCount(0);
@@ -94,7 +94,7 @@ test.describe("@pin phân loại và ghim", () => {
     await expect(page).toHaveURL(new RegExp(`/k/${slug}$`));
     await page.goBack();
     await expect(album).toBeVisible();
-    await main.getByRole("button", { name: "Mở lại vote" }).click();
+    await main.getByRole("button", { name: "Chọn lại ngày đi" }).click();
     await main.getByRole("dialog").getByRole("button", { name: "Mở lại" }).click();
     await main.getByRole("link", { name: "Chốt kèo" }).click();
     await main.getByRole("button", { name: "Chốt kèo" }).click();

@@ -97,7 +97,9 @@ describe("splitWithFixed (PRD R3a)", () => {
       "hung",
       fixed({ hung: 200_000, linh: 200_000 }),
     );
-    expect(r).toEqual({ error: `Tổng số riêng ${v(400_000)} lớn hơn số tiền ${v(300_000)}.` });
+    expect(r).toEqual({
+      error: `Các phần đã nhập cộng lại ${v(400_000)}, nhiều hơn số tiền ${v(300_000)}.`,
+    });
   });
 
   it("còn lại bằng 0 mà vẫn có người chia đều → lỗi nêu tên", () => {
@@ -108,7 +110,7 @@ describe("splitWithFixed (PRD R3a)", () => {
       fixed({ hung: 300_000 }),
     );
     expect(r).toEqual({
-      error: `Số riêng đã hết ${v(300_000)}, không còn để chia cho Linh, Tuấn. Bỏ chọn họ hoặc giảm số riêng.`,
+      error: `Các phần đã nhập vừa hết ${v(300_000)}, không còn để chia cho Linh, Tuấn. Bỏ chọn họ hoặc nhập số nhỏ hơn.`,
     });
   });
 
@@ -123,7 +125,7 @@ describe("splitWithFixed (PRD R3a)", () => {
     expect(
       splitWithFixed(300_000, members, "hung", fixed({ hung: 100_000, linh: 150_000 })),
     ).toEqual({
-      error: `Ai cũng có số riêng nên tổng phải bằng ${v(300_000)}, còn thiếu ${v(50_000)}.`,
+      error: `Các phần cộng lại phải bằng ${v(300_000)}, còn thiếu ${v(50_000)}.`,
     });
   });
 

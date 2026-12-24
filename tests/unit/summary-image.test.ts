@@ -67,7 +67,11 @@ describe("summaryData", () => {
     );
     expect(d.when).toBeNull();
     expect(d.progress).toBe("Không ai phải chuyển cho ai");
-    expect(d.rows.map((r) => r.result)).toEqual(["Không nợ ai", "Không nợ ai", "Không nợ ai"]);
+    expect(d.rows.map((r) => r.result)).toEqual([
+      "Không cần trả",
+      "Không cần trả",
+      "Không cần trả",
+    ]);
     const noPlace = summaryData(view({ placeOptions: [] as unknown as TripView["placeOptions"] }));
     expect(noPlace.when).toBe("Đã chốt: T7–CN 14–15/12");
   });

@@ -53,9 +53,9 @@ export function inviteText(
   link: string,
 ): string {
   if (style === "polite")
-    return `${senderName} mời cả nhóm chọn ngày và chỗ cho kèo ${tripTitle}. Mở link để bình chọn, không cần đăng ký: ${link}`;
-  if (style === "short") return `Kèo ${tripTitle}, vote ngày và chỗ tại đây: ${link}`;
-  return `${senderName} rủ đi ${tripTitle} nè! Chạm link chọn ngày với chỗ, không cần đăng ký: ${link}`;
+    return `${senderName} mời cả nhóm chọn ngày cho kèo ${tripTitle}. Mở link để chọn, không cần đăng ký: ${link}`;
+  if (style === "short") return `Kèo ${tripTitle}, chọn ngày bạn đi được tại đây: ${link}`;
+  return `${senderName} rủ đi ${tripTitle} nè! Chạm link chọn ngày bạn đi được, không cần đăng ký: ${link}`;
 }
 
 export function voteReminder(
@@ -63,6 +63,6 @@ export function voteReminder(
   tripTitle: string,
   link: string,
 ): string {
-  if (notVotedNames.length === 0) throw new RangeError("Cần ít nhất 1 người chưa vote");
-  return `Còn ${notVotedNames.join(", ")} chưa vote kèo ${tripTitle} nè! Chạm link chọn ngày với chỗ, 1 phút thôi: ${link}`;
+  if (notVotedNames.length === 0) throw new RangeError("Cần ít nhất 1 người chưa chọn");
+  return `Còn ${notVotedNames.join(", ")} chưa chọn ngày cho kèo ${tripTitle} nè! Chạm link chọn ngày bạn đi được, 1 phút thôi: ${link}`;
 }

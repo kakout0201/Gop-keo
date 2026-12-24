@@ -12,27 +12,32 @@ test("@plan lên lịch trình cả nhóm, sửa tên, quay lại từ trang ch�
 
   // AC-32: máy mới chưa có gì.
   await page.goto("/");
-  await expect(main.getByRole("link", { name: "Tạo kèo" })).toBeVisible();
+  await expect(main.getByRole("link", { name: "Tạo chuyến đi" })).toBeVisible();
   await expect(main.getByText("Kèo của bạn")).toHaveCount(0);
 
   await page.goto("/tao");
-  await page.getByLabel("Tên kèo").fill("Đà Lạt 3N2Đ");
+  await page.getByLabel("Tên chuyến đi").fill("Đà Lạt 3N2Đ");
   await page.getByLabel("Tên của bạn").fill("Hùng");
   await page.getByRole("button", { name: "Tháng sau" }).click();
   for (const d of [14, 15, 16])
     await page.getByRole("button", { name: new RegExp(`^Ngày ${d}/`) }).click();
-  await page.getByRole("button", { name: "Tạo kèo" }).click();
+  await page.getByRole("button", { name: "Tạo chuyến đi" }).click();
   await page.waitForURL(/\/chia-se$/);
   const url = page.url().replace(/\/chia-se$/, "");
 
-  // AC-30.1: đang vote đã lên lịch được, 3 ngày theo lựa chọn dài nhất, chưa có ngày tháng.
+  // AC-30.1: chốt xong mới có thanh tab và lịch trình; mỗi ngày có ngày tháng. AC-06.5: đếm ngược.
   await page.goto(url);
   const nav = page.getByRole("navigation", { name: "Trang kèo" });
+  await expect(main.getByRole("checkbox").first()).toBeVisible();
+  await expect(nav).toHaveCount(0);
+  await main.getByRole("link", { name: "Chốt kèo" }).click();
+  await main.getByRole("button", { name: "Chốt kèo" }).click();
+  await expectOneLine(main.getByText(/^Còn \d+ ngày$/));
   for (const label of ["Kèo", "Lịch trình", "Chi tiêu", "Trả tiền"])
     await expectOneLine(nav.getByText(label, { exact: true }));
   await nav.getByRole("link", { name: "Lịch trình" }).click();
   await expect(main.getByText(/Chưa có gì trong lịch trình/)).toBeVisible();
-  await expect(main.getByRole("heading", { name: "Ngày 3", exact: true })).toBeVisible();
+  await expect(main.getByRole("heading", { name: /^Ngày 3 · / })).toBeVisible();
   await expect(main.getByRole("heading", { name: "Ngày 4" })).toHaveCount(0);
 
   const dialog = main.getByRole("dialog");
@@ -134,20 +139,23 @@ test("@plan lên lịch trình cả nhóm, sửa tên, quay lại từ trang ch�
 
   // AC-31: sửa tên gõ nhầm; trùng tên người khác thì báo.
   await linh.goto(url);
-  await lm.getByRole("button", { name: "sửa tên" }).click();
+  await lm.getByRole("button", { name: "Sửa tên" }).click();
   await ld.getByLabel("Tên mới").fill("Hùng");
   await ld.getByRole("button", { name: "Lưu tên mới" }).click();
   await expect(ld.getByText(/đã có người tên này/)).toBeVisible();
   await ld.getByLabel("Tên mới").fill("Linh");
   await ld.getByRole("button", { name: "Lưu tên mới" }).click();
   await expect(ld).toHaveCount(0);
-  await expect(lm.getByText(/Bạn đang vote với tên\s*Linh\s*·/)).toBeVisible();
+  await expect(lm.getByText(/Bạn là\s*Linh\s*·/)).toBeVisible();
 
-  // AC-30.1 sau khi chốt: có ngày tháng; AC-06.5 đếm ngược; S6 có lối vào lịch trình.
+  // R2: mở lại để chọn ngày thì lịch trình đã ghi vẫn mở được; S6 có lối vào lịch trình.
+  await page.goto(url);
+  await main.getByRole("button", { name: "Chọn lại ngày đi" }).click();
+  await main.getByRole("dialog").getByRole("button", { name: "Mở lại" }).click();
+  await expect(main.getByRole("link", { name: "Chốt kèo" })).toBeVisible();
+  await expect(nav).toBeVisible();
   await page.goto(`${url}/chot`);
   await page.getByRole("button", { name: "Chốt kèo" }).click();
-  await page.waitForURL(/da-chot=1|\/k\/[A-Za-z0-9]{16}$/);
-  await expectOneLine(main.getByText(/^Còn \d+ ngày$/));
   await main.getByRole("link", { name: /^Lịch trình\s*5 mục$/ }).click();
   await expect(main.getByRole("heading", { name: /^Ngày 1 · (T\d|CN) 14\/\d+$/ })).toBeVisible();
 

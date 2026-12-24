@@ -48,7 +48,7 @@ export default async function EditTripPage({ params }: PageProps<"/k/[slug]/sua"
         <div className="flex flex-col gap-0.5 pt-1.5">
           <h1 className="text-title font-extrabold">Sửa kèo</h1>
           <p className="text-caption text-text-muted">
-            Bỏ một ngày hay một chỗ thì phiếu của nó cũng mất.
+            Bỏ một ngày hay một chỗ ở thì lượt chọn của nó cũng mất.
           </p>
         </div>
       </header>

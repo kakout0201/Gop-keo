@@ -135,6 +135,7 @@ Mỗi test tạo kèo riêng (slug ngẫu nhiên), không phụ thuộc thứ t�
 | I-48 | **Sửa tên:** trùng → `NAME_TAKEN`; không đổi → không ghi event; vẫn đúng thành viên |
 | I-49 | **Kèo của bạn:** chỉ kèo máy mình đang gắn tên, đúng trạng thái; không cookie → rỗng |
 | I-50 | **Sửa tên, R12:** máy lạ nhận tên người khác → sửa tên `FORBIDDEN`, DB không đổi, không lập được tên giả |
+| I-51 | **Giai đoạn (R2, v1.4):** chưa chốt → `createExpense` `NOT_CLOSED`, DB không đổi, máy lạ vẫn `NOT_MEMBER`; đã chốt → ok; mở lại mà đã có khoản → ok |
 | I-29 | **Quyền hàm SQL:** liệt kê mọi hàm schema `public` (`pg_proc`), gọi `rpc` bằng anon key → tất cả bị từ chối; `has_function_privilege('anon'/'authenticated', f, 'execute')` = false; `service_role` = true |
 | I-15 | Ca P11 đầy đủ qua action: tạo 3 khoản (Bia chia 6) → Mai `markSent` → Tuấn `updateExpense` (chia 5) → `getTripView` của Mai có `unseenChanges` đúng số và dòng hoàn lại 100.000 → `markChangesSeen` → banner mất |
 | I-16 | **R12a:** máy B `claimMember` vào Hùng (đã xác nhận máy mới) → `savePayoutAccount` và `deletePayoutAccount` → `FORBIDDEN` `NEW_DEVICE_COOLDOWN` đúng câu PRD, `payout_accounts` không đổi. Giả lập 24 giờ sau (đặt `member_devices.created_at` lùi 24h) → được. Máy A (`created`) → được ngay |
@@ -172,7 +173,7 @@ Vai: **N** = người ngoài (không cookie, **và** cookie của thành viên k
 | `joinAsNewMember` | ok; `NAME_TAKEN` khi trùng | — | ok |
 | `releaseClaim` | `NOT_MEMBER` | — | ok |
 | `setVote` | `NOT_MEMBER` | `TRIP_CLOSED` (kèo đã chốt) | ok |
-| `createExpense` | `NOT_MEMBER` | — (mọi thành viên được) | ok |
+| `createExpense` | `NOT_MEMBER` | `NOT_CLOSED` (kèo chưa chốt, chưa có khoản: I-51) | ok (mọi thành viên, đã chốt) |
 | `updateExpense` | `NOT_MEMBER` | `FORBIDDEN` (không phải người ghi/người trả/người tạo) | ok × 3 vai: người ghi, người trả, người tạo |
 | `deleteExpense` | `NOT_MEMBER` | `FORBIDDEN` (như trên) | ok × 3 vai |
 | `markChangesSeen` | `NOT_MEMBER` | — | ok |

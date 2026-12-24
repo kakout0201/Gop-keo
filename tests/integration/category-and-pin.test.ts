@@ -10,7 +10,7 @@ import { connectLocalDb, type Sql } from "./helpers/db";
 import { actAs, crewByAction, type Crew } from "./helpers/expenses";
 import { fingerprint } from "./helpers/fingerprint";
 import { newDevice } from "./helpers/request";
-import { cleanupTrip } from "./helpers/trips";
+import { cleanupTrip, closeInDb, reopenInDb } from "./helpers/trips";
 
 // v1.2 PR 1 — phân loại khoản chi (R16) và ghim ghi chú, album ảnh (R17). 05-test-plan I-40..I-43.
 
@@ -116,10 +116,6 @@ describe("Ghim ghi chú và album ảnh (R17)", () => {
       const { trip } = (await getTripView(slug))!;
       return [trip.pinnedNote, trip.photoAlbumUrl];
     };
-    const close = () => sql`
-      update trips set status = 'closed', closed_at = now(),
-             closed_date_option_id = ${c.trip.dateOptionIds[0]} where id = ${tripId}`;
-    await close();
     actAs(c, "Linh");
     expect(
       code(await updateTripPin({ slug, pinnedNote: " \u20676h\ttập trung \r\n\n\n\nMang CCCD " })),
@@ -130,10 +126,9 @@ describe("Ghim ghi chú và album ảnh (R17)", () => {
     expect(await pin()).toEqual(["6h tập trung\n\nMang CCCD", url]);
 
     // Mở lại vote: ẩn hẳn khỏi dữ liệu gửi xuống máy; chốt lại thì còn nguyên.
-    await sql`update trips set status = 'voting', closed_at = null, closed_date_option_id = null
-               where id = ${tripId}`;
+    await reopenInDb(sql, tripId);
     expect(await pin()).toEqual([null, null]);
-    await close();
+    await closeInDb(sql, c.trip);
     expect(await pin()).toEqual(["6h tập trung\n\nMang CCCD", url]);
 
     // Lưu mà không đổi gì: không thêm dòng hoạt động.

@@ -25,25 +25,25 @@ test("@tester gõ sai, bấm dồn, iPhone trong Zalo, lần đầu có nợ, ho
   const page = await (await newDevice(browser)).newPage();
   const main = page.locator("main:visible");
   await page.goto("/tao");
-  await page.getByLabel("Tên kèo").fill("Đà Lạt 3N2Đ");
+  await page.getByLabel("Tên chuyến đi").fill("Đà Lạt 3N2Đ");
   await page.getByLabel("Tên của bạn").fill("Hùng");
   await page.getByRole("button", { name: "Tháng sau" }).click();
   await page.getByRole("button", { name: /^Ngày 14\// }).click();
-  await page.getByRole("button", { name: "+ Thêm chỗ (không bắt buộc)" }).click();
+  await page.getByRole("button", { name: "+ Thêm chỗ ở (không bắt buộc)" }).click();
 
   // AC-01.9: "2800k" là 2.800.000, không phải 2.800; chỗ có link mà thiếu tên thì báo, không âm thầm bỏ.
-  const price = page.getByLabel("Giá mỗi đêm chỗ 1");
+  const price = page.getByLabel("Giá mỗi đêm chỗ ở 1");
   await price.fill("2800k");
-  await page.getByLabel("Link chỗ 1").fill("https://example.com/a");
+  await page.getByLabel("Link chỗ ở 1").fill("https://example.com/a");
   await expect(price).toHaveValue("2.800.000");
-  await page.getByRole("button", { name: "Tạo kèo" }).click();
-  await expect(page.getByText("Có chỗ đã nhập giá hoặc link mà chưa có tên")).toBeVisible();
-  await page.getByLabel("Tên chỗ 1").fill("Homestay A");
+  await page.getByRole("button", { name: "Tạo chuyến đi" }).click();
+  await expect(page.getByText("Có chỗ ở đã nhập giá hoặc link mà chưa có tên")).toBeVisible();
+  await page.getByLabel("Tên chỗ ở 1").fill("Homestay A");
   await price.fill("rẻ lắm");
-  await page.getByRole("button", { name: "Tạo kèo" }).click();
+  await page.getByRole("button", { name: "Tạo chuyến đi" }).click();
   await expect(page.getByText(/Giá mỗi đêm chưa đúng/)).toBeVisible();
   await price.fill("2tr8");
-  await page.getByRole("button", { name: "Tạo kèo" }).click();
+  await page.getByRole("button", { name: "Tạo chuyến đi" }).click();
   await page.waitForURL(/\/chia-se$/);
   const url = page.url().replace(/\/chia-se$/, "");
 
@@ -55,13 +55,13 @@ test("@tester gõ sai, bấm dồn, iPhone trong Zalo, lần đầu có nợ, ho
   await mai.getByRole("checkbox").first().click();
   await mai.getByLabel("Tên của bạn").fill("Mai");
   await mai.getByRole("button", { name: "Vào kèo" }).click();
-  await expect(mai.getByText("Bạn đang vote với tên")).toBeVisible();
+  await expect(mai.getByText(/Bạn là\s*Mai/)).toBeVisible();
 
   // AC-06.4: chốt xong vẫn mở được link chỗ ở.
   await page.goto(`${url}/chot`);
   await page.getByRole("button", { name: "Chốt kèo" }).click();
   await expect(main.getByText(/Homestay A · 2\.800\.000\s₫\/đêm/)).toBeVisible();
-  await expect(main.getByRole("link", { name: "Xem chỗ (example.com)" })).toHaveAttribute(
+  await expect(main.getByRole("link", { name: "Xem chỗ ở (example.com)" })).toHaveAttribute(
     "href",
     "https://example.com/a",
   );
@@ -89,13 +89,13 @@ test("@tester gõ sai, bấm dồn, iPhone trong Zalo, lần đầu có nợ, ho
   await amountBox.press("Backspace");
   await expect(amountBox).toHaveValue("1.5");
   await amountBox.pressSequentially("tr");
-  await main.getByRole("button", { name: "Có người trả số riêng?" }).click();
+  await main.getByRole("radio", { name: "Chia không đều" }).check();
   await expect(amountBox).toHaveValue("1.500.000");
-  const fixedBox = main.getByRole("textbox", { name: "Số riêng của Mai" });
+  const fixedBox = main.getByRole("textbox", { name: "Phần của Mai" });
   await fixedBox.pressSequentially("100k");
   await fixedBox.blur();
   await expect(fixedBox).toHaveValue("100.000");
-  await expect(main.getByText(/Số riêng: Mai 100\.000\s₫\./)).toBeVisible();
+  await expect(main.getByText(/Mai trả 100\.000\s₫\./)).toBeVisible();
 
   // AC-11.10: lần đầu có nợ thì chỉ nói số cần trả, không có "trước … 0 ₫".
   const maiMain = mai.locator("main:visible");
@@ -118,7 +118,7 @@ test("@tester gõ sai, bấm dồn, iPhone trong Zalo, lần đầu có nợ, ho
 
   // AC-12.9: người nhận chưa có tài khoản → copy tin nhắc có link mở đúng màn nhập.
   await mai.goto(`${url}/tra-tien`);
-  await maiMain.getByRole("button", { name: "Copy tin nhắc Hùng" }).click();
+  await maiMain.getByRole("button", { name: "Nhắc Hùng nhập tài khoản" }).click();
   await expect(maiMain.getByRole("button", { name: "✓ Đã copy, dán vào Zalo" })).toBeVisible();
   expect(await mai.evaluate(() => navigator.clipboard.readText())).toContain(
     `${url}/tra-tien/tai-khoan`,

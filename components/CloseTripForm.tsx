@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { closeTrip } from "@/lib/actions/trip";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { pickCount } from "@/lib/view/vote-text";
 
 export type CloseOption = {
   id: string;
   title: string;
   detail?: string;
   votes: number;
-  top: boolean; // "★ Nhiều phiếu nhất"
+  top: boolean; // "★ Nhiều người chọn nhất"
 };
 
 // S5 Chốt kèo (P07, US-06): chọn đúng 1 ngày và 1 chỗ (nếu có), chọn sẵn nhiều phiếu nhất.
@@ -95,7 +96,7 @@ export function CloseTripForm({
       <OptionGroup legend="Ngày" name="date" options={dates} value={dateId} onChange={setDateId} />
       {places.length ? (
         <OptionGroup
-          legend="Chỗ"
+          legend="Chỗ ở"
           name="place"
           options={places}
           value={placeId}
@@ -104,7 +105,8 @@ export function CloseTripForm({
       ) : null}
 
       <p className="text-caption text-text-muted">
-        Chốt xong, thẻ tóm tắt sẽ ghim ở đầu trang kèo cho cả nhóm, và vote đóng lại.
+        Chốt xong, cả nhóm thấy ngay ngày đi, rồi cùng lên lịch trình và ghi chi tiêu. Muốn đổi thì
+        bạn mở lại được.
       </p>
 
       {error ? <ErrorBanner message={error} /> : null}
@@ -166,12 +168,12 @@ function OptionGroup({
                   {o.detail}
                   {o.detail && o.top ? " · " : ""}
                   {o.top ? (
-                    <b className="font-extrabold text-primary-text">★ Nhiều phiếu nhất</b>
+                    <b className="font-extrabold text-primary-text">★ Nhiều người chọn nhất</b>
                   ) : null}
                 </span>
               ) : null}
             </span>
-            <span className="shrink-0 text-caption text-text-muted">{o.votes} phiếu</span>
+            <span className="shrink-0 text-caption text-text-muted">{pickCount(o.votes)}</span>
           </label>
         );
       })}

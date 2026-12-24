@@ -22,7 +22,7 @@ import {
 } from "./helpers/expenses";
 import { fingerprint } from "./helpers/fingerprint";
 import { newDevice } from "./helpers/request";
-import { cleanupTrip } from "./helpers/trips";
+import { cleanupTrip, closeInDb, reopenInDb } from "./helpers/trips";
 
 // Slice 04 — chi tiêu (04-contracts §3.4; 05-test-plan I-7, I-8, I-11, I-24; 06-acceptance AC-09..AC-11).
 // Mọi ghi đi qua đúng Server Action với cookie thiết bị giả; số liệu theo dữ liệu mẫu Vũng Tàu (05-test-plan §7).
@@ -98,6 +98,42 @@ const balancesOf = (c: Crew, names: readonly string[], amounts: number[]) =>
   names.map((n, i) => ({ memberId: c.id[n], balanceVnd: amounts[i] }));
 
 describe("I-7 createExpense (US-09, R3)", () => {
+  it("I-51 chưa chốt → NOT_CLOSED, DB không đổi (người ngoài vẫn NOT_MEMBER); chốt rồi → ok; mở lại mà đã có khoản → vẫn ghi được", async () => {
+    const c = await crew();
+    const add = () =>
+      createExpense({
+        slug: c.trip.slug,
+        title: "Bia",
+        amountVnd: 70_000,
+        payerId: c.id["Tuấn"],
+        splitMemberIds: idsOf(c, VUNG_TAU),
+      });
+    await reopenInDb(sql, c.trip.tripId);
+    newDevice();
+    expect(code(await add())).toBe("NOT_MEMBER");
+    actAs(c, "Tuấn");
+    const before = await moneyVersion(c.trip.tripId);
+    const early = await add();
+    expect(early.ok ? "ok" : early.error).toMatchObject({
+      code: "NOT_CLOSED",
+      message: "Kèo chưa chốt. Chốt kèo xong mới ghi chi tiêu được.",
+    });
+    expect(await moneyVersion(c.trip.tripId)).toBe(before);
+    expect((await getTripView(c.trip.slug))!.trip).toMatchObject({
+      canAddExpense: false,
+      tabsOpen: false,
+    });
+
+    await closeInDb(sql, c.trip);
+    expect(code(await add())).toBe("ok");
+    await reopenInDb(sql, c.trip.tripId);
+    expect((await getTripView(c.trip.slug))!.trip).toMatchObject({
+      canAddExpense: true,
+      tabsOpen: true,
+    });
+    expect(code(await add())).toBe("ok");
+  });
+
   it("I-7 600.000 chia 7, Tuấn trả: 6 × 86.000, Tuấn 84.000; tổng = số tiền; sự kiện expense_created; money_version +1", async () => {
     const c = await crew();
     const mv = await moneyVersion(c.trip.tripId);

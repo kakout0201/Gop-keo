@@ -6,17 +6,15 @@ import { TripSkeleton } from "@/components/Skeleton";
 import { todayVn } from "@/lib/trip-input";
 import { getTripView } from "@/lib/view/get-trip-view";
 
-export const metadata: Metadata = { title: "Tạo kèo · Góp Kèo" };
+export const metadata: Metadata = { title: "Tạo chuyến đi · Góp Kèo" };
 
 // S1 — màn đẩy lên, không có thanh tab. "Hôm nay" (giờ VN) tính theo từng request để lịch không cho chọn ngày đã qua.
 export default function CreateTripPage({ searchParams }: PageProps<"/tao">) {
   return (
     <main className="flex flex-col gap-4 px-4 py-5">
       <header className="flex flex-col gap-1">
-        <h1 className="text-title font-extrabold">Tạo kèo mới</h1>
-        <p className="text-caption text-text-muted">
-          Chọn vài ngày hoặc chỗ để cả nhóm cùng bình chọn.
-        </p>
+        <h1 className="text-title font-extrabold">Tạo chuyến đi</h1>
+        <p className="text-caption text-text-muted">Đưa ra vài ngày, cả nhóm chọn ngày đi được.</p>
       </header>
       <Suspense fallback={<TripSkeleton label="Đang tải" />}>
         <FormWithToday searchParams={searchParams} />

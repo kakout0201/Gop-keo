@@ -32,7 +32,7 @@ export const MemberName = cleanText("Tên của bạn", 30).refine(
 );
 export const TripTitle = cleanText("Tên kèo", 60);
 export const ExpenseTitle = cleanText("Tên khoản chi", 60);
-export const PlaceName = cleanText("Tên chỗ", 80);
+export const PlaceName = cleanText("Tên chỗ ở", 80);
 
 // Ghi chú nhiều dòng: giữ xuống dòng, tối đa một dòng trống liền nhau. Trống → null.
 const multiline = (max: number) =>

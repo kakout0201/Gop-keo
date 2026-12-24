@@ -90,7 +90,7 @@ describe("defaultClosingChoice (R2: nhiều phiếu nhất, hòa thì ngày sớ
 describe("closingNote (AC-06.1)", () => {
   it("một người chưa vote", () => {
     expect(closingNote(view())).toBe(
-      "Còn Khoa chưa vote. Chốt luôn cũng được, Khoa vẫn xem được kết quả.",
+      "Còn Khoa chưa chọn. Chốt luôn cũng được, Khoa vẫn xem được kết quả.",
     );
   });
 
@@ -99,11 +99,11 @@ describe("closingNote (AC-06.1)", () => {
       voteSummary: { votedCount: 1, memberCount: 4, notVotedIds: ["m2", "m3", "m4"] },
     });
     expect(closingNote(v)).toBe(
-      "Còn Linh, Tuấn và Khoa chưa vote. Chốt luôn cũng được, mọi người vẫn xem được kết quả.",
+      "Còn Linh, Tuấn và Khoa chưa chọn. Chốt luôn cũng được, mọi người vẫn xem được kết quả.",
     );
     const two = view({ voteSummary: { votedCount: 2, memberCount: 4, notVotedIds: ["m3", "m4"] } });
     expect(closingNote(two)).toBe(
-      "Còn Tuấn và Khoa chưa vote. Chốt luôn cũng được, mọi người vẫn xem được kết quả.",
+      "Còn Tuấn và Khoa chưa chọn. Chốt luôn cũng được, mọi người vẫn xem được kết quả.",
     );
   });
 
@@ -129,6 +129,8 @@ describe("pinnedSummary (AC-06.2: ngày, chỗ, ai đi = mọi thành viên)", (
         pinnedNote: null,
         pinnedNoteBy: null,
         photoAlbumUrl: null,
+        canAddExpense: true,
+        tabsOpen: true,
         countdown: null,
         closed: { dateOptionId: "d2", placeOptionId: "p1", closedAt: "2026-11-01T00:00:00Z" },
       },
@@ -155,6 +157,8 @@ describe("pinnedSummary (AC-06.2: ngày, chỗ, ai đi = mọi thành viên)", (
         pinnedNote: null,
         pinnedNoteBy: null,
         photoAlbumUrl: null,
+        canAddExpense: true,
+        tabsOpen: true,
         countdown: null,
         closed: { dateOptionId: "d1", placeOptionId: null, closedAt: "2026-11-01T00:00:00Z" },
       },

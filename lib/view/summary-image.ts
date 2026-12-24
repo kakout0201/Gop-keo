@@ -93,7 +93,7 @@ export function summaryData(view: TripView): SummaryData {
     return {
       name: m.name,
       paid: `Đã chi ${formatVnd(paid.get(m.id) ?? 0)}`,
-      result: b > 0 ? `Nhận ${formatVnd(b)}` : b < 0 ? `Trả ${formatVnd(-b)}` : "Không nợ ai",
+      result: b > 0 ? `Nhận ${formatVnd(b)}` : b < 0 ? `Trả ${formatVnd(-b)}` : "Không cần trả",
       tone: b > 0 ? "receive" : b < 0 ? "pay" : "even",
     };
   });

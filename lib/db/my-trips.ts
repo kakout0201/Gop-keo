@@ -10,7 +10,7 @@ type Row = {
 };
 export type MyTrip = { slug: string; title: string; status: string };
 
-// DB lỗi thì ẩn danh sách, trang chủ vẫn còn nút "Tạo kèo".
+// DB lỗi thì ẩn danh sách, trang chủ vẫn còn nút "Tạo chuyến đi".
 const failed = (code: string): MyTrip[] => {
   console.error("home: db error", code);
   return [];
@@ -39,6 +39,6 @@ export async function myTrips(): Promise<MyTrip[]> {
   );
   return trips.map((t) => {
     const label = t.closed_date_option_id && labels.get(t.closed_date_option_id);
-    return { slug: t.slug, title: t.title, status: label ? `Đã chốt ${label}` : "Đang vote" };
+    return { slug: t.slug, title: t.title, status: label ? `Đã chốt ${label}` : "Đang chọn ngày" };
   });
 }

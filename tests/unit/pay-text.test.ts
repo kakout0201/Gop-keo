@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { MyBreakdown, TransferLine } from "@/lib/domain/types";
-import { accountWarningText, breakdownTexts, clockTime, disputeText } from "@/lib/view/pay-text";
+import {
+  accountWarningText,
+  breakdownTexts,
+  clockTime,
+  disputeText,
+  leftTexts,
+} from "@/lib/view/pay-text";
 
 // Câu chữ màn S10 (06-acceptance AC-21.2, AC-22.2, AC-22.3, AC-23.4, AC-23.6).
 const NBSP = " ";
@@ -48,6 +54,27 @@ const items = (myBia: number, iPaidBia: number): MyBreakdown["items"] => [
 describe("clockTime", () => {
   it("giờ Việt Nam", () => {
     expect(clockTime("2026-11-23T14:40:00Z")).toBe("21:40");
+  });
+});
+
+describe("leftTexts (R4): số còn lại ở S8", () => {
+  it("trả một phần, trả đủ, không liên quan", () => {
+    const part = [line({ paidVnd: 500_000, remainingVnd: 370_000 })];
+    expect(leftTexts(part, "k", -870_000)).toEqual([{ label: "cần trả", vnd: 370_000 }]);
+    expect(leftTexts(part, "h", 870_000)).toEqual([{ label: "được nhận lại", vnd: 370_000 }]);
+    expect(leftTexts(part, "l", 0)).toEqual([{ label: "không cần trả", vnd: 0 }]);
+    const done = [line({ paidVnd: 870_000, remainingVnd: 0 })];
+    expect(leftTexts(done, "k", -870_000)).toEqual([{ label: "đã xong", vnd: 0 }]);
+  });
+  it("vừa cần trả vừa được hoàn: hiện cả hai, không bù trừ thành 'đã xong'", () => {
+    const lines = [
+      line({ fromId: "k", toId: "l", planVnd: 100_000, remainingVnd: 100_000 }),
+      line({ fromId: "h", toId: "k", kind: "refund", planVnd: 100_000, remainingVnd: 100_000 }),
+    ];
+    expect(leftTexts(lines, "k", -100_000)).toEqual([
+      { label: "cần trả", vnd: 100_000 },
+      { label: "được nhận lại", vnd: 100_000 },
+    ]);
   });
 });
 
@@ -156,13 +183,13 @@ describe("breakdownTexts (AC-22.2, AC-22.3)", () => {
     ]);
   });
 
-  it("được nhận / không nợ ai", () => {
+  it("được nhận / không cần trả", () => {
     const base = { items: [], totalShareVnd: 0, totalPaidVnd: 0, netTransferredVnd: 0 };
     expect(breakdownTexts({ ...base, balanceVnd: 5_000 }, [], nameOf).totalLine).toContain(
       "bạn được nhận",
     );
     expect(breakdownTexts({ ...base, balanceVnd: 0 }, [], nameOf).totalLine).toContain(
-      "bạn không nợ ai",
+      "bạn không cần trả ai",
     );
   });
 });

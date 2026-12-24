@@ -32,7 +32,7 @@ export function activityText(event: ActivityEvent, nameOf: (id: MemberId) => str
     case "trip_closed":
       return `${actor} chốt kèo`;
     case "trip_reopened":
-      return `${actor} mở lại vote`;
+      return `${actor} mở lại để cả nhóm chọn ngày`;
     case "trip_pin_updated": {
       const { note, album } = event.payload;
       const what = [note ? "ghi chú" : "", album ? "link album ảnh" : ""].filter(Boolean);

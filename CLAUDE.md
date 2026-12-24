@@ -107,7 +107,7 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
 - (Đợt 2) next/og gặp chữ thiếu trong font sẽ gọi Google Fonts/CDN emoji kèm chữ đó: lọc chữ trước (`lib/view/og-text.ts`).
   `document.fonts.load()` bị từ chối nếu máy không có Arial (font dự phòng của next/font): dùng `allSettled`.
 - (UX trước ra mắt) Next 16 chạy cleanup của effect khi ẩn trang: state chỉ đúng cho một lần xem (màn "đã copy") thì xóa trong
-  cleanup, không cần bắt từng nút rời trang. `create or replace function` cùng chữ ký giữ nguyên quyền EXECUTE.
+  cleanup, không cần bắt từng nút rời trang (state có sẵn lúc vào trang thì so `usePathname()`: Strict Mode ở `next dev` chạy cleanup ngay). `create or replace function` cùng chữ ký giữ nguyên quyền EXECUTE.
 - (v1.2) Ô người dùng không sửa phải do hàm SQL giữ (cờ `p_set_*`, đọc sau khi khóa); action đọc trước rồi gửi lại là đè mất
   dữ liệu người khác vừa lưu. Thêm tham số cho hàm SQL: `drop` bản cũ, tham số mới có mặc định, revoke/grant lại.
 - (v1.2) Trang làm xong việc rồi thì `redirect` (như S5): rời đi bằng `router.replace`, vì Back về trang đó Next nhớ lần chuyển
@@ -124,6 +124,10 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
   (`navigator.onLine` vẫn `true` khi có sóng mà không ra mạng).
 - (v1.3) `localeCompare` xếp "~" trước chữ số: khóa "nằm cuối" của giờ dùng "99".
 - (v1.3) Tính năng đổi danh tính (sửa tên, nhận tên) phải soi lại với R12: máy lạ giải phóng được tên người khác là lập được tên giả.
+- (v1.4) Số tiền "còn lại" của một người không được bù trừ dòng phải trả với dòng được hoàn: đó là hai lần chuyển với hai người
+  (`leftTexts`). Bù trừ là ghi "đã xong" trong khi họ vẫn phải chuyển.
+- (v1.4) Ẩn một màn theo giai đoạn thì soát mọi thứ chỉ có ở màn đó (hoạt động R12, banner và chấm đỏ, toast): phải có chỗ khác để thấy.
+- (v1.4) Hàm SQL trả mã lỗi mới: deploy code trước rồi mới `db push`, vì code cũ không có câu báo cho mã đó.
 
 ## Cộng tác với Antigravity
 - File bàn giao chung: `docs/HANDOFF.md` (đọc khi bắt đầu phiên làm việc sửa lỗi/nâng cấp cùng Antigravity).

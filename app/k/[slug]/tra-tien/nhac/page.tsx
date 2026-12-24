@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { PushHeader } from "@/components/PushHeader";
 import { ReminderComposer } from "@/components/ReminderComposer";
 import { requestOrigin } from "@/lib/origin";
 import { getTripView } from "@/lib/view/get-trip-view";
@@ -27,7 +28,11 @@ export default async function RemindPage({
   if (!me.payoutAccount) {
     return (
       <main className="flex flex-col gap-4 px-4 py-5">
-        <h1 className="text-title font-extrabold">Nhắc mọi người trả tiền</h1>
+        <PushHeader
+          backHref={`/k/${slug}/tra-tien`}
+          title="Nhắc mọi người trả tiền"
+          subtitle={view.trip.title}
+        />
         <p className="rounded-card border-2 border-primary-line bg-surface px-4 py-3">
           Nhập tài khoản trước để mọi người quét mã.
         </p>

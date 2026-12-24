@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ActivityList } from "@/components/ActivityList";
+import { JustClosedNote } from "@/components/JustClosedNote";
 import { PickNameButton, PickNameLine } from "@/components/PickNameButton";
 import { PinnedSummary } from "@/components/PinnedSummary";
 import { ProgressCard } from "@/components/ProgressCard";
@@ -12,8 +14,8 @@ import { getTripView } from "@/lib/view/get-trip-view";
 import { voteView } from "@/lib/view/optimistic-votes";
 
 // Tab Kèo. Đang vote: S3 (bảng vote) + nút "Chốt kèo" / "Sửa kèo" cho người tạo.
-// Đã chốt: S6 — thẻ ghim, thẻ "Bạn đang nợ" (P12) hoặc lời mời chọn tên (P18), chi tiêu, tiến độ cả nhóm,
-// "Mở lại vote" cho người tạo.
+// Đã chốt: S6 — thẻ ghim, thẻ "Bạn cần trả" (P12) hoặc lời mời chọn tên (P18), chi tiêu, tiến độ cả nhóm,
+// "Chọn lại ngày đi" cho người tạo.
 export default async function TripPage({ params, searchParams }: PageProps<"/k/[slug]">) {
   const { slug } = await params;
   const view = await getTripView(slug);
@@ -25,6 +27,10 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
         <VoteBoard slug={slug} view={voteView(view)} />
         {view.viewer.isCreator ? (
           <div className="flex flex-col gap-3">
+            <p className="text-center text-caption text-text-muted">
+              Khi mọi người chọn xong, bạn chốt ngày đi. Sau đó cả nhóm lên lịch trình và ghi chi
+              tiêu.
+            </p>
             <Link
               href={`/k/${slug}/chot`}
               className="flex h-14 items-center justify-center rounded-full bg-primary text-[18px] font-extrabold text-on-primary"
@@ -39,6 +45,15 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
             </Link>
           </div>
         ) : null}
+        {/* Tab Chi tiêu chưa mở thì đây là chỗ duy nhất thấy "vừa mở kèo trên máy khác" (R12) và khoản đã xóa (R9). */}
+        {view.trip.canAddExpense || view.activity.length === 0 ? null : (
+          <details>
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center font-bold text-primary-text underline [&::-webkit-details-marker]:hidden">
+              Xem hoạt động của kèo
+            </summary>
+            <ActivityList activity={view.activity} />
+          </details>
+        )}
       </main>
     );
   }
@@ -70,7 +85,6 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
         {me ? (
           <ViewerName
             slug={slug}
-            label="Bạn đang xem với tên"
             name={me.name}
             hasPayoutAccount={me.hasPayoutAccount}
             isOriginDevice={view.viewer.isOriginDevice}
@@ -83,6 +97,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
           />
         )}
       </header>
+      <JustClosedNote slug={slug} justClosed={justClosed} />
       <PinnedSummary view={view} />
       <Link
         href={`/k/${slug}/lich-trinh`}
@@ -112,17 +127,17 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
           </span>
           <h2 className="font-extrabold">Chưa có khoản chi nào</h2>
           <p className="text-body text-text-muted">
-            Đi chơi xong, ai ứng tiền thì ghi vào đây nha. App tự chia và tạo mã QR cho từng người.
+            Ai trả tiền chung thì ghi vào đây. App tính mỗi người phải trả bao nhiêu.
           </p>
         </section>
       ) : (
         <>
           {debt ? (
             <section
-              aria-label="Bạn đang nợ"
+              aria-label="Bạn cần trả"
               className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-4"
             >
-              <p className="text-text-muted">Bạn đang nợ</p>
+              <p className="text-text-muted">Bạn cần trả</p>
               <p className="text-money font-extrabold whitespace-nowrap tabular-nums">
                 {formatVnd(debt.totalVnd)}
               </p>
@@ -194,7 +209,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
           Thêm khoản chi
         </Link>
       )}
-      <ReopenVoting slug={slug} canReopen={view.viewer.isCreator} justClosed={justClosed} />
+      {view.viewer.isCreator ? <ReopenVoting slug={slug} /> : null}
       {me ? (
         <Link
           href={`/tao?tu=${slug}`}

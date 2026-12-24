@@ -141,7 +141,7 @@ export function ShareInvite({
           </>
         ) : (
           <span className="text-body text-text-muted">
-            Đã có bạn ({creatorName}) · Gửi link để mọi người cùng vào vote nhé!
+            Đã có bạn ({creatorName}) · Gửi link để mọi người vào chọn ngày nhé!
           </span>
         )}
       </section>

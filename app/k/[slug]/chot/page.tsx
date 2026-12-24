@@ -15,7 +15,7 @@ export default async function ClosePage({ params }: PageProps<"/k/[slug]/chot">)
     <main className="flex flex-1 flex-col px-4 py-4">
       <CloseTripForm
         slug={slug}
-        subline={`${view.trip.title} · ${votedCount}/${memberCount} đã vote`}
+        subline={`${view.trip.title} · ${votedCount}/${memberCount} đã chọn`}
         note={closingNote(view)}
         defaults={defaultClosingChoice(view)}
         dates={view.dateOptions.map((o) => ({

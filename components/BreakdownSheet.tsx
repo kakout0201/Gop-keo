@@ -9,17 +9,25 @@ export function BreakdownSheet({
   paidLine,
   totalLine,
   transferLines,
+  manyPayers,
+  partPaid,
 }: {
   items: string[];
   paidLine: string | null;
   totalLine: string;
   transferLines: string[];
+  manyPayers: boolean; // từ 2 người trở lên đã ứng tiền
+  partPaid: boolean; // đã chuyển một phần cho người này
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <p className="text-caption text-text-muted">
-        App đã gộp các khoản để cả nhóm chuyển ít lần nhất ·{" "}
+        {manyPayers
+          ? "Nhiều người đã trả tiền chung. App tính gộp để bạn chuyển ít lần nhất."
+          : partPaid
+            ? "Đây là phần còn lại của bạn, đã trừ số bạn đã chuyển."
+            : "Đây là phần của bạn ở tất cả các khoản, cộng lại."}{" "}
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -46,10 +54,13 @@ export function BreakdownSheet({
             </li>
           ))}
         </ul>
-        <p className="text-caption text-text-muted">
-          Thay vì chuyển riêng cho từng người đã trả, app gom lại để mỗi người chuyển ít lần nhất.
-          Tổng tiền không đổi.
-        </p>
+        {manyPayers || !partPaid ? (
+          <p className="text-caption text-text-muted">
+            {manyPayers
+              ? "Thay vì chuyển riêng cho từng người đã trả, app gom lại để mỗi người chuyển ít lần nhất. Tổng tiền không đổi."
+              : "Bạn chỉ cần chuyển một lần cho tất cả các khoản."}
+          </p>
+        ) : null}
         <button
           type="button"
           onClick={() => setOpen(false)}

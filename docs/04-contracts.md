@@ -39,7 +39,8 @@ export type ActionResult<T> =
 | `NOT_MEMBER` | thiết bị chưa chọn tên | Chọn tên của bạn trước nhé. |
 | `FORBIDDEN` | không có quyền theo R9 | Chỉ {ai} mới làm được việc này. |
 | `FORBIDDEN` + `details.reason = "NEW_DEVICE_COOLDOWN"` | lưu/xóa TK nhận tiền từ máy gắn vào tên có sẵn < 24 giờ (PRD R12) | Máy mới cần đợi 24 giờ mới được đổi tài khoản nhận tiền. Bạn dùng máy cũ, hoặc quay lại sau {giờ}. (`{giờ}` từ `details.allowedAt`, dạng "21:05 24/11") |
-| `TRIP_CLOSED` | vote/sửa lựa chọn khi đã chốt | Kèo đã chốt, không vote được nữa. |
+| `TRIP_CLOSED` | vote/sửa lựa chọn khi đã chốt | Kèo đã chốt, không chọn được nữa. |
+| `NOT_CLOSED` | thêm khoản chi khi kèo chưa chốt và chưa có khoản nào (R2, v1.4) | Kèo chưa chốt. Chốt kèo xong mới ghi chi tiêu được. |
 | `NAME_TAKEN` | tên mới trùng tên có sẵn | Đã có "{tên}" trong kèo. Bạn là {tên} này à? (`details.memberId`) |
 | `NAME_IN_USE_ELSEWHERE` | chọn tên đang có máy khác giữ, chưa xác nhận [Q5] | Tên {tên} đang được dùng trên một máy khác. Đây là bạn trên máy mới? |
 | `LIMIT_REACHED` | quá 20 người / 200 khoản / 20 kèo mỗi ngày | Kèo đã đủ 20 người. (v.v.) |
@@ -278,7 +279,7 @@ ExpenseInput → { expenseId: string }
 //   fixedShares: z.array(z.object({ memberId: Id, amountVnd: Vnd.min(1) })).max(20).default([])
 //   refine: memberId không trùng và nằm trong splitMemberIds (lỗi ở path fixedShares)
 ```
-Lỗi: `NOT_MEMBER`, `LIMIT_REACHED` (200 khoản), `VALIDATION` khi số riêng không khớp số tiền (R3a, kiểm sau quyền,
+Lỗi: `NOT_MEMBER`, `NOT_CLOSED` (kiểm trong hàm SQL, sau khóa), `LIMIT_REACHED` (200 khoản), `VALIDATION` khi số riêng không khớp số tiền (R3a, kiểm sau quyền,
 `message` là câu R3a, `details.fieldErrors.fixedShares`). Phần chia tính bằng `splitWithFixed`; `p_shares` của hàm
 SQL thêm khóa `fixed` (v1.1 không đổi chữ ký hàm). v1.2 (R16): `ExpenseInput` có thêm
 `category: z.enum(["food","stay","transport","fun"]).nullable().default(null)` → tham số `p_category text default null`. Event `expense_created` (payload.after; mỗi share có `fixed`).
@@ -363,7 +364,7 @@ Ghi `voided_at`, `voided_by_member_id = tôi`, `void_reason='disputed'`. Event `
 (payload `{ paymentId, fromMemberId, amountVnd, markedAt }`). Dòng của người trả quay lại "chưa trả" và có
 `lastDispute`.
 
-### 3.7 Lịch trình — `lib/actions/plan.ts` (R18, v1.3) · mọi thành viên · mọi trạng thái kèo
+### 3.7 Lịch trình — `lib/actions/plan.ts` (R18, v1.3) · mọi thành viên · mọi trạng thái kèo (giao diện chỉ mở khi đã chốt hoặc đã có mục, R2)
 ```ts
 savePlanItem:    { slug, itemId: Id | null, expectedVersion: number | null, dayNo: 0..14, time: "HH:MM" | null,
                    title: PlanTitle, note: PlanNote, url: PlanUrl, assigneeId: Id | null } → { ok: true }   // itemId null = thêm

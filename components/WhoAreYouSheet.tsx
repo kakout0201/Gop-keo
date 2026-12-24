@@ -68,7 +68,7 @@ export function WhoAreYouSheet({
         return;
       }
       if (result.ok) {
-        // Sheet vẫn gắn trên trang sau khi đóng: xóa tên để lần mở sau (bấm "đổi") không còn tên cũ.
+        // Sheet vẫn gắn trên trang sau khi đóng: xóa tên để lần mở sau (bấm "Không phải bạn?") không còn tên cũ.
         setNewName(suggestedName);
         onDone(newName.trim());
         return;
@@ -117,7 +117,7 @@ export function WhoAreYouSheet({
         <>
           <p className="text-body text-text-muted">
             {purpose === "vote"
-              ? "Chạm tên mình để lưu vote nha. Không cần mật khẩu."
+              ? "Chạm tên mình để lưu lựa chọn nha. Không cần mật khẩu."
               : purpose === "expense"
                 ? "Chạm tên mình để ghi khoản chi. Không cần mật khẩu."
                 : purpose === "identity"

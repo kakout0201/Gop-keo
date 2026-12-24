@@ -175,7 +175,10 @@ export function ReceivableList({
                     <MemberAvatar member={r.member} size={32} />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span>{r.member.name}</span>
+                    <span>
+                      {r.member.name}
+                      {r.kind === "refund" ? " · hoàn lại" : ""}
+                    </span>
                     <span className="font-extrabold whitespace-nowrap tabular-nums">
                       {formatVnd(r.paidVnd)}
                     </span>

@@ -33,7 +33,7 @@ export const CreateTripInput = z
     title: TripTitle,
     creatorName: MemberName,
     dateRanges: z.array(DateRange).min(1, "Chọn ít nhất 1 ngày").max(10, "Tối đa 10 lựa chọn ngày"),
-    places: z.array(PlaceInput).max(6, "Tối đa 6 chỗ"),
+    places: z.array(PlaceInput).max(6, "Tối đa 6 chỗ ở"),
   })
   .superRefine((data, ctx) => checkOverlap(data.dateRanges, ctx, todayVn()));
 
@@ -69,6 +69,6 @@ export const UpdateTripInput = z
     slug: Slug,
     title: TripTitle,
     dateRanges: z.array(DateRange).min(1, "Chọn ít nhất 1 ngày").max(10, "Tối đa 10 lựa chọn ngày"),
-    places: z.array(PlaceInput.extend({ id: Id.optional() })).max(6, "Tối đa 6 chỗ"),
+    places: z.array(PlaceInput.extend({ id: Id.optional() })).max(6, "Tối đa 6 chỗ ở"),
   })
   .superRefine((data, ctx) => checkOverlap(data.dateRanges, ctx, null));

@@ -6,24 +6,24 @@ const expect = baseExpect.configure({ timeout: 15_000 });
 
 async function createTrip(page: Page, price?: string): Promise<string> {
   await page.goto("/tao");
-  await page.getByLabel("Tên kèo").fill("Vũng Tàu 2N1Đ");
+  await page.getByLabel("Tên chuyến đi").fill("Vũng Tàu 2N1Đ");
   await page.getByLabel("Tên của bạn").fill("Hùng");
   await page.getByRole("button", { name: "Tháng sau" }).click();
   await page.getByRole("button", { name: /^Ngày 14\// }).click();
   await page.getByRole("button", { name: /^Ngày 21\// }).click();
   if (price !== undefined) {
-    await page.getByRole("button", { name: "+ Thêm chỗ (không bắt buộc)" }).click();
-    await page.getByLabel("Tên chỗ 1").fill("Homestay Biển Xanh");
-    await page.getByLabel("Giá mỗi đêm chỗ 1").fill(price);
+    await page.getByRole("button", { name: "+ Thêm chỗ ở (không bắt buộc)" }).click();
+    await page.getByLabel("Tên chỗ ở 1").fill("Homestay Biển Xanh");
+    await page.getByLabel("Giá mỗi đêm chỗ ở 1").fill(price);
   }
-  await page.getByRole("button", { name: "Tạo kèo" }).click();
+  await page.getByRole("button", { name: "Tạo chuyến đi" }).click();
   await page.waitForURL(/\/chia-se$/);
   return page.url().split("/k/")[1].split("/")[0];
 }
 
 async function changeAndPickAgain(page: Page, name: string) {
   const main = page.locator("main:visible");
-  await main.getByRole("button", { name: "đổi", exact: true }).click();
+  await main.getByRole("button", { name: "Không phải bạn?" }).click();
   await expect(main.getByText("Bạn chưa chọn tên")).toBeVisible();
   const pick = main.getByRole("button", { name: "Chọn tên của bạn" });
   await expectNoSeriousA11y(page, pick);
@@ -63,7 +63,7 @@ test.describe("@identity đổi tên rồi chọn lại", () => {
     // Vừa chốt, chưa có khoản chi nào.
     await main.getByRole("link", { name: "Chốt kèo" }).click();
     await main.getByRole("button", { name: "Chốt kèo" }).click();
-    const reopen = main.getByRole("button", { name: "Mở lại vote" });
+    const reopen = main.getByRole("button", { name: "Chọn lại ngày đi" });
     await expect(reopen).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/k/${slug}$`));
     pickAgain = await changeAndPickAgain(page, "Hùng");

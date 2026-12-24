@@ -194,3 +194,13 @@ describe("memoryData (AC-27.6, AC-27.7)", () => {
     expect(memoryLayout({ ...d, when: null, categories: [] }, 1).height).toBe(960);
   });
 });
+
+it("nơi đi đã chốt có trong cả hai ảnh; ảnh Kỷ niệm che số tiền gõ vào tên nơi", () => {
+  const v = view({
+    dateOptions: [
+      { id: "d1", destination: "Đà Lạt 870k", label: "T7–CN 14–15/12" },
+    ] as unknown as TripView["dateOptions"],
+  });
+  expect(summaryData(v).when).toBe("Đã chốt: Đà Lạt 870k · T7–CN 14–15/12 · Homestay Biển Xanh");
+  expect(memoryData(v).when).toBe("Đà Lạt … · T7–CN 14–15/12 · Homestay Biển Xanh");
+});

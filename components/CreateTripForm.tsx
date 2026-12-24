@@ -9,15 +9,26 @@ import { Calendar, summarizeRanges, toRanges } from "@/components/Calendar";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useHydrated } from "@/components/useHydrated";
 
+// Một nơi đi và các ngày của nó. Kèo chỉ chọn ngày = đúng một DestDraft, không gửi tên.
+// `old`: lựa chọn đang có (sửa kèo), gửi lại id để giữ lượt chọn khi đổi tên nơi đi.
+type DestDraft = {
+  key: number; // bỏ một nơi thì lịch của nơi khác không nhận nhầm tháng đang mở
+  name: string;
+  days: Set<string>;
+  old: { id: string; start: string }[];
+};
 type PlaceDraft = { id?: string; name: string; price: string; url: string };
 
 // Chế độ sửa (S1, US-08): dữ liệu kèo hiện tại; không có ô "Tên của bạn".
 export type EditTrip = {
   slug: string;
   title: string;
-  days: string[];
+  multi: boolean; // chọn giữa nhiều nơi đi
+  dests: { name: string; days: string[]; old: { id: string; start: string }[] }[];
   places: { id: string; name: string; pricePerNightVnd: number | null; url: string | null }[];
 };
+let lastKey = 0;
+const emptyDest = (): DestDraft => ({ key: ++lastKey, name: "", days: new Set(), old: [] });
 const emptyPlace = (): PlaceDraft => ({ name: "", price: "", url: "" });
 const input =
   "h-12 w-full rounded-input border-[1.5px] border-border-strong bg-surface px-4 text-body outline-none focus:border-primary";
@@ -38,7 +49,12 @@ export function CreateTripForm({
   const router = useRouter();
   const [title, setTitle] = useState(edit?.title ?? "");
   const [name, setName] = useState(from?.myName ?? "");
-  const [days, setDays] = useState<Set<string>>(new Set(edit?.days));
+  const [multi, setMulti] = useState(edit?.multi ?? false);
+  const [dests, setDests] = useState<DestDraft[]>(
+    () =>
+      edit?.dests.map((d) => ({ ...emptyDest(), ...d, days: new Set(d.days) })) ?? [emptyDest()],
+  );
+  const [openDest, setOpenDest] = useState(0); // mỗi lúc chỉ mở lịch của một nơi cho đỡ dài
   const [places, setPlaces] = useState<PlaceDraft[]>(
     edit?.places.map((p) => ({
       id: p.id,
@@ -53,14 +69,14 @@ export function CreateTripForm({
   const [pending, startTransition] = useTransition();
   const busy = useRef(false); // chạm đúp: lần hai không được tạo thêm kèo
   const ready = useHydrated();
-  const ranges = toRanges(days);
 
-  const toggle = (day: string) =>
-    setDays((prev) => {
-      const next = new Set(prev);
-      if (next.has(day)) next.delete(day);
-      else next.add(day);
-      return next;
+  const editDest = (i: number, change: (d: DestDraft) => DestDraft) =>
+    setDests((ds) => ds.map((d, j) => (j === i ? change(d) : d)));
+  const toggle = (i: number, day: string) =>
+    editDest(i, (d) => {
+      const days = new Set(d.days);
+      if (!days.delete(day)) days.add(day);
+      return { ...d, days };
     });
 
   const submit = () => {
@@ -81,6 +97,40 @@ export function CreateTripForm({
       setError("Kiểm tra lại các ô được đánh dấu nhé.");
       return;
     }
+    const used = multi ? dests.filter((d) => d.name.trim() || d.days.size) : dests.slice(0, 1);
+    const half = multi ? used.find((d) => !d.name.trim() || !d.days.size) : undefined;
+    if (half) {
+      setFieldErrors({
+        dateRanges: [
+          half.name.trim()
+            ? `Chọn ngày cho ${half.name.trim()} nhé`
+            : "Có nơi đã chọn ngày mà chưa ghi tên",
+        ],
+      });
+      setOpenDest(dests.indexOf(half));
+      setError("Kiểm tra lại các ô được đánh dấu nhé.");
+      return;
+    }
+    // Mở lại kèo thì các ngày cùng tên gộp về một nơi: ghi hai lần sẽ bị nối ngày và mất lượt chọn.
+    const nameOf = (d: DestDraft) => d.name.trim().replace(/\s+/g, " ").toLocaleLowerCase("vi");
+    const twice = multi
+      ? used.find((d, i) => used.findIndex((o) => nameOf(o) === nameOf(d)) < i)
+      : undefined;
+    if (twice) {
+      setFieldErrors({
+        dateRanges: [`${twice.name.trim()} bị ghi hai lần, bạn gộp ngày vào một chỗ nhé`],
+      });
+      setOpenDest(dests.indexOf(twice));
+      setError("Kiểm tra lại các ô được đánh dấu nhé.");
+      return;
+    }
+    const dateRanges = used.flatMap((d) =>
+      toRanges(d.days).map((r) => ({
+        ...r,
+        id: d.old.find((o) => o.start === r.start)?.id,
+        destination: multi ? d.name : null,
+      })),
+    );
     const filled = places.filter((p) => p.name.trim());
     const placeInput = filled.map((p) => ({
       ...(p.id ? { id: p.id } : {}),
@@ -92,8 +142,8 @@ export function CreateTripForm({
     startTransition(async () => {
       const result = await (
         edit
-          ? updateTrip({ slug: edit.slug, title, dateRanges: ranges, places: placeInput })
-          : createTrip({ title, creatorName: name, dateRanges: ranges, places: placeInput })
+          ? updateTrip({ slug: edit.slug, title, dateRanges, places: placeInput })
+          : createTrip({ title, creatorName: name, dateRanges, places: placeInput })
       ).catch(() => null);
       busy.current = false;
       if (!result) {
@@ -168,24 +218,94 @@ export function CreateTripForm({
           {fieldError("creatorName")}
         </label>
       )}
-      <div className="flex flex-col gap-1.5">
-        <span className={label}>Ngày đề xuất · chạm để chọn, chọn nhiều cũng được</span>
-        <Calendar selected={days} onToggle={toggle} minDate={minDate} />
-        <p className="text-body">
-          {ranges.length ? (
-            <>
-              Đã chọn: <b>{summarizeRanges(ranges)}</b>
-            </>
-          ) : (
-            <span className="text-text-muted">Chưa chọn ngày nào</span>
+      {multi ? (
+        <fieldset className="flex flex-col gap-3">
+          <legend className={`${label} mb-1.5`}>
+            Các nơi đang phân vân, mỗi nơi có ngày riêng
+          </legend>
+          {dests.map((dest, i) =>
+            i === openDest ? (
+              <div
+                key={dest.key}
+                className="flex flex-col gap-2 rounded-card border border-primary-line bg-surface p-3"
+              >
+                <input
+                  className={input}
+                  aria-label={`Nơi đi ${i + 1}`}
+                  placeholder="VD: Đà Lạt"
+                  value={dest.name}
+                  maxLength={40}
+                  onChange={(e) => editDest(i, (d) => ({ ...d, name: e.target.value }))}
+                />
+                <DatePicker days={dest.days} onToggle={(day) => toggle(i, day)} minDate={minDate} />
+                <button
+                  type="button"
+                  className="min-h-11 self-start font-bold text-primary-text underline"
+                  onClick={() => {
+                    // Còn một nơi thì quay về chỉ chọn ngày, giữ ngày đã chọn.
+                    if (dests.length === 1) setMulti(false);
+                    else setDests((ds) => ds.filter((_, j) => j !== i));
+                    setOpenDest(0);
+                  }}
+                >
+                  {dests.length === 1 ? "Không ghi nơi đi" : "Bỏ nơi này"}
+                </button>
+              </div>
+            ) : (
+              <button
+                key={dest.key}
+                type="button"
+                onClick={() => setOpenDest(i)}
+                className="flex min-h-14 items-center justify-between gap-3 rounded-card border border-border bg-surface px-4 py-2 text-left"
+              >
+                <span>
+                  <b>{dest.name.trim() || `Nơi đi ${i + 1}`}</b>
+                  <span className="block text-caption text-text-muted">
+                    {summarizeRanges(toRanges(dest.days)) || "Chưa chọn ngày nào"}
+                  </span>
+                </span>
+                <span className="shrink-0 font-extrabold text-primary-text">Sửa</span>
+              </button>
+            ),
           )}
-        </p>
-        {fieldError("dateRanges")}
-      </div>
+          {dests.length < 6 ? (
+            <button
+              type="button"
+              className="min-h-12 rounded-full border-[1.5px] border-border-strong font-bold"
+              onClick={() => {
+                setDests((ds) => [...ds, emptyDest()]);
+                setOpenDest(dests.length);
+              }}
+            >
+              + Thêm nơi khác
+            </button>
+          ) : null}
+          {fieldError("dateRanges")}
+        </fieldset>
+      ) : (
+        <div className="flex flex-col gap-1.5">
+          <span className={label}>Ngày đề xuất · chạm để chọn, chọn nhiều cũng được</span>
+          <DatePicker days={dests[0].days} onToggle={(day) => toggle(0, day)} minDate={minDate} />
+          {fieldError("dateRanges")}
+          <button
+            type="button"
+            onClick={() => setMulti(true)}
+            className="min-h-11 self-start text-left font-bold text-primary-text underline"
+          >
+            Nhóm đang phân vân nhiều nơi?
+          </button>
+        </div>
+      )}
 
       {editingPlaces ? (
         <fieldset className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3">
           <legend className={`${label} px-1`}>Chỗ ở (không bắt buộc)</legend>
+          {multi ? (
+            <p className="text-caption text-text-muted">
+              Chỗ ở thuộc nơi nào thì ghi kèm tên nơi đó. Chưa rõ thì để trống, chốt nơi đi rồi
+              tính.
+            </p>
+          ) : null}
           {places.map((place, i) => (
             <div
               key={i}
@@ -298,5 +418,31 @@ export function CreateTripForm({
         {edit ? (pending ? "Đang lưu…" : "Lưu thay đổi") : pending ? "Đang tạo…" : "Tạo chuyến đi"}
       </button>
     </form>
+  );
+}
+
+function DatePicker({
+  days,
+  onToggle,
+  minDate,
+}: {
+  days: ReadonlySet<string>;
+  onToggle: (day: string) => void;
+  minDate: string;
+}) {
+  const ranges = toRanges(days);
+  return (
+    <>
+      <Calendar selected={days} onToggle={onToggle} minDate={minDate} />
+      <p className="text-body">
+        {ranges.length ? (
+          <>
+            Đã chọn: <b>{summarizeRanges(ranges)}</b>
+          </>
+        ) : (
+          <span className="text-text-muted">Chưa chọn ngày nào</span>
+        )}
+      </p>
+    </>
   );
 }

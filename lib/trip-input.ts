@@ -1,5 +1,14 @@
 import { z } from "zod";
-import { Id, IsoDate, MemberName, PlaceName, Slug, TripTitle, Vnd } from "@/lib/schemas";
+import {
+  Destination,
+  Id,
+  IsoDate,
+  MemberName,
+  PlaceName,
+  Slug,
+  TripTitle,
+  Vnd,
+} from "@/lib/schemas";
 
 // Ngày hôm nay theo giờ Việt Nam (UTC+7), dạng YYYY-MM-DD.
 export function todayVn(now = new Date()): string {
@@ -11,7 +20,12 @@ const days = (start: string, end: string) =>
   Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / DAY_MS);
 
 const DateRange = z
-  .object({ start: IsoDate, end: IsoDate })
+  .object({
+    id: Id.optional(), // sửa kèo: lựa chọn cũ, giữ phiếu kể cả khi đổi tên nơi đi
+    destination: Destination.nullable().default(null), // null = kèo chỉ chọn ngày
+    start: IsoDate,
+    end: IsoDate,
+  })
   .refine((r) => days(r.start, r.end) >= 0, "Ngày kết thúc phải sau ngày bắt đầu")
   .refine((r) => days(r.start, r.end) <= 13, "Mỗi lựa chọn dài tối đa 14 ngày");
 
@@ -37,13 +51,20 @@ export const CreateTripInput = z
   })
   .superRefine((data, ctx) => checkOverlap(data.dateRanges, ctx, todayVn()));
 
-// Các khoảng ngày không chồng nhau (dùng chung cho tạo và sửa kèo).
+// Các khoảng ngày của cùng một nơi không chồng nhau; hai nơi thì trùng ngày được (dùng chung cho tạo và sửa kèo).
 function checkOverlap(
-  ranges: { start: string; end: string }[],
+  ranges: { destination: string | null; start: string; end: string }[],
   ctx: z.RefinementCtx,
   today: string | null,
 ): void {
-  const sorted = [...ranges].sort((a, b) => a.start.localeCompare(b.start));
+  const named = ranges.filter((r) => r.destination !== null).length;
+  if (named > 0 && named < ranges.length) {
+    ctx.addIssue({ code: "custom", path: ["dateRanges"], message: "Ghi tên cho từng nơi đi nhé" });
+  }
+  const key = (r: { destination: string | null }) => (r.destination ?? "").toLocaleLowerCase("vi");
+  const sorted = [...ranges].sort(
+    (a, b) => key(a).localeCompare(key(b)) || a.start.localeCompare(b.start),
+  );
   sorted.forEach((range, i) => {
     if (today !== null && range.start < today) {
       ctx.addIssue({
@@ -52,11 +73,14 @@ function checkOverlap(
         message: "Không chọn được ngày đã qua",
       });
     }
-    if (i > 0 && range.start <= sorted[i - 1].end) {
+    const prev = sorted[i - 1];
+    if (prev && key(prev) === key(range) && range.start <= prev.end) {
       ctx.addIssue({
         code: "custom",
         path: ["dateRanges"],
-        message: "Các khoảng ngày bị chồng nhau",
+        message: range.destination
+          ? `${range.destination} bị ghi hai lần với ngày trùng nhau`
+          : "Các khoảng ngày bị chồng nhau",
       });
     }
   });

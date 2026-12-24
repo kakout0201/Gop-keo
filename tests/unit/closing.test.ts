@@ -136,6 +136,7 @@ describe("pinnedSummary (AC-06.2: ngày, chỗ, ai đi = mọi thành viên)", (
       },
     });
     expect(pinnedSummary(v)).toEqual({
+      destination: null,
       dateLabel: "T7–CN 21–22/11",
       place: {
         name: "Homestay Biển Xanh",
@@ -164,5 +165,32 @@ describe("pinnedSummary (AC-06.2: ngày, chỗ, ai đi = mọi thành viên)", (
       },
     });
     expect(pinnedSummary(v)?.place).toBeNull();
+  });
+});
+
+describe("chọn giữa nhiều nơi đi (US-33)", () => {
+  const base = view();
+  const multi = view({
+    dateOptions: base.dateOptions.map((o, i) => ({
+      ...o,
+      destination: ["Vũng Tàu", "Đà Lạt", "Đà Nẵng"][i],
+    })),
+  });
+
+  it("chọn sẵn nơi nhiều người chọn nhất, không đoán chỗ ở vì có thể thuộc nơi khác", () => {
+    expect(defaultClosingChoice(multi)).toEqual({ dateOptionId: "d2", placeOptionId: null });
+  });
+
+  it("thẻ ghim có nơi đi đã chốt", () => {
+    multi.trip = {
+      ...multi.trip,
+      status: "closed",
+      closed: { dateOptionId: "d2", placeOptionId: null, closedAt: "" },
+    };
+    expect(pinnedSummary(multi)).toMatchObject({
+      destination: "Đà Lạt",
+      dateLabel: "T7–CN 21–22/11",
+      place: null,
+    });
   });
 });

@@ -24,7 +24,9 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
   không còn "vote / phiếu / số dư / nợ", "Chia đều" / "Chia không đều", trang chủ 3 bước, S8 hiện số còn lại, "Nhắc … nhập tài khoản" là
   nút chính. Có migration `20261224104916_expense_after_closing.sql` (chỉ `create or replace`, cùng chữ ký): merge và deploy trước,
   `db push` sau (code cũ không có câu báo cho `NOT_CLOSED`); chưa push thì chỉ có giao diện chặn, gọi thẳng action vẫn ghi được.
-- **PR 2** (sau): chọn nơi đi kèm ngày của từng nơi. **PR 3** (sau): ghim link tham khảo và thêm nhiều mục lịch trình một lúc.
+  PR #29 đã merge, production `6e39869` smoke 4/4; **chưa `db push`**.
+- **PR 2** `feat/vote-destination` (US-33): chọn nơi đi kèm ngày của từng nơi. Có migration `20261224122251_vote_destination.sql`: code
+  mới đọc cột mới nên phải `db push` **trước** khi merge; code đang chạy vẫn đúng sau khi push. **PR 3** (sau): ghim link tham khảo và thêm nhiều mục lịch trình một lúc.
 - **Chưa kiểm chứng:** người lớn tuổi, người chưa dùng bao giờ tự dùng không cần hướng dẫn.
 
 ### v1.3 — Vá theo người dùng thật & lịch trình (2026-12-24)

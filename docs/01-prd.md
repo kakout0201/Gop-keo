@@ -71,6 +71,7 @@ thiết bị đó với một **thành viên** của kèo. Một thiết bị ch
 | US-30 | Là người trong kèo, tôi cùng cả nhóm lên lịch trình theo từng ngày (mấy giờ, làm gì, ở đâu, ai lo) và danh sách cần chuẩn bị, thêm bớt sửa được. | S12 | Must |
 | US-31 | Là người gõ nhầm tên lúc vào kèo, tôi sửa được tên mình mà không mất phiếu hay khoản chi. | S3, S6 | Should |
 | US-32 | Là người đã vào kèo, tôi mở trang chủ là thấy các kèo của mình, không phải lục lại link trong Zalo. | Trang chủ | Should |
+| US-33 | Là người tạo mà nhóm còn phân vân nhiều nơi, tôi đưa ra từng nơi kèm ngày riêng (Vũng Tàu 8–10/1, Đà Lạt 9–10/1), cả nhóm chọn một lần là ra cả nơi đi và ngày. | S1, S3, S5, S6 | Should |
 
 ### D. Không làm ở v1
 Giữ toàn bộ "Không làm" của brief (không app cài đặt, không đăng ký/OTP, không giữ tiền hay đối soát
@@ -109,13 +110,17 @@ ngân hàng, không chat, không đặt phòng/bản đồ, không ngoại tệ/
 - Giá chỗ ở không bắt buộc, tối thiểu 1.000 ₫/đêm. Bỏ trống hoặc gõ toàn số 0 = chưa có giá, không hiện giá.
 - Mỗi khoảng ngày liên tiếp được chọn ở lịch là **một lựa chọn ngày** (14 và 15 → "T7–CN 14–15/11"),
   tối đa 10 lựa chọn ngày, mỗi lựa chọn dài tối đa 14 ngày, không chọn ngày trong quá khứ.
+- **Phân vân nhiều nơi (v1.4, US-33).** Người tạo bấm "Nhóm đang phân vân nhiều nơi?" thì mỗi lựa chọn là **nơi đi + khoảng ngày**.
+  Tên nơi 1–40 ký tự, tối đa 6 nơi, vẫn tối đa 10 lựa chọn. Hai nơi được trùng ngày; cùng một nơi thì không. Đã ghi tên thì nơi nào cũng
+  phải có tên. Đổi tên nơi giữ nguyên phiếu; bỏ nơi thì phiếu của nó mất. Chốt một lựa chọn là chốt cả nơi đi và ngày; chỗ ở lúc này
+  không bắt buộc ("Chưa chọn chỗ ở" chọn sẵn), vì chỗ ở đã đưa ra có thể thuộc nơi khác. Kèo chỉ đi một nơi thì không đổi gì.
 - Vote nhiều lựa chọn được, chạm lại để bỏ. Lưu ngay mỗi lần chạm.
 - "Đã vote" = có ít nhất 1 phiếu (ngày hoặc chỗ). Dòng đầu: "4/7 người đã chọn · bạn chưa chọn".
 - Trên màn hình không dùng chữ "vote", "phiếu", "số dư", "nợ": dùng "chọn", "N người chọn", "cần trả", "được nhận lại" (v1.4, để ai
   chưa dùng app bao giờ, kể cả người lớn tuổi, cũng hiểu). "Vote"/"phiếu" trong tài liệu này là tên gọi kỹ thuật.
 - "★ Nhiều người chọn nhất" gắn cho mọi lựa chọn có số phiếu cao nhất (> 0) trong nhóm ngày hoặc nhóm chỗ; hòa thì
   gắn cả hai.
-- Chỉ người tạo chốt kèo. Chọn đúng 1 ngày; chọn 1 chỗ nếu kèo có chỗ. Mặc định: nhiều phiếu nhất, hòa thì
+- Chỉ người tạo chốt kèo. Chọn đúng 1 ngày; chọn 1 chỗ nếu kèo có chỗ (trừ kèo nhiều nơi). Mặc định: nhiều phiếu nhất, hòa thì
   ngày sớm hơn / chỗ được thêm trước.
 - "Ai đi" trên thẻ chốt = tất cả thành viên của kèo (kể cả người vào sau khi chốt).
 - Sau khi chốt: không vote được nữa; vẫn vào kèo (chọn tên) và ghi chi tiêu được.

@@ -50,4 +50,19 @@ describe("câu lỗi ở màn Tạo kèo", () => {
     expect(huge(1000).places).toBeUndefined();
     for (const m of Object.values(found).flat()) expect(m).not.toMatch(/expected|invalid|must/i);
   });
+
+  it("nhiều nơi đi: trùng ngày được giữa hai nơi; trùng tên + ngày, hoặc sót tên thì báo", () => {
+    const dates = (...ranges: object[]) =>
+      errors({ title: "a", creatorName: "a", dateRanges: ranges, places: [] }).dateRanges;
+    const at = (destination: string | null, i = 1) => ({ ...range(i), destination });
+    expect(dates(at("Đà Lạt"), at("Vũng Tàu"))).toBeUndefined();
+    expect(dates(at("Đà Lạt"), at("Đà Lạt", 3))).toBeUndefined();
+    expect(dates(at("Đà Lạt"), at("ĐÀ LẠT "))).toEqual([
+      expect.stringContaining("bị ghi hai lần với ngày trùng nhau"),
+    ]);
+    expect(dates(at("Đà Lạt"), range(5))).toEqual(["Ghi tên cho từng nơi đi nhé"]);
+    expect(dates(at(" "))).toEqual(["Tên nơi đi không được để trống"]);
+    expect(dates(at("a".repeat(41)))).toEqual(["Tên nơi đi tối đa 40 ký tự"]);
+    expect(dates(range(1), range(1))).toEqual(["Các khoảng ngày bị chồng nhau"]);
+  });
 });

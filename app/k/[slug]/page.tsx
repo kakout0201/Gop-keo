@@ -28,8 +28,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
         {view.viewer.isCreator ? (
           <div className="flex flex-col gap-3">
             <p className="text-center text-caption text-text-muted">
-              Khi mọi người chọn xong, bạn chốt ngày đi. Sau đó cả nhóm lên lịch trình và ghi chi
-              tiêu.
+              Khi mọi người chọn xong, bạn chốt kèo. Sau đó cả nhóm lên lịch trình và ghi chi tiêu.
             </p>
             <Link
               href={`/k/${slug}/chot`}
@@ -209,7 +208,9 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
           Thêm khoản chi
         </Link>
       )}
-      {view.viewer.isCreator ? <ReopenVoting slug={slug} /> : null}
+      {view.viewer.isCreator ? (
+        <ReopenVoting slug={slug} multi={view.dateOptions.some((o) => o.destination)} />
+      ) : null}
       {me ? (
         <Link
           href={`/tao?tu=${slug}`}

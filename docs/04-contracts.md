@@ -175,14 +175,16 @@ Ký hiệu quyền theo R9 PRD. Mọi action có `slug` trừ `createTrip`.
 z.object({
   title: TripTitle,
   creatorName: MemberName,
-  dateRanges: z.array(z.object({ start: IsoDate, end: IsoDate })).min(1).max(10),
+  dateRanges: z.array(z.object({ id: Id.optional(), destination: Destination.nullable().default(null),
+    start: IsoDate, end: IsoDate })).min(1).max(10),   // id chỉ dùng ở updateTrip
   places: z.array(z.object({
     name: PlaceName,
     pricePerNightVnd: Vnd.min(1000).max(1_000_000_000).nullable(),
     url: z.string().url().startsWith("https://").max(500).nullable(),
   })).max(6),
 })
-// kiểm thêm: start ≤ end, end − start ≤ 13 ngày, start ≥ hôm nay (giờ VN), các khoảng không chồng nhau
+// kiểm thêm: start ≤ end, end − start ≤ 13 ngày, start ≥ hôm nay (giờ VN), các khoảng của cùng một nơi không chồng nhau;
+// destination: hoặc mọi lựa chọn đều có, hoặc không lựa chọn nào có (US-33)
 → { slug: string }
 ```
 Lỗi: `VALIDATION`, `LIMIT_REACHED` (20 kèo/thiết bị/24h), `RATE_LIMITED` (`create_trip:ip` 10/1h, 50/24h).
@@ -195,12 +197,12 @@ z.object({ slug: Slug, title: TripTitle,
   pricePerNightVnd: ..., url: ... })).max(6) })
 → { ok: true }
 ```
-Lựa chọn ngày giữ nguyên nếu `start` không đổi; lựa chọn bị bỏ thì xóa cùng phiếu. Lỗi: `FORBIDDEN`, `TRIP_CLOSED`.
+Lựa chọn ngày có `id` thì giữ phiếu kể cả khi đổi `destination`; không `id` thì khớp theo `destination` + `start`. `id` của kèo khác → `TRIP_NOT_FOUND`; lựa chọn bị bỏ thì xóa cùng phiếu. Lỗi: `FORBIDDEN`, `TRIP_CLOSED`.
 
 **`closeTrip`** — US-06 · người tạo · chỉ khi `voting`
 ```ts
 z.object({ slug: Slug, dateOptionId: Id, placeOptionId: Id.nullable() })
-// placeOptionId bắt buộc nếu kèo có ≥ 1 chỗ
+// placeOptionId bắt buộc nếu kèo có ≥ 1 chỗ và lựa chọn ngày không kèm nơi đi
 → { ok: true }
 ```
 

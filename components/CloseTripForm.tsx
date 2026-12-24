@@ -11,7 +11,8 @@ export type CloseOption = {
   id: string;
   title: string;
   detail?: string;
-  votes: number;
+  short: string; // ở dòng tóm tắt trên nút
+  votes?: number;
   top: boolean; // "★ Nhiều người chọn nhất"
 };
 
@@ -22,6 +23,7 @@ export function CloseTripForm({
   note,
   dates,
   places,
+  multi,
   defaults,
 }: {
   slug: string;
@@ -29,6 +31,7 @@ export function CloseTripForm({
   note: string | null;
   dates: CloseOption[];
   places: CloseOption[];
+  multi: boolean; // chọn giữa nhiều nơi: được chốt mà chưa chọn chỗ ở
   defaults: { dateOptionId: string; placeOptionId: string | null };
 }) {
   const router = useRouter();
@@ -93,28 +96,37 @@ export function CloseTripForm({
         <p className="rounded-card border border-border bg-surface px-4 py-3 text-body">{note}</p>
       ) : null}
 
-      <OptionGroup legend="Ngày" name="date" options={dates} value={dateId} onChange={setDateId} />
+      <OptionGroup
+        legend={multi ? "Nơi đi và ngày" : "Ngày"}
+        name="date"
+        options={dates}
+        value={dateId}
+        onChange={setDateId}
+      />
       {places.length ? (
         <OptionGroup
           legend="Chỗ ở"
           name="place"
-          options={places}
-          value={placeId}
-          onChange={setPlaceId}
+          options={
+            multi
+              ? [...places, { id: "", title: "Chưa chọn chỗ ở", short: "", top: false }]
+              : places
+          }
+          value={placeId ?? ""}
+          onChange={(id) => setPlaceId(id || null)}
         />
       ) : null}
 
       <p className="text-caption text-text-muted">
-        Chốt xong, cả nhóm thấy ngay ngày đi, rồi cùng lên lịch trình và ghi chi tiêu. Muốn đổi thì
-        bạn mở lại được.
+        Chốt xong, cả nhóm thấy ngay {multi ? "nơi đi và ngày" : "ngày đi"}, rồi cùng lên lịch trình
+        và ghi chi tiêu. Muốn đổi thì bạn mở lại được.
       </p>
 
       {error ? <ErrorBanner message={error} /> : null}
 
       <div className="mt-auto flex flex-col gap-3 pt-2">
         <p className="text-center font-extrabold">
-          {/* P07: dòng tóm tắt không có thứ ("21–22/11 · Homestay Biển Xanh"). */}
-          {[chosenDate?.title.split(" ").pop(), chosenPlace?.title].filter(Boolean).join(" · ")}
+          {[chosenDate?.short, chosenPlace?.short].filter(Boolean).join(" · ")}
         </p>
         <button
           type="submit"
@@ -166,14 +178,17 @@ function OptionGroup({
               {o.detail || o.top ? (
                 <span className="text-caption text-text-muted">
                   {o.detail}
-                  {o.detail && o.top ? " · " : ""}
                   {o.top ? (
-                    <b className="font-extrabold text-primary-text">★ Nhiều người chọn nhất</b>
+                    <b className="block font-extrabold text-primary-text">
+                      ★ Nhiều người chọn nhất
+                    </b>
                   ) : null}
                 </span>
               ) : null}
             </span>
-            <span className="shrink-0 text-caption text-text-muted">{pickCount(o.votes)}</span>
+            {o.votes === undefined ? null : (
+              <span className="shrink-0 text-caption text-text-muted">{pickCount(o.votes)}</span>
+            )}
           </label>
         );
       })}

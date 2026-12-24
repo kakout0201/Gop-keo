@@ -52,6 +52,7 @@ export type TripView = {
   }[];
   dateOptions: {
     id: string;
+    destination: string | null; // null = kèo chỉ chọn ngày
     start: string;
     end: string;
     label: string;

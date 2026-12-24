@@ -73,7 +73,13 @@ export function memoryData(view: TripView): MemoryData {
     // Người dùng có thể tự gõ số tiền hay số TK vào tên kèo, tên chỗ: che như thẻ xem trước (R15).
     title: maskMoney(view.trip.title),
     when: pinned
-      ? [pinned.dateLabel, pinned.place && maskMoney(pinned.place.name)].filter(Boolean).join(" · ")
+      ? [
+          pinned.destination && maskMoney(pinned.destination),
+          pinned.dateLabel,
+          pinned.place && maskMoney(pinned.place.name),
+        ]
+          .filter(Boolean)
+          .join(" · ")
       : null,
     people: `${view.members.length} người bạn`,
     total: formatVnd(view.totals.expenseSumVnd),
@@ -101,7 +107,7 @@ export function summaryData(view: TripView): SummaryData {
   return {
     title: view.trip.title,
     when: pinned
-      ? `Đã chốt: ${[pinned.dateLabel, pinned.place?.name].filter(Boolean).join(" · ")}`
+      ? `Đã chốt: ${[pinned.destination, pinned.dateLabel, pinned.place?.name].filter(Boolean).join(" · ")}`
       : null,
     total: `Tổng chi: ${formatVnd(view.totals.expenseSumVnd)} · ${view.totals.expenseCount} khoản`,
     average: averageText(view),

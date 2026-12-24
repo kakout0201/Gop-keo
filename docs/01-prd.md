@@ -292,13 +292,21 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
 - Bất kỳ kèo nào: máy chưa chọn tên ở kèo đó mà đã từng chọn tên ở kèo khác → ô "Tên của bạn" trong hộp "Bạn là ai?"
   điền sẵn tên gần nhất máy đó đã dùng (sửa được). Chỉ là gợi ý của chính máy đó.
 
-### R14. Ảnh tổng kết kèo (v1.1, slice 09, US-27)
+### R14. Ảnh tổng kết kèo (v1.1, slice 09, US-27; hai kiểu từ v1.2)
+- Đầu sheet có 2 chip: **"Chốt sổ"** (mặc định, gửi trong nhóm) và **"Kỷ niệm"** (đăng công khai). Đổi chip là vẽ lại; đang vẽ
+  thì khóa nút lưu/gửi để không gửi nhầm kiểu.
 - S8 (đã có khoản chi): nút "Ảnh tổng kết" mở sheet có ảnh PNG dọc (rộng 1440 px, tối thiểu 3:4, Nunito) vẽ bằng
-  `<canvas>` ngay trên máy, hiện bằng `<img>` (chạm giữ để lưu trong Zalo) và nút "Lưu ảnh" (tải `gopkeo-tong-ket.png`).
-- Nội dung: tên kèo; "Đã chốt: {ngày} · {chỗ}" nếu đã chốt; "Tổng chi: x ₫ · n khoản"; mỗi người một dòng
+  `<canvas>` ngay trên máy, hiện bằng `<img>` (chạm giữ để lưu trong Zalo) và nút "Lưu ảnh" (tải `gopkeo-tong-ket.png` / `gopkeo-ky-niem.png`).
+- Nội dung "Chốt sổ": tên kèo; "Đã chốt: {ngày} · {chỗ}" nếu đã chốt; "Tổng chi: x ₫ · n khoản"; "Trung bình ~y ₫/người" (tổng chi ÷
+  số người, làm tròn tới đồng, chỉ để đọc); khi có ít nhất 1 khoản được phân loại (R16): thanh tỷ lệ và chú thích
+  "Ăn uống 45%", khoản chưa phân loại gộp vào "Khác"; mỗi người một dòng
   "Đã chi a ₫" và "Nhận b ₫" / "Trả b ₫" / "Không nợ ai"; "Đã trả x/y lần chuyển" (không ai nợ ai: "Không ai phải chuyển cho ai"); "Lập lúc HH:MM d/M · Góp Kèo" (giờ
   bấm vẽ ảnh).
 - **Không** có số tài khoản, tên chủ tài khoản, link kèo hay slug (ảnh bị chuyển tiếp ra ngoài nhóm). Tên dài cắt "…".
+- Nội dung "Kỷ niệm": "TỔNG KẾT CHUYẾN ĐI", tên kèo (tối đa 2 dòng), "{ngày} · {chỗ}" nếu đã chốt, "7 người bạn", tổng chi cả
+  nhóm, trung bình mỗi người, biểu đồ thanh từng phân loại (số tiền · %), chưa phân loại khoản nào thì ghi "n khoản chi"; "Lập
+  bằng Góp Kèo". **Tuyệt đối không** có tên thành viên, ai nợ ai, số tiền từng người, tiến độ trả, số tài khoản, link hay slug.
+  Số tiền, số TK, số điện thoại hay link tự gõ vào tên kèo, tên chỗ bị che "…" như R15.
 
 ### R15. Thẻ xem trước link và "Gửi ảnh" (v1.1, US-28)
 - Dán link kèo vào Zalo/Messenger: ảnh 1200×630 có "Góp Kèo", "{người rủ} rủ đi", tên kèo và trạng thái chung: "Đang chốt
@@ -306,7 +314,8 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
   khoản, khoản nợ, khoản chi, tên hay giá chỗ ở. Số tiền hay số TK người dùng tự gõ vào tên kèo,
   tên người cũng bị che thành "…". Chữ ngoài font (emoji) bị bỏ, không gọi dịch vụ ngoài.
 - S10 (mã QR) và ảnh tổng kết: máy hỗ trợ chia sẻ tệp thì có thêm nút "Gửi ảnh"; "Lưu ảnh" và chạm giữ giữ nguyên. Người
-  dùng đóng bảng chia sẻ thì không báo gì; chia sẻ lỗi thì tự lưu ảnh.
+  dùng đóng bảng chia sẻ thì không báo gì; chia sẻ lỗi thì tự lưu ảnh. Hai nút lưu
+  và gửi nằm cùng một hàng; không có nút gửi thì nút lưu rộng hết hàng.
 
 ### R16. Phân loại khoản chi (v1.2)
 - S7 có 4 chip **không bắt buộc**: Ăn uống, Chỗ ở, Đi lại, Vui chơi. Chọn tối đa một; chạm lại chip đang chọn là bỏ chọn.
@@ -319,6 +328,7 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
 - **Mọi người đã chọn tên** đều thêm, sửa, xóa được. Mỗi lần đổi có dòng hoạt động "Linh cập nhật ghi chú"; hoạt động không
   chép nội dung ghi chú hay link. Ai có link kèo cũng xem được.
 - Hai người sửa hai ô khác nhau thì không đè nhau. Cùng sửa một ô thì lần lưu sau thắng.
+- Trên ghi chú có dòng nhỏ "{Tên} ghim": người lưu ghi chú gần nhất (đổi riêng link album không tính).
 - Mở lại vote thì ghi chú và link ẩn đi (không gửi xuống máy), chốt lại thì hiện lại.
 
 ## 5. Màn hình và trạng thái

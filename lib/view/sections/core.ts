@@ -16,6 +16,11 @@ export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
   );
   const nameOf = (id: string) => bundle.members.find((m) => m.id === id)?.display_name ?? "Ai đó";
 
+  const notePin = bundle.events.find(
+    (e) => e.kind === "trip_pin_updated" && e.payload.note === true,
+  );
+  const closed = trip.status === "closed";
+
   return {
     trip: {
       slug: trip.slug,
@@ -32,8 +37,12 @@ export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
           }
         : {}),
       // R17: mở lại vote thì ẩn hẳn, không gửi xuống máy.
-      pinnedNote: trip.status === "closed" ? trip.pinned_note : null,
-      photoAlbumUrl: trip.status === "closed" ? trip.photo_album_url : null,
+      pinnedNote: closed ? trip.pinned_note : null,
+      pinnedNoteBy:
+        closed && trip.pinned_note && notePin?.actor_member_id
+          ? nameOf(notePin.actor_member_id)
+          : null,
+      photoAlbumUrl: closed ? trip.photo_album_url : null,
     },
     viewer: {
       memberId: ctx.viewerMemberId,

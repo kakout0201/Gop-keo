@@ -103,11 +103,11 @@ export function DebtCard({
           {tripTitle} · lần {data.index}/{data.total}
         </p>
       </header>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-money font-extrabold whitespace-nowrap tabular-nums">
           {formatVnd(data.amountVnd)}
         </p>
-        <span className="rounded-full bg-primary-soft px-3 py-1 text-caption font-extrabold text-primary-text">
+        <span className="rounded-full bg-primary-soft px-3 py-1 text-caption font-extrabold whitespace-nowrap text-primary-text">
           Chưa chuyển
         </span>
       </div>
@@ -138,32 +138,35 @@ export function DebtCard({
                 height={220}
                 className="mx-auto size-[220px] rounded-input border border-border"
               />
-              <button
-                type="button"
-                onClick={async () => {
-                  const image = await qrImage(data);
-                  if (image) downloadImage(image, qrFileName(data));
-                }}
-                className="flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-border-strong font-extrabold"
-              >
-                <svg
-                  aria-hidden="true"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
+              {/* Máy không gửi được ảnh thì chỉ còn một nút, tự rộng hết hàng. */}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const image = await qrImage(data);
+                    if (image) downloadImage(image, qrFileName(data));
+                  }}
+                  className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-[1.5px] border-border-strong font-extrabold whitespace-nowrap"
                 >
-                  <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-                </svg>
-                Lưu ảnh QR
-              </button>
-              <ShareImageButton
-                getImage={() => qrImage(data)}
-                fileName={qrFileName(data)}
-                className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-border-strong font-bold"
-              />
+                  <svg
+                    aria-hidden="true"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+                  </svg>
+                  Lưu ảnh QR
+                </button>
+                <ShareImageButton
+                  getImage={() => qrImage(data)}
+                  fileName={qrFileName(data)}
+                  className="flex h-12 flex-1 items-center justify-center rounded-full border-[1.5px] border-border-strong font-bold"
+                />
+              </div>
               <ol className="flex list-decimal flex-col gap-1 pl-6">
                 <li>
                   Bấm <strong>Lưu ảnh QR</strong> (hoặc chạm giữ vào mã).

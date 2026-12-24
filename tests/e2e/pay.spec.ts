@@ -161,6 +161,13 @@ test.describe("@slice05 trả tiền", () => {
     await card.getByRole("button", { name: "Lưu ảnh QR" }).click();
     expect((await download).suggestedFilename()).toMatch(/\.png$/);
 
+    // Hai nút ảnh cùng một hàng, chữ không xuống dòng ở 360px.
+    const [save, send] = await Promise.all(
+      ["Lưu ảnh QR", "Gửi ảnh"].map((name) => card.getByRole("button", { name }).boundingBox()),
+    );
+    expect(Math.abs(save!.y - send!.y)).toBeLessThan(1);
+    expect(save!.height).toBe(48);
+
     // "Gửi ảnh": đóng bảng chia sẻ thì không báo lỗi, không tự tải ảnh.
     let extraDownload = false;
     khoa.page.on("download", () => (extraDownload = true));

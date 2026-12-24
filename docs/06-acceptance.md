@@ -289,6 +289,12 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-27.2** Ảnh có tên kèo, ngày/chỗ đã chốt (nếu có), tổng chi, từng người đã chi và nhận/trả, tiến độ, giờ lập.
 - **AC-27.3** Ảnh không có số tài khoản, tên chủ tài khoản, link hay slug của kèo.
 - **AC-27.4** Ảnh là PNG dọc (cao > rộng) ở 360 và 390 px, trang không tràn ngang, axe không lỗi nghiêm trọng.
+- **AC-27.5** "Chốt sổ" có "Trung bình ~x ₫/người"; khi có khoản được phân loại thì có thanh tỷ lệ và "Ăn uống 50%", khoản chưa
+  phân loại là "Khác"; chưa phân loại khoản nào thì không có thanh.
+- **AC-27.6** When chạm "Kỷ niệm", Then ảnh vẽ lại có "TỔNG KẾT CHUYẾN ĐI", tên kèo, ngày · chỗ, "11 người bạn", tổng chi, trung
+  bình, biểu đồ phân loại (hoặc "n khoản chi"), "Lập bằng Góp Kèo".
+- **AC-27.7** Ảnh "Kỷ niệm" không có tên thành viên nào, không có "Nhận/Trả/Đã chi/nợ", số tài khoản, link hay slug.
+- **AC-27.8** When đổi chip liên tục, Then ảnh và tên tệp cuối cùng khớp chip đang chọn; "Lưu ảnh" và "Gửi ảnh" cùng một hàng.
 
 ### US-28 Thẻ xem trước link và "Gửi ảnh" [R15, v1.1]
 - **AC-28.1** Given kèo đã có khoản chi và tài khoản, When máy lạ tải trang kèo, Then thẻ `og:` và ảnh chỉ có tên kèo,
@@ -303,6 +309,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   "Album ảnh cả nhóm (photos.app.goo.gl)" mở tab mới (`noopener noreferrer nofollow`).
 - **AC-29.3** Given link không bắt đầu bằng `https://`, Then báo "Link ảnh cần bắt đầu bằng https://" và không lưu.
 - **AC-29.4** When để trống rồi lưu, Then phần đó mất khỏi thẻ. Mỗi lần đổi có dòng hoạt động, không chép nội dung.
+- **AC-29.5** Given Linh lưu ghi chú rồi Hùng chỉ đổi link album, Then trên ghi chú vẫn ghi "Linh ghim".
 
 ## D. Chung (mọi màn)
 - **AC-G.1** Chấm đỏ không bao giờ hiện trên tab đang mở (E3).

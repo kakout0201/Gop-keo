@@ -8,7 +8,7 @@ import {
 import { newDevice } from "./helpers";
 
 // Bước 17 — ca biên chung (06-acceptance AC-G.2, AC-G.4, AC-G.5, AC-G.7; 05-test-plan §5 thử XSS).
-// Một kèo đủ dữ liệu: Hùng, người tên là chuỗi HTML, Khoa; Homestay 2.610.000 chia 3; Hùng nhập TK.
+// Một kèo đủ dữ liệu: Hùng, người tên là chuỗi HTML, Khoa (tên dài 30 chữ liền); Homestay 2.610.000 chia 3; Hùng nhập TK.
 
 const expect = baseExpect.configure({ timeout: 15_000 });
 
@@ -22,7 +22,7 @@ async function device(browser: Browser): Promise<Device> {
 async function createTripAsHung(browser: Browser): Promise<Device & { slug: string }> {
   const d = await device(browser);
   await d.page.goto("/tao");
-  await d.page.getByLabel("Tên kèo").fill("Vũng Tàu 2N1Đ");
+  await d.page.getByLabel("Tên kèo").fill("W".repeat(60)); // không dấu cách: phải tự xuống dòng
   await d.page.getByLabel("Tên của bạn").fill("Hùng");
   await d.page.getByRole("button", { name: "Tháng sau" }).click();
   await d.page.getByRole("button", { name: /^Ngày 14\// }).click();
@@ -68,6 +68,8 @@ async function saveAccount(page: Page, slug: string, accountNumber: string) {
   await page.waitForURL(new RegExp(`/k/${slug}/tra-tien$`));
 }
 
+// Tên dài nhất, không dấu cách: từng đẩy rộng trang, điện thoại thu nhỏ cả trang và chạm lệch chỗ.
+const LONG = "M".repeat(30);
 const XSS = "<img src=x onerror=alert(1)>";
 
 test.describe("@qa ca biên chung", () => {
@@ -79,7 +81,7 @@ test.describe("@qa ca biên chung", () => {
     const { slug } = hung;
     const dialogs: string[] = [];
     const xss = await joinAs(browser, slug, XSS);
-    const khoa = await joinAs(browser, slug, "Khoa");
+    const khoa = await joinAs(browser, slug, LONG);
     for (const d of [hung, xss, khoa]) d.page.on("dialog", (dlg) => dialogs.push(dlg.message()));
     await homestayAndClose(hung, slug);
     await saveAccount(hung.page, slug, "000011112222");
@@ -126,7 +128,7 @@ test.describe("@qa ca biên chung", () => {
     await noOverflow("tin nhắc đã copy");
     await hung.page.goto(`/k/${slug}/tra-tien/nhac`);
     await hung.page.getByRole("radio", { name: "Nhắn riêng từng người" }).click();
-    await expect(hung.page.getByRole("button", { name: "Copy tin cho Khoa" })).toBeVisible();
+    await expect(hung.page.getByRole("button", { name: `Copy tin cho ${LONG}` })).toBeVisible();
     await noOverflow("nhắn riêng từng người");
 
     // XSS: tên hiện đúng chữ, không có <img> được chèn, không có hộp alert.

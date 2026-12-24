@@ -162,7 +162,7 @@ export function ReminderComposer({
                   <span aria-hidden="true" className="inline-flex">
                     <MemberAvatar member={d} size={26} />
                   </span>
-                  <span className="min-w-0 break-words">
+                  <span className="min-w-0">
                     {d.name} · <span className="whitespace-nowrap">{formatVnd(d.amountVnd)}</span>
                   </span>
                 </button>

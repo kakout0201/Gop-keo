@@ -45,6 +45,8 @@ html {
 }
 
 body {
+  /* Tên dài không dấu cách phải xuống dòng: trang bị đẩy rộng thì điện thoại thu nhỏ cả trang, chạm lệch chỗ. */
+  overflow-wrap: anywhere;
   background: var(--color-background);
   color: var(--color-text);
   font-family: var(--font-sans);

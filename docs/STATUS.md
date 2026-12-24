@@ -20,9 +20,10 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 
 ### v1.2 — Gắn kết chuyến đi & Thẻ Kỷ niệm (2026-12-24)
 - **PR 1** `feat/categories-and-trip-pin`: phân loại khoản chi (R16), ghim ghi chú và album ảnh ở S6 (R17, US-29). Có migration
-  `20261224045941_categories_and_trip_pin.sql`: chủ dự án phải `db push` **trước khi merge**; bản code cũ vẫn chạy trong lúc chờ.
-- **PR 2** `feat/social-recap-and-qr-layout` (không đổi DB): hai kiểu ảnh tổng kết "Chốt sổ" / "Kỷ niệm", hàng nút ảnh QR. Làm sau
-  khi PR 1 đã merge.
+  `20261224045941_categories_and_trip_pin.sql`: đã `db push` (11/11). PR #25 đã merge, production `f9278c6` smoke 4/4.
+- **PR 2** `feat/social-recap-and-qr-layout` (không đổi DB): hai kiểu ảnh tổng kết "Chốt sổ" / "Kỷ niệm" (R14), hàng 2 nút
+  ảnh QR, dòng "{Tên} ghim" (R17), banner khoản chi không bị sự kiện khác đẩy mất. Chờ CI và Antigravity kiểm.
+- **Chưa kiểm chứng:** lưu và gửi ảnh "Kỷ niệm" trên điện thoại thật / trong Zalo.
 
 ### v1.1 — Đợt 2 (2026-12-23)
 - Đã merge và lên production: #15, #19 (CI e2e), #18 (ảnh tổng kết), #17 (tạo kèo với nhóm này). Smoke 4/4.

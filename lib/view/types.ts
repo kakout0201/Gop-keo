@@ -23,6 +23,7 @@ export type TripView = {
     createdAt: string;
     closed?: { dateOptionId: string; placeOptionId: string | null; closedAt: string };
     pinnedNote: string | null;
+    pinnedNoteBy: string | null; // tên người ghim ghi chú gần nhất
     photoAlbumUrl: string | null;
   };
   // suggestedName (slice 08): máy chưa chọn tên ở kèo này → tên máy đã dùng ở kèo khác, để điền sẵn ô "Tên của bạn".

@@ -112,6 +112,11 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
   dữ liệu người khác vừa lưu. Thêm tham số cho hàm SQL: `drop` bản cũ, tham số mới có mặc định, revoke/grant lại.
 - (v1.2) Trang làm xong việc rồi thì `redirect` (như S5): rời đi bằng `router.replace`, vì Back về trang đó Next nhớ lần chuyển
   hướng và lần sau không vào được nữa.
+- (v1.2) Kiểm tràn ngang trong E2E: so `scrollWidth` với `page.viewportSize().width`, không với `innerWidth` (trang bị đẩy rộng thì
+  `innerWidth` to theo, luôn đúng). Tràn ngang còn làm cú bấm lệch chỗ, Playwright báo "intercepts pointer events".
+- (v1.2) `body` đã có `overflow-wrap: anywhere`: không thêm `break-words` (ghi đè, gây tràn lại); nhãn ngắn cạnh số tiền lớn thì
+  thêm `whitespace-nowrap`.
+- (v1.2) Chữ người dùng gõ mà đưa ra ảnh/thẻ công khai phải qua `maskMoney` (tiền, số TK, SĐT, link).
 
 ## Cộng tác với Antigravity
 - File bàn giao chung: `docs/HANDOFF.md` (đọc khi bắt đầu phiên làm việc sửa lỗi/nâng cấp cùng Antigravity).

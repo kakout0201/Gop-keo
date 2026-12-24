@@ -1,13 +1,15 @@
 import { AvatarStack } from "@/components/MemberAvatar";
+import { PinEditor } from "@/components/PinEditor";
 import { formatVnd } from "@/lib/domain/money";
 import { pinnedSummary } from "@/lib/view/sections/closing";
 import type { TripView } from "@/lib/view/types";
 
-// S6 thẻ ghim (P08, AC-06.2): "Đã chốt", ngày, chỗ · giá, avatar mọi thành viên, "N người đi".
+// S6 thẻ ghim (P08, AC-06.2): "Đã chốt", ngày, chỗ · giá, avatar mọi thành viên, "N người đi", ghi chú và album ảnh (US-29).
 export function PinnedSummary({ view }: { view: TripView }) {
   const pinned = pinnedSummary(view);
   if (!pinned) return null;
   const goers = view.members.filter((m) => pinned.memberIds.includes(m.id));
+  const { slug, pinnedNote, photoAlbumUrl } = view.trip;
   return (
     <section
       aria-label="Kèo đã chốt"
@@ -40,6 +42,22 @@ export function PinnedSummary({ view }: { view: TripView }) {
         <AvatarStack members={goers} size={30} />
         <span className="text-caption text-text-muted">{goers.length} người đi</span>
       </div>
+      {pinnedNote ? (
+        <p className="rounded-input bg-surface-muted px-3 py-2 [overflow-wrap:anywhere] whitespace-pre-line">
+          {pinnedNote}
+        </p>
+      ) : null}
+      {photoAlbumUrl ? (
+        <a
+          href={photoAlbumUrl}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          className="flex min-h-12 items-center justify-center rounded-full border-[1.5px] border-primary px-4 py-2 text-center font-extrabold [overflow-wrap:anywhere] text-primary-text"
+        >
+          Album ảnh cả nhóm ({new URL(photoAlbumUrl).hostname})
+        </a>
+      ) : null}
+      {view.viewer.memberId ? <PinEditor slug={slug} pin={{ pinnedNote, photoAlbumUrl }} /> : null}
     </section>
   );
 }

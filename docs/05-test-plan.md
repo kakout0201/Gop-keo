@@ -124,6 +124,10 @@ Mỗi test tạo kèo riêng (slug ngẫu nhiên), không phụ thuộc thứ t�
 | I-37 | **R12, máy gốc:** Hùng / Khoa đổi → chọn tên Mai → đổi → chọn lại tên mình → `claimed_via='created'`, `savePayoutAccount` ok ngay, không có event `member_new_device` |
 | I-38 | **R12, máy lạ sau khi máy gốc bỏ tên:** máy B chọn Hùng → `NEW_DEVICE_COOLDOWN`; máy gốc quay lại (xác nhận) → sửa được ngay, B vẫn bị khóa |
 | I-39 | **R12, tên thứ hai:** máy gõ tên thứ hai → `savePayoutAccount` ok ngay, `isOriginDevice=false`; đổi rồi chọn lại tên thứ hai → `NEW_DEVICE_COOLDOWN`; chọn lại tên đầu → ok |
+| I-40 | **Phân loại (R16):** lưu, đổi, bỏ → view và lịch sử đúng; `STALE` trả `current.category`; giá trị lạ → `VALIDATION` |
+| I-41 | **Tương thích ngược:** gọi `app_create_expense` / `app_update_expense` không có `p_category` vẫn chạy; mỗi hàm chỉ có một chữ ký |
+| I-42 | **Ghim (R17):** thành viên thường lưu, sửa một ô không đè ô kia, xóa; không đổi gì → không thêm event; payload không có nội dung; quá dài / link không `https` → `VALIDATION`, DB không đổi |
+| I-43 | **IDOR ghim:** thành viên kèo khác qua action và gọi thẳng `app_update_trip_pin` → `NOT_MEMBER`, DB không đổi |
 | I-29 | **Quyền hàm SQL:** liệt kê mọi hàm schema `public` (`pg_proc`), gọi `rpc` bằng anon key → tất cả bị từ chối; `has_function_privilege('anon'/'authenticated', f, 'execute')` = false; `service_role` = true |
 | I-15 | Ca P11 đầy đủ qua action: tạo 3 khoản (Bia chia 6) → Mai `markSent` → Tuấn `updateExpense` (chia 5) → `getTripView` của Mai có `unseenChanges` đúng số và dòng hoàn lại 100.000 → `markChangesSeen` → banner mất |
 | I-16 | **R12a:** máy B `claimMember` vào Hùng (đã xác nhận máy mới) → `savePayoutAccount` và `deletePayoutAccount` → `FORBIDDEN` `NEW_DEVICE_COOLDOWN` đúng câu PRD, `payout_accounts` không đổi. Giả lập 24 giờ sau (đặt `member_devices.created_at` lùi 24h) → được. Máy A (`created`) → được ngay |
@@ -154,6 +158,7 @@ Vai: **N** = người ngoài (không cookie, **và** cookie của thành viên k
 | `updateTrip` | `NOT_MEMBER` | `FORBIDDEN` (thành viên thường); `TRIP_CLOSED` (người tạo, kèo đã chốt) | ok (người tạo, đang vote) |
 | `closeTrip` | `NOT_MEMBER` | `FORBIDDEN` | ok (người tạo) |
 | `reopenVoting` | `NOT_MEMBER` | `FORBIDDEN` | ok (người tạo, kèo đã chốt) |
+| `updateTripPin` | `NOT_MEMBER` | — (mọi thành viên được) | ok (thành viên thường) |
 | `claimMember` | ok với tên chưa có máy; `NAME_IN_USE_ELSEWHERE` với tên đã có máy khi chưa xác nhận | — | ok (đã xác nhận) |
 | `joinAsNewMember` | ok; `NAME_TAKEN` khi trùng | — | ok |
 | `releaseClaim` | `NOT_MEMBER` | — | ok |

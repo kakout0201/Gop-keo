@@ -74,7 +74,8 @@ bucket + ":" + ip)`. Kiểm **trước** khi ghi bất cứ gì khác. Không ba
 ```ts
 type TripView = {
   trip: { slug: string; title: string; status: "voting" | "closed"; createdAt: string;
-          closed?: { dateOptionId: string; placeOptionId: string | null; closedAt: string } };
+          closed?: { dateOptionId: string; placeOptionId: string | null; closedAt: string };
+          pinnedNote: string | null; photoAlbumUrl: string | null };   // v1.2 (R17)
   viewer: { memberId: string | null; isCreator: boolean;
             isOriginDevice: boolean };  // tên đang dùng là tên đầu tiên máy này tạo trong kèo (R12)
   moneyVersion: number;            // trips.money_version, gửi kèm markSent/markReceived (kiến trúc D10)
@@ -88,6 +89,7 @@ type TripView = {
                   voterIds: string[]; leading: boolean }[];
   voteSummary: { votedCount: number; memberCount: number; notVotedIds: string[] };
   expenses: { id: string; title: string; amountVnd: number; payerId: string; version: number;
+              category: "food" | "stay" | "transport" | "fun" | null;   // v1.2 (R16)
               shares: { memberId: string; amountVnd: number }[]; excludedIds: string[];
               edited: boolean; canEdit: boolean; createdAt: string }[];
   totals: { expenseCount: number; expenseSumVnd: number };
@@ -204,6 +206,14 @@ z.object({ slug: Slug, dateOptionId: Id, placeOptionId: Id.nullable() })
 z.object({ slug: Slug }) → { ok: true }
 ```
 
+**`updateTripPin`** — US-29 (R17, v1.2) · mọi thành viên · mọi trạng thái kèo
+```ts
+z.object({ slug: Slug, pinnedNote: PinnedNote.optional(), photoAlbumUrl: PhotoAlbumUrl.optional() }) → { ok: true }
+// PinnedNote: giữ xuống dòng, ≤ 500; PhotoAlbumUrl: https://, ≤ 500; trống → null (xóa)
+```
+Ô không gửi thì giữ giá trị hiện tại (`p_set_note` / `p_set_album` = false, hàm SQL quyết định sau khi khóa). Lỗi: `NOT_MEMBER`, `VALIDATION`. Event `trip_pin_updated` (payload `{note, album}` là
+phần nào vừa đổi, không có nội dung); lưu mà không đổi gì thì không ghi event.
+
 ### 3.2 Thành viên — `lib/actions/members.ts`
 
 **`claimMember`** (tạo cookie) — US-04, US-20 [Q5]
@@ -262,7 +272,8 @@ ExpenseInput → { expenseId: string }
 ```
 Lỗi: `NOT_MEMBER`, `LIMIT_REACHED` (200 khoản), `VALIDATION` khi số riêng không khớp số tiền (R3a, kiểm sau quyền,
 `message` là câu R3a, `details.fieldErrors.fixedShares`). Phần chia tính bằng `splitWithFixed`; `p_shares` của hàm
-SQL thêm khóa `fixed` (chữ ký hàm không đổi). Event `expense_created` (payload.after; mỗi share có `fixed`).
+SQL thêm khóa `fixed` (v1.1 không đổi chữ ký hàm). v1.2 (R16): `ExpenseInput` có thêm
+`category: z.enum(["food","stay","transport","fun"]).nullable().default(null)` → tham số `p_category text default null`. Event `expense_created` (payload.after; mỗi share có `fixed`).
 
 **`updateExpense`** — US-11 · người ghi / người trả / người tạo kèo [Q3]
 ```ts
@@ -271,7 +282,7 @@ ExpenseInput.extend({ expenseId: Id, expectedVersion: z.number().int().min(1) })
 ```
 Lỗi: `FORBIDDEN`, `STALE` (version khác → `details.current` là khoản chi hiện tại, có `fixedShares` từ v1.1), `VALIDATION`
 như `createExpense`. Thay toàn bộ
-`expense_shares`, `version + 1`. Event `expense_updated` (payload.before/after: title, amount, payer, shares).
+`expense_shares`, `version + 1`. Event `expense_updated` (payload.before/after: title, amount, payer, category, shares).
 
 **`deleteExpense`** — US-11 · như trên
 ```ts

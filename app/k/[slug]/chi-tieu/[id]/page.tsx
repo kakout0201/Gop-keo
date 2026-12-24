@@ -3,6 +3,7 @@ import { ExpenseForm } from "@/components/ExpenseForm";
 import { ExpenseHistory } from "@/components/ExpenseHistory";
 import { PushHeader } from "@/components/PushHeader";
 import { loadExpenseEvents } from "@/lib/db/expense-events";
+import { CATEGORY_LABEL } from "@/lib/domain/categories";
 import { formatVnd } from "@/lib/domain/money";
 import { Id } from "@/lib/schemas";
 import { expenseLine } from "@/lib/view/expense-text";
@@ -41,6 +42,7 @@ export default async function EditExpensePage({ params }: PageProps<"/k/[slug]/c
             title: expense.title,
             amountVnd: expense.amountVnd,
             payerId: expense.payerId,
+            category: expense.category,
             splitMemberIds: expense.shares.map((s) => s.memberId),
             fixedShares: expense.shares
               .filter((s) => s.fixed)
@@ -56,7 +58,10 @@ export default async function EditExpensePage({ params }: PageProps<"/k/[slug]/c
               {formatVnd(expense.amountVnd)}
             </span>
           </p>
-          <p className="text-caption text-text-muted">{expenseLine(expense, nameOf)}</p>
+          <p className="text-caption text-text-muted">
+            {expense.category ? `${CATEGORY_LABEL[expense.category]} · ` : ""}
+            {expenseLine(expense, nameOf)}
+          </p>
           <p className="text-caption text-text-muted">
             Chỉ người ghi, người trả hoặc người tạo kèo mới sửa được khoản này.
           </p>

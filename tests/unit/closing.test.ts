@@ -126,6 +126,8 @@ describe("pinnedSummary (AC-06.2: ngày, chỗ, ai đi = mọi thành viên)", (
         title: "Vũng Tàu 2N1Đ",
         status: "closed",
         createdAt: "",
+        pinnedNote: null,
+        photoAlbumUrl: null,
         closed: { dateOptionId: "d2", placeOptionId: "p1", closedAt: "2026-11-01T00:00:00Z" },
       },
     });
@@ -144,6 +146,8 @@ describe("pinnedSummary (AC-06.2: ngày, chỗ, ai đi = mọi thành viên)", (
         title: "x",
         status: "closed",
         createdAt: "",
+        pinnedNote: null,
+        photoAlbumUrl: null,
         closed: { dateOptionId: "d1", placeOptionId: null, closedAt: "2026-11-01T00:00:00Z" },
       },
     });

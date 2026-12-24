@@ -16,7 +16,13 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 - **PR 2** `feat/ux-polish-and-cleanup` (không đổi DB): vote không toast + gộp chạm 250ms, 3 mẫu tin mời, chip "Ai đã trả?",
   câu chữ và placeholder, dọn export thừa. PR #23 đã merge, production `2e833ce` smoke 4/4.
 - **Thao tác 1 giây & chống lỡ tay** `feat/fast-inputs-and-bank-picker` (không đổi DB): chip + ô tìm ngân hàng, gợi ý số tiền,
-  giữ link và tin mời đã sửa ở S2, Toast dưới tiêu đề. Chờ Antigravity test và chủ dự án duyệt merge.
+  giữ link và tin mời đã sửa ở S2, Toast dưới tiêu đề. PR #24 đã merge, production `39a01fa` smoke 4/4.
+
+### v1.2 — Gắn kết chuyến đi & Thẻ Kỷ niệm (2026-12-24)
+- **PR 1** `feat/categories-and-trip-pin`: phân loại khoản chi (R16), ghim ghi chú và album ảnh ở S6 (R17, US-29). Có migration
+  `20261224045941_categories_and_trip_pin.sql`: chủ dự án phải `db push` **trước khi merge**; bản code cũ vẫn chạy trong lúc chờ.
+- **PR 2** `feat/social-recap-and-qr-layout` (không đổi DB): hai kiểu ảnh tổng kết "Chốt sổ" / "Kỷ niệm", hàng nút ảnh QR. Làm sau
+  khi PR 1 đã merge.
 
 ### v1.1 — Đợt 2 (2026-12-23)
 - Đã merge và lên production: #15, #19 (CI e2e), #18 (ảnh tổng kết), #17 (tạo kèo với nhóm này). Smoke 4/4.

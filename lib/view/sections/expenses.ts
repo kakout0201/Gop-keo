@@ -1,4 +1,5 @@
 import { computeBalances } from "@/lib/domain/balances";
+import { toCategory } from "@/lib/domain/categories";
 import { buildChangesBanner, type ExpenseEvent, type ExpenseSnapshot } from "@/lib/domain/changes";
 import { can } from "@/lib/domain/permissions";
 import { planTransfers } from "@/lib/domain/transfers";
@@ -32,6 +33,7 @@ export function applyExpenses(view: TripView, bundle: TripBundle, ctx: ViewConte
       title: expense.title,
       amountVnd: expense.amountVnd,
       payerId: expense.payerId,
+      category: toCategory(row.category),
       version: row.version,
       shares: expense.shares,
       excludedIds: bundle.members.filter((m) => !inSplit.has(m.id)).map((m) => m.id),
@@ -95,7 +97,7 @@ function toSnapshot(v: unknown): ExpenseSnapshot | null {
         isRecord(s) && typeof s.memberId === "string" && typeof s.amountVnd === "number",
     )
     .map((s) => ({ memberId: s.memberId, amountVnd: s.amountVnd, fixed: s.fixed === true }));
-  return { title, amountVnd, payerId, shares: parsed };
+  return { title, amountVnd, payerId, shares: parsed, category: toCategory(v.category) };
 }
 
 // Một dòng trip_events expense_* → sự kiện có ảnh chụp trước/sau; payload lạ → null.

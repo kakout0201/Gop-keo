@@ -67,6 +67,7 @@ thiết bị đó với một **thành viên** của kèo. Một thiết bị ch
 | US-22 | Là người nợ, tôi thấy app đã gộp các khoản thế nào: dòng "App đã gộp các khoản để cả nhóm chuyển ít lần nhất · Xem chi tiết" mở ra phần của tôi theo từng khoản chi và vì sao tôi chuyển cho người này. | S10 | Must |
 | US-23 | Là người được nợ, tài khoản nhận tiền của tôi không bị người khác đổi lén: máy mới chọn tên tôi phải đợi 24 giờ mới đổi được tài khoản, người nợ được cảnh báo khi tài khoản vừa đổi, và cả nhóm thấy mỗi lần lưu tài khoản. | S9, S10, hoạt động | Must |
 | US-20 | Là người mới mở link sau khi đã có chi tiêu, tôi bấm "Xem mình nợ bao nhiêu", chạm tên mình và thấy ngay số tiền + QR. | S6 (P18), S4 (P19) | Must |
+| US-29 | Là người trong kèo đã chốt, tôi ghim ghi chú (giờ tập trung, đồ cần mang) và link album ảnh để cả nhóm mở kèo là thấy. | S6 | Should |
 
 ### D. Không làm ở v1
 Giữ toàn bộ "Không làm" của brief (không app cài đặt, không đăng ký/OTP, không giữ tiền hay đối soát
@@ -241,6 +242,7 @@ Vì ai cũng chọn được tên người khác (Q5), kẻ xấu có thể ch�
 | Vote | Người đã chọn tên, khi kèo chưa chốt |
 | Sửa kèo, chốt, mở lại vote | Người tạo kèo (thành viên số 1, trên mọi máy đã chọn tên này) |
 | Thêm khoản chi | Người đã chọn tên |
+| Thêm / sửa / xóa ghi chú và link album ảnh (R17) | Người đã chọn tên |
 | Sửa / xóa khoản chi | Người ghi khoản đó, người trả khoản đó, hoặc người tạo kèo |
 | Nhập / xóa tài khoản nhận tiền | Chính người đó, trừ máy mới chưa đủ 24 giờ (R12) |
 | Xem số TK | Người đã chọn tên **[Q4]** |
@@ -305,6 +307,19 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
   tên người cũng bị che thành "…". Chữ ngoài font (emoji) bị bỏ, không gọi dịch vụ ngoài.
 - S10 (mã QR) và ảnh tổng kết: máy hỗ trợ chia sẻ tệp thì có thêm nút "Gửi ảnh"; "Lưu ảnh" và chạm giữ giữ nguyên. Người
   dùng đóng bảng chia sẻ thì không báo gì; chia sẻ lỗi thì tự lưu ảnh.
+
+### R16. Phân loại khoản chi (v1.2)
+- S7 có 4 chip **không bắt buộc**: Ăn uống, Chỗ ở, Đi lại, Vui chơi. Chọn tối đa một; chạm lại chip đang chọn là bỏ chọn.
+  Không chọn thì lưu như trước. Phân loại không ảnh hưởng cách chia tiền hay số dư.
+- S8 hiện nhãn nhỏ cạnh tên khoản khi có phân loại. Đổi phân loại thì "Lịch sử" có dòng "Phân loại: Ăn uống → Đi lại".
+
+### R17. Ghim ghi chú và album ảnh (v1.2, US-29)
+- S6 (kèo đã chốt): ghi chú (tối đa 500 ký tự, giữ xuống dòng) và nút "Album ảnh cả nhóm ({tên miền})" mở tab mới. Link chỉ
+  nhận `https://`, tối đa 500 ký tự. Để trống rồi lưu là xóa.
+- **Mọi người đã chọn tên** đều thêm, sửa, xóa được. Mỗi lần đổi có dòng hoạt động "Linh cập nhật ghi chú"; hoạt động không
+  chép nội dung ghi chú hay link. Ai có link kèo cũng xem được.
+- Hai người sửa hai ô khác nhau thì không đè nhau. Cùng sửa một ô thì lần lưu sau thắng.
+- Mở lại vote thì ghi chú và link ẩn đi (không gửi xuống máy), chốt lại thì hiện lại.
 
 ## 5. Màn hình và trạng thái
 Bố cục, câu chữ, màu theo prototype ([design/screens/README.md](design/screens/README.md)). Trạng thái

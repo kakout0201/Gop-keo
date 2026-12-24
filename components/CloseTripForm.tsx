@@ -52,7 +52,8 @@ export function CloseTripForm({
         setError(result.error.message);
         return;
       }
-      router.push(`/k/${slug}?da-chot=1`);
+      // replace: Back về màn chốt đã hết tác dụng thì Next nhớ lần chuyển hướng đó, mở lại vote xong không vào S5 được nữa.
+      router.replace(`/k/${slug}?da-chot=1`);
     });
 
   return (

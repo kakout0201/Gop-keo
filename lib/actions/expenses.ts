@@ -6,6 +6,7 @@ import { fail, ok, type ActionResult } from "@/lib/actions/result";
 import { loadTripContext, runAction, type TripContext } from "@/lib/actions/context";
 import { db } from "@/lib/db/client";
 import { callRpc } from "@/lib/db/rpc";
+import { CATEGORIES } from "@/lib/domain/categories";
 import { can } from "@/lib/domain/permissions";
 import { splitWithFixed } from "@/lib/domain/split";
 import { ExpenseTitle, Id, Slug, Vnd } from "@/lib/schemas";
@@ -33,6 +34,7 @@ const ExpenseFields = {
     )
     .max(20)
     .default([]),
+  category: z.enum(CATEGORIES).nullable().default(null), // R16: không bắt buộc
 };
 // Số riêng chỉ cho người được chia, mỗi người một số.
 const fixedInSplit = (d: { splitMemberIds: string[]; fixedShares: { memberId: string }[] }) => {
@@ -151,6 +153,7 @@ export async function createExpense(input: unknown): Promise<ActionResult<{ expe
       p_amount_vnd: data.amountVnd,
       p_payer_id: data.payerId,
       p_shares: shares,
+      p_category: data.category,
     });
     if (!result.ok) return rpcFail(result);
     revalidatePath(`/k/${data.slug}`, "layout");
@@ -185,6 +188,7 @@ export async function updateExpense(
       p_amount_vnd: data.amountVnd,
       p_payer_id: data.payerId,
       p_shares: shares,
+      p_category: data.category,
     });
     if (!result.ok) return rpcFail(result);
     revalidatePath(`/k/${data.slug}`, "layout");

@@ -90,6 +90,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 ### US-07 Mở lại vote [Q7]
 - **AC-07.1** Given kèo đã chốt, When người tạo bấm "Mở lại vote" và xác nhận, Then thẻ ghim mất, phiếu cũ
   còn nguyên, mọi người vote tiếp được; chi tiêu không đổi.
+- **AC-07.2** Given vừa chốt kèo, When bấm Back của trình duyệt, Then không về màn chốt; mở lại vote rồi vẫn chốt được lần nữa.
 
 ### US-08 Sửa kèo
 - **AC-08.1** Given kèo chưa chốt, When người tạo bỏ lựa chọn "28–29/11", Then lựa chọn và phiếu của nó mất;
@@ -115,6 +116,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   Then không lưu được, báo câu R3a ở ô "Chia cho ai?".
 - **AC-09.8 [R3a]** Given khoản có số riêng, When mở sửa, Then ô số riêng hiện sẵn; bỏ số riêng rồi lưu → lịch sử có
   "Số riêng của Tuấn: 200.000 ₫ → không có".
+- **AC-09.10 [R16, v1.2]** S7 có 4 chip "Phân loại (không bắt buộc)"; chọn được một, chạm lại là bỏ chọn; không chọn vẫn lưu
+  được. Khoản có phân loại thì S8 hiện nhãn cạnh tên khoản.
 
 ### US-10 Bảng chi tiêu
 - **AC-10.1** Given 3 khoản dữ liệu mẫu, Then S8 hiện "Chi tiêu · 3 khoản · 5.850.000 ₫", từng khoản
@@ -133,6 +136,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-11.3** When Mai bấm "Đã hiểu", Then banner mất trên mọi máy của Mai và chấm đỏ tab Chi tiêu tắt.
 - **AC-11.4** Given khoản Bia đã sửa, Then dòng khoản có nhãn "Đã sửa" và "Lịch sử" hiện từng lần sửa
   (ai, giờ, trước → sau).
+- **AC-11.9 [R16]** When đổi phân loại khoản Bia, Then "Lịch sử" có dòng "Phân loại: Ăn uống → Đi lại".
 - **AC-11.5** Given máy A và B cùng mở form sửa Bia, When A lưu trước rồi B lưu, Then B nhận "Số liệu vừa thay
   đổi. Mình đã tải số mới." và form của B hiện số của A.
 - **AC-11.7** Given Khoa đã bấm "Đã hiểu", When Linh thêm khoản "Cà phê" 140.000 ₫ chia 7 lúc 20:05, Then Khoa mở tab Chi
@@ -291,6 +295,14 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   người rủ, trạng thái; không có số tiền, số TK, tên khoản chi, tên chỗ. Slug không tồn tại → ảnh 404.
 - **AC-28.2** Given máy chia sẻ được tệp, Then có nút "Gửi ảnh" gửi đúng PNG; đóng bảng chia sẻ thì không có câu lỗi và không
   tự tải ảnh. Máy không hỗ trợ thì không có nút, "Lưu ảnh" như cũ.
+
+### US-29 Ghim ghi chú và album ảnh [R17, v1.2]
+- **AC-29.1** Given kèo đã chốt và tôi đã chọn tên, Then thẻ ghim S6 có nút "+ Ghi chú / Link ảnh"; đã có nội dung thì nút là
+  "Sửa ghi chú / ảnh". Chưa chọn tên thì chỉ xem, không có nút.
+- **AC-29.2** When lưu ghi chú nhiều dòng và link, Then ghi chú giữ xuống dòng, chuỗi dài không làm tràn ngang ở 360px; nút
+  "Album ảnh cả nhóm (photos.app.goo.gl)" mở tab mới (`noopener noreferrer nofollow`).
+- **AC-29.3** Given link không bắt đầu bằng `https://`, Then báo "Link ảnh cần bắt đầu bằng https://" và không lưu.
+- **AC-29.4** When để trống rồi lưu, Then phần đó mất khỏi thẻ. Mỗi lần đổi có dòng hoạt động, không chép nội dung.
 
 ## D. Chung (mọi màn)
 - **AC-G.1** Chấm đỏ không bao giờ hiện trên tab đang mở (E3).

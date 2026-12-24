@@ -1,3 +1,4 @@
+import { CATEGORY_LABEL, type Category } from "@/lib/domain/categories";
 import type { ExpenseChangesBanner, ExpenseSnapshot } from "@/lib/domain/changes";
 import { formatVnd } from "@/lib/domain/money";
 import { formatTime } from "@/lib/domain/text";
@@ -88,6 +89,10 @@ export function historyChanges(
   if (before.title !== after.title) changes.push(`Tên: ${before.title} → ${after.title}`);
   if (before.amountVnd !== after.amountVnd) {
     changes.push(`Số tiền: ${formatVnd(before.amountVnd)} → ${formatVnd(after.amountVnd)}`);
+  }
+  const label = (c: Category | null | undefined) => (c ? CATEGORY_LABEL[c] : "không có");
+  if ((before.category ?? null) !== (after.category ?? null)) {
+    changes.push(`Phân loại: ${label(before.category)} → ${label(after.category)}`);
   }
   if (before.payerId !== after.payerId) {
     changes.push(`Người trả: ${nameOf(before.payerId)} → ${nameOf(after.payerId)}`);

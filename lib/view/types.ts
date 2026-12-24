@@ -1,3 +1,4 @@
+import type { Category } from "@/lib/domain/categories";
 import type { ExpenseChangesBanner } from "@/lib/domain/changes";
 import type { MyBreakdown, Progress, TransferLine } from "@/lib/domain/types";
 import type { RecentWarning } from "@/lib/domain/warnings";
@@ -21,6 +22,8 @@ export type TripView = {
     status: "voting" | "closed";
     createdAt: string;
     closed?: { dateOptionId: string; placeOptionId: string | null; closedAt: string };
+    pinnedNote: string | null;
+    photoAlbumUrl: string | null;
   };
   // suggestedName (slice 08): máy chưa chọn tên ở kèo này → tên máy đã dùng ở kèo khác, để điền sẵn ô "Tên của bạn".
   // isOriginDevice: tên đang dùng là tên đầu tiên máy này tạo trong kèo → "đổi" rồi chọn lại không bị khóa 24 giờ (R12).
@@ -64,6 +67,7 @@ export type TripView = {
     title: string;
     amountVnd: number;
     payerId: string;
+    category: Category | null;
     version: number;
     shares: { memberId: string; amountVnd: number; fixed?: boolean }[];
     excludedIds: string[];

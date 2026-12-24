@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CATEGORY_LABEL } from "@/lib/domain/categories";
 import { formatVnd } from "@/lib/domain/money";
 import { expenseLine } from "@/lib/view/expense-text";
 import type { TripView } from "@/lib/view/types";
@@ -19,6 +20,11 @@ export function ExpenseRow({
       <div className="flex items-start justify-between gap-3">
         <span className="flex flex-wrap items-center gap-2">
           <span className="font-extrabold">{expense.title}</span>
+          {expense.category ? (
+            <span className="rounded-full bg-primary-soft px-2 text-caption font-bold text-primary-text">
+              {CATEGORY_LABEL[expense.category]}
+            </span>
+          ) : null}
           {expense.edited ? (
             <span className="rounded-full bg-surface-muted px-2 text-caption font-bold text-text-muted-strong">
               Đã sửa

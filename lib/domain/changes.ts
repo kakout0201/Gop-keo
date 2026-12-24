@@ -1,3 +1,4 @@
+import type { Category } from "./categories";
 import { formatVnd } from "./money";
 import type { MemberId, Payment, Share, TransferLine } from "./types";
 
@@ -9,6 +10,7 @@ export type ExpenseSnapshot = {
   amountVnd: number;
   payerId: MemberId;
   shares: Share[];
+  category?: Category | null;
 };
 
 export type ExpenseEvent = {

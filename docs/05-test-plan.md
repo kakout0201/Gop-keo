@@ -128,6 +128,7 @@ Mỗi test tạo kèo riêng (slug ngẫu nhiên), không phụ thuộc thứ t�
 | I-41 | **Tương thích ngược:** gọi `app_create_expense` / `app_update_expense` không có `p_category` vẫn chạy; mỗi hàm chỉ có một chữ ký |
 | I-42 | **Ghim (R17):** thành viên thường lưu, sửa một ô không đè ô kia, xóa; không đổi gì → không thêm event; payload không có nội dung; quá dài / link không `https` → `VALIDATION`, DB không đổi |
 | I-43 | **IDOR ghim:** thành viên kèo khác qua action và gọi thẳng `app_update_trip_pin` → `NOT_MEMBER`, DB không đổi |
+| I-44 | **Sự kiện dồn dập:** 250 lần sửa link album sau một khoản chi mới → banner khoản chi chưa đọc vẫn còn, "{Tên} ghim" vẫn đúng người lưu ghi chú gần nhất, danh sách hoạt động vẫn 30 dòng |
 | I-29 | **Quyền hàm SQL:** liệt kê mọi hàm schema `public` (`pg_proc`), gọi `rpc` bằng anon key → tất cả bị từ chối; `has_function_privilege('anon'/'authenticated', f, 'execute')` = false; `service_role` = true |
 | I-15 | Ca P11 đầy đủ qua action: tạo 3 khoản (Bia chia 6) → Mai `markSent` → Tuấn `updateExpense` (chia 5) → `getTripView` của Mai có `unseenChanges` đúng số và dòng hoàn lại 100.000 → `markChangesSeen` → banner mất |
 | I-16 | **R12a:** máy B `claimMember` vào Hùng (đã xác nhận máy mới) → `savePayoutAccount` và `deletePayoutAccount` → `FORBIDDEN` `NEW_DEVICE_COOLDOWN` đúng câu PRD, `payout_accounts` không đổi. Giả lập 24 giờ sau (đặt `member_devices.created_at` lùi 24h) → được. Máy A (`created`) → được ngay |

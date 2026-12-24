@@ -99,7 +99,7 @@ export type TripBundle = {
   shares: ShareRow[];
   payments: PaymentRow[];
   payoutAccounts: PayoutAccountRow[];
-  events: EventRow[];
+  events: EventRow[]; // mới trước: 200 sự kiện gần nhất, 200 sự kiện khoản chi gần nhất, lần ghim ghi chú cuối
   reads: { member_id: string; expense_events_seen_id: number }[];
 };
 
@@ -122,6 +122,13 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
     if (order) query = query.order(order[0], { ascending: order[1] });
     return query.returns<T[]>();
   };
+
+  const events = () =>
+    client
+      .from("trip_events")
+      .select("id, kind, actor_member_id, expense_id, payload, created_at")
+      .eq("trip_id", trip.id)
+      .order("id", { ascending: false });
 
   const results = await Promise.all([
     byTrip<MemberRow>("members", "id, display_name, join_order, created_at, created_by_device_id", [
@@ -161,12 +168,13 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
       "payout_accounts",
       "member_id, bank_bin, account_number, account_name, updated_at, changed_at, saved_from_claimed_device",
     ),
-    client
-      .from("trip_events")
-      .select("id, kind, actor_member_id, expense_id, payload, created_at")
-      .eq("trip_id", trip.id)
-      .order("id", { ascending: false })
-      .limit(EVENT_LIMIT)
+    events().limit(EVENT_LIMIT).returns<EventRow[]>(),
+    // Đọc riêng để sự kiện khác (sửa ghim, trả tiền…) không đẩy khoản chi khỏi banner R10, và ghi chú luôn có tên người ghim.
+    events().like("kind", "expense_%").limit(EVENT_LIMIT).returns<EventRow[]>(),
+    events()
+      .eq("kind", "trip_pin_updated")
+      .eq("payload->>note", "true")
+      .limit(1)
       .returns<EventRow[]>(),
     byTrip<{ member_id: string; expense_events_seen_id: number }>(
       "member_reads",
@@ -185,7 +193,9 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
     shares,
     payments,
     payoutAccounts,
-    events,
+    recentEvents,
+    expenseEvents,
+    notePins,
     reads,
   ] = results.map((r) => r.data ?? []);
 
@@ -209,7 +219,16 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
     shares: (shares as ShareRow[]).filter((s) => liveExpenseIds.has(s.expense_id)),
     payments: payments as PaymentRow[],
     payoutAccounts: payoutAccounts as PayoutAccountRow[],
-    events: events as EventRow[],
+    events: mergeEvents(
+      recentEvents as EventRow[],
+      expenseEvents as EventRow[],
+      notePins as EventRow[],
+    ),
     reads: reads as { member_id: string; expense_events_seen_id: number }[],
   };
+}
+
+function mergeEvents(...lists: EventRow[][]): EventRow[] {
+  const byId = new Map(lists.flat().map((e) => [e.id, e]));
+  return [...byId.values()].sort((a, b) => b.id - a.id);
 }

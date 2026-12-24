@@ -41,6 +41,17 @@ export async function expectNoSeriousA11y(page: Page, ready: Locator) {
   ).toEqual([]);
 }
 
+// Nhãn ngắn cạnh nội dung dài không được gãy giữa chữ (body có overflow-wrap: anywhere).
+export async function expectOneLine(label: Locator) {
+  await expect(label).toBeVisible();
+  const tops = await label.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return [...range.getClientRects()].map((r) => Math.round(r.top));
+  });
+  expect(new Set(tops).size, `số dòng của "${await label.innerText()}"`).toBe(1);
+}
+
 // Giả lập bảng chia sẻ của máy (Chromium không có): ghi lại tệp được gửi; rồi ném lỗi errorName
 // (AbortError = người dùng đóng bảng).
 export async function fakeShareSheet(page: Page, errorName: string) {

@@ -9,7 +9,7 @@ export function PinnedSummary({ view }: { view: TripView }) {
   const pinned = pinnedSummary(view);
   if (!pinned) return null;
   const goers = view.members.filter((m) => pinned.memberIds.includes(m.id));
-  const { slug, pinnedNote, photoAlbumUrl } = view.trip;
+  const { slug, pinnedNote, pinnedNoteBy, photoAlbumUrl } = view.trip;
   return (
     <section
       aria-label="Kèo đã chốt"
@@ -40,12 +40,15 @@ export function PinnedSummary({ view }: { view: TripView }) {
       ) : null}
       <div className="flex items-center gap-2">
         <AvatarStack members={goers} size={30} />
-        <span className="text-caption text-text-muted">{goers.length} người đi</span>
+        <span className="shrink-0 text-caption text-text-muted">{goers.length} người đi</span>
       </div>
       {pinnedNote ? (
-        <p className="rounded-input bg-surface-muted px-3 py-2 [overflow-wrap:anywhere] whitespace-pre-line">
-          {pinnedNote}
-        </p>
+        <div className="flex flex-col gap-1 rounded-input bg-surface-muted px-3 py-2 [overflow-wrap:anywhere]">
+          {pinnedNoteBy ? (
+            <p className="text-caption text-text-muted-strong">{pinnedNoteBy} ghim</p>
+          ) : null}
+          <p className="whitespace-pre-line">{pinnedNote}</p>
+        </div>
       ) : null}
       {photoAlbumUrl ? (
         <a

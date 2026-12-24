@@ -97,7 +97,7 @@ export function ReceivableList({
         <button
           type="button"
           onClick={() => setConfirm({ type: "undo", row: r })}
-          className="min-h-11 font-extrabold text-primary-text underline"
+          className="min-h-11 shrink-0 font-extrabold text-primary-text underline"
         >
           Hoàn tác
         </button>
@@ -180,7 +180,7 @@ export function ReceivableList({
                       {formatVnd(r.paidVnd)}
                     </span>
                   </span>
-                  <span className="rounded-full border border-border px-2.5 py-0.5 text-caption font-extrabold">
+                  <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-caption font-extrabold">
                     ✓ {r.last?.method === "received" ? "Đã nhận" : "Đã chuyển"}
                   </span>
                 </div>

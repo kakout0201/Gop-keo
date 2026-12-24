@@ -13,6 +13,13 @@ describe("maskMoney", () => {
       "0000 1111 2222",
       "000011112222",
       "870.000đ",
+      "2tr5",
+      "0000.1111.2222",
+      "0000-1111-2222",
+      "0000 111 222",
+      "000 11 22 33 44",
+      "https://zalo.me/g/abc",
+      "gopkeo.vercel.app/k/abc",
     ])
       expect(maskMoney(`Homestay ${s} Hùng`), s).toBe("Homestay … Hùng");
   });
@@ -24,6 +31,9 @@ describe("maskMoney", () => {
       "Hội 12A3 họp lớp",
       "20 trai tráng",
       "Tết 14.8.2026",
+      "Đà Lạt 14/12 - 15/12/2026",
+      "Hội 2k3 đi biển",
+      "Hà Nội 24-12-2026",
     ])
       expect(maskMoney(s)).toBe(s);
   });

@@ -7,7 +7,11 @@ export function ErrorBanner({ message, onRetry }: { message: string; onRetry?: (
     >
       <span className="flex-1">{message}</span>
       {onRetry ? (
-        <button type="button" onClick={onRetry} className="min-h-11 font-extrabold underline">
+        <button
+          type="button"
+          onClick={onRetry}
+          className="min-h-11 shrink-0 font-extrabold underline"
+        >
           Thử lại
         </button>
       ) : null}

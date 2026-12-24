@@ -41,12 +41,13 @@ export function MemberAvatar({
   );
 }
 
+// Nhóm đông thì xuống hàng, không gộp "+N": ở S3 avatar là chỗ duy nhất cho biết ai đã vote.
 export function AvatarStack({ members, size = 28 }: { members: AvatarMember[]; size?: number }) {
   if (members.length === 0) return null;
   return (
-    <span className="flex items-center">
+    <span className="flex flex-wrap items-center gap-y-1 pl-1.5">
       {members.map((m, i) => (
-        <span key={`${m.name}-${i}`} className={i === 0 ? "" : "-ml-1.5"}>
+        <span key={`${m.name}-${i}`} className="-ml-1.5">
           <MemberAvatar member={m} size={size} />
         </span>
       ))}

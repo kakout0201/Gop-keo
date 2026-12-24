@@ -156,6 +156,36 @@ describe("Ghim ghi chú và album ảnh (R17)", () => {
     expect(events.t).not.toMatch(/CCCD|photos/);
   });
 
+  it("I-44 ghi tên người ghim ghi chú gần nhất; sự kiện khác dồn dập không đẩy mất banner hay tên người ghim", async () => {
+    const c = await crew();
+    const { slug, tripId } = c.trip;
+    await sql`update trips set status = 'closed', closed_at = now(),
+              closed_date_option_id = ${c.trip.dateOptionIds[0]} where id = ${tripId}`;
+    actAs(c, "Linh");
+    expect((await getTripView(slug))!.trip.pinnedNoteBy).toBeNull();
+    await updateTripPin({ slug, pinnedNote: "6h tập trung" });
+    actAs(c, "Hùng");
+    await updateTripPin({ slug, photoAlbumUrl: url }); // chỉ đổi link: người ghim ghi chú vẫn là Linh
+    expect(code(await createExpense(bia(c)))).toBe("ok");
+    await sql`
+      insert into trip_events (trip_id, kind, actor_member_id, payload)
+      select ${tripId}, 'trip_pin_updated', ${c.id["Hùng"]}, '{"note": false, "album": true}'::jsonb
+        from generate_series(1, 250)`;
+
+    actAs(c, "Linh");
+    const view = (await getTripView(slug))!;
+    expect(view.trip.pinnedNoteBy).toBe("Linh");
+    expect(view.me!.unseenChanges?.items[0]).toMatchObject({
+      kind: "created",
+      expenseTitle: "Bia",
+    });
+    expect(view.activity).toHaveLength(30);
+
+    actAs(c, "Hùng");
+    await updateTripPin({ slug, pinnedNote: "" });
+    expect((await getTripView(slug))!.trip.pinnedNoteBy).toBeNull();
+  });
+
   it("I-42 ô không gửi giữ giá trị trong DB lúc hàm SQL chạy, không dùng giá trị đọc trước đó", async () => {
     const c = await crew();
     const { slug, tripId } = c.trip;

@@ -75,7 +75,7 @@ bucket + ":" + ip)`. Kiểm **trước** khi ghi bất cứ gì khác. Không ba
 type TripView = {
   trip: { slug: string; title: string; status: "voting" | "closed"; createdAt: string;
           closed?: { dateOptionId: string; placeOptionId: string | null; closedAt: string };
-          pinnedNote: string | null; photoAlbumUrl: string | null };   // v1.2 (R17)
+          pinnedNote: string | null; pinnedNoteBy: string | null; photoAlbumUrl: string | null };   // v1.2 (R17)
   viewer: { memberId: string | null; isCreator: boolean;
             isOriginDevice: boolean };  // tên đang dùng là tên đầu tiên máy này tạo trong kèo (R12)
   moneyVersion: number;            // trips.money_version, gửi kèm markSent/markReceived (kiến trúc D10)

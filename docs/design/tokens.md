@@ -26,7 +26,7 @@ Nguồn: hướng A + chi tiết B, C ([decisions.md](decisions.md)). Áp dụng
 Avatar (nền / chữ), theo thứ tự vào kèo:
 Hùng #FFE2C2/#7A3A00 · Linh #FAD4E4/#7D1D4A · Tuấn #D3E5FF/#123E7C · Mai #DDF2D3/#235A14 ·
 Thảo #E8DAFF/#4A2382 · Nam #FFF0B3/#6A5200 · Khoa #CFF0EC/#0E5650.
-Chữ trên avatar: 1 ký tự, hoặc 2 ký tự nếu trùng chữ đầu ("Th"). Quá 7 người: chưa quyết (Bước 7).
+Chữ trên avatar: 1 ký tự, hoặc 2 ký tự nếu trùng chữ đầu ("Th"). Dãy avatar không đủ chỗ thì xuống hàng, không gộp "+N".
 
 ## Chữ: Nunito (Google Fonts, 400/600/700/800)
 | Vai trò | Cỡ / dòng | Độ đậm |

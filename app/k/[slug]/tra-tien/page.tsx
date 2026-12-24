@@ -158,7 +158,7 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
           </span>
           <Link
             href={`/k/${slug}/tra-tien/tai-khoan`}
-            className="flex min-h-11 items-center font-extrabold text-primary-text underline"
+            className="flex min-h-11 shrink-0 items-center font-extrabold text-primary-text underline"
           >
             Sửa
           </Link>

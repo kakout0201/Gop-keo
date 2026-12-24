@@ -19,9 +19,12 @@ async function closedTrip(page: Page): Promise<string> {
   return slug;
 }
 const noOverflow = async (page: Page) =>
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true,
-  );
+  expect(
+    await page.evaluate(
+      (w) => document.documentElement.scrollWidth <= w,
+      page.viewportSize()!.width,
+    ),
+  ).toBe(true);
 
 test.describe("@pin phân loại và ghim", () => {
   test("AC-29: thêm, sửa, xóa ghi chú và link ảnh ở S6; người chưa chọn tên chỉ xem", async ({
@@ -47,6 +50,7 @@ test.describe("@pin phân loại và ghim", () => {
 
     const note = card.getByText("6h tập trung 🚌");
     await expect(note).toBeVisible();
+    await expect(card.getByText("Hùng ghim", { exact: true })).toBeVisible(); // AC-29.5
     expect(await note.evaluate((el: HTMLElement) => el.innerText.split("\n").length)).toBe(2);
     const album = card.getByRole("link", { name: "Album ảnh cả nhóm (photos.app.goo.gl)" });
     await expect(album).toHaveAttribute("href", "https://photos.app.goo.gl/abc");

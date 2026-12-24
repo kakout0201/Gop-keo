@@ -89,6 +89,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   Biển Xanh · 7 người đi" ở đầu tab Kèo và không vote được nữa.
 - **AC-06.3** Given tôi không phải người tạo, Then không thấy nút "Chốt kèo"; gọi thẳng action → `FORBIDDEN`.
 - **AC-06.4** Given chỗ đã chốt có link, Then thẻ ghim S6 vẫn có "Xem chỗ ({tên miền})".
+- **AC-06.5** Thẻ ghim có "Còn 21 ngày" / "Ngày mai đi" / "Ngày 2/3"; đi xong thì không còn.
 
 ### US-07 Mở lại vote [Q7]
 - **AC-07.1** Given kèo đã chốt, When người tạo bấm "Mở lại vote" và xác nhận, Then thẻ ghim mất, phiếu cũ
@@ -322,6 +323,21 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-29.3** Given link không bắt đầu bằng `https://`, Then báo "Link ảnh cần bắt đầu bằng https://" và không lưu.
 - **AC-29.4** When để trống rồi lưu, Then phần đó mất khỏi thẻ. Mỗi lần đổi có dòng hoạt động, không chép nội dung.
 - **AC-29.5** Given Linh lưu ghi chú rồi Hùng chỉ đổi link album, Then trên ghi chú vẫn ghi "Linh ghim".
+
+### US-30 Lịch trình [R18, v1.3]
+- **AC-30.1** Đang vote: tab Lịch trình có "Chuẩn bị" và đủ "Ngày 1…n" theo lựa chọn dài nhất. Đã chốt: "Ngày 1 · T5 14/1".
+- **AC-30.2** Thiếu tên hoặc link không `https://` → báo tại ô, không lưu. Thêm 18:30 rồi 05:00 thì 05:00 đứng trên.
+- **AC-30.3** Mục "Chuẩn bị" không có ô giờ; giao cho Hùng thì hiện "Hùng lo"; tích xong thì mọi máy đều thấy.
+- **AC-30.4** Given Linh vừa sửa mục Hùng đang mở, When Hùng lưu, Then báo "Người khác vừa sửa mục này…", chữ Hùng gõ còn nguyên;
+  bấm lần nữa mới ghi đè.
+- **AC-30.5** Bấm "Lưu" dồn dập chỉ thêm một mục.
+- **AC-30.6** Xóa phải bấm hai lần; hoạt động ghi "Hùng xóa "Xe đón ở Quận 1" khỏi lịch trình". Chưa chọn tên thì chỉ xem.
+
+### US-31 Sửa tên [R1, v1.3]
+- **AC-31.1** Linhh sửa thành "Linh" → mọi nơi hiện tên mới, vẫn là người đó. Trùng tên người khác → "Trong kèo đã có người tên này…".
+
+### US-32 Kèo của bạn [R19, v1.3]
+- **AC-32.1** Máy mới: trang chủ không có mục này. Máy đã vào kèo: có tên kèo, trạng thái, chạm là mở kèo.
 
 ## D. Chung (mọi màn)
 - **AC-G.1** Chấm đỏ không bao giờ hiện trên tab đang mở (E3).

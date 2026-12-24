@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { nameKey } from "@/lib/domain/text";
 import { fail, ok, type ActionResult } from "@/lib/actions/result";
@@ -84,6 +84,30 @@ export async function joinAsNewMember(input: unknown): Promise<ActionResult<{ me
     }
     revalidatePath(`/k/${data.slug}`, "layout");
     return ok({ memberId: result.member_id });
+  });
+}
+
+// US-31 "sửa tên": chỉ đổi tên của chính mình; phiếu, khoản chi gắn theo id nên giữ nguyên.
+export async function renameMember(input: unknown): Promise<ActionResult<{ ok: true }>> {
+  const Input = z.object({ slug: Slug, displayName: MemberName });
+  return runAction("renameMember", Input, input, async (data) => {
+    const ctx = await loadTripContext(data.slug);
+    if (!ctx) return fail("TRIP_NOT_FOUND");
+    if (!ctx.deviceId || !ctx.memberId) return fail("NOT_MEMBER");
+    const result = await callRpc("app_rename_member", {
+      p_trip_id: ctx.trip.id,
+      p_device_id: ctx.deviceId,
+      p_display_name: data.displayName,
+      p_name_key: nameKey(data.displayName),
+    });
+    if (!result.ok) {
+      return result.code === "NAME_TAKEN"
+        ? fail("NAME_TAKEN", "Trong kèo đã có người tên này, bạn chọn tên khác nhé.")
+        : fail(result.code);
+    }
+    revalidatePath(`/k/${data.slug}`, "layout");
+    updateTag(`trip-meta:${data.slug}`); // tên người rủ trên thẻ xem trước link
+    return ok({ ok: true as const });
   });
 }
 

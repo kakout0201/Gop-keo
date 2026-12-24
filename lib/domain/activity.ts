@@ -18,7 +18,9 @@ export type ActivityEvent =
       payload: { fromId: MemberId; toId: MemberId; amountVnd: number; method: "sent" | "received" };
     }
   | { kind: "account_saved"; actorId: MemberId; payload: { bankName: string } }
-  | { kind: "account_deleted"; actorId: MemberId };
+  | { kind: "account_deleted"; actorId: MemberId }
+  | { kind: "member_renamed"; actorId: MemberId; payload: { from: string; to: string } }
+  | { kind: "plan_item_deleted"; actorId: MemberId; payload: { title: string } };
 
 export function activityText(event: ActivityEvent, nameOf: (id: MemberId) => string): string {
   const actor = nameOf(event.actorId);
@@ -40,6 +42,10 @@ export function activityText(event: ActivityEvent, nameOf: (id: MemberId) => str
       return `${actor} vào kèo`;
     case "member_new_device":
       return `${actor} vừa mở kèo trên một máy khác`;
+    case "member_renamed":
+      return `${event.payload.from} đổi tên thành ${event.payload.to}`;
+    case "plan_item_deleted":
+      return `${actor} xóa "${event.payload.title}" khỏi lịch trình`;
     case "expense_created":
       return `${actor} thêm khoản ${event.payload.title} ${formatVnd(event.payload.amountVnd)}`;
     case "expense_updated":

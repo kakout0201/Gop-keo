@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { releaseClaim } from "@/lib/actions/members";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { RenameButton } from "@/components/RenameButton";
 import { Toast } from "@/components/Toast";
 
 // Dòng "Bạn đang … với tên X · đổi" ở S3 và S6 (AC-04.10). Đã nhập tài khoản nhận tiền ở máy không phải máy gốc của tên
@@ -46,8 +47,9 @@ export function ViewerName({
 
   return (
     <>
-      <p className="text-caption text-text-muted">
+      <div className="text-caption text-text-muted">
         {label} <b className="text-text">{name}</b> ·{" "}
+        <RenameButton slug={slug} name={name} disabled={pending || disabled} /> ·{" "}
         <button
           type="button"
           className="underline disabled:no-underline"
@@ -56,7 +58,7 @@ export function ViewerName({
         >
           {pending ? "đang đổi…" : "đổi"}
         </button>
-      </p>
+      </div>
       <ConfirmDialog
         open={asking}
         title="Đổi sang tên khác?"

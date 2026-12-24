@@ -117,6 +117,10 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
 - (v1.2) `body` đã có `overflow-wrap: anywhere`: không thêm `break-words` (ghi đè, gây tràn lại); nhãn ngắn cạnh số tiền lớn thì
   thêm `whitespace-nowrap`.
 - (v1.2) Chữ người dùng gõ mà đưa ra ảnh/thẻ công khai phải qua `maskMoney` (tiền, số TK, SĐT, link).
+- (v1.3) iPhone trong Zalo không tải được tệp (`<a download>`, blob, data URL → "Không tìm thấy ứng dụng"): trên iOS chỉ dùng bảng chia sẻ.
+- (v1.3) `disabled={pending}` không chặn được chạm đúp (hai cú chạm trước lần render kế): form tạo mới phải có thêm `useRef` bận.
+- (v1.3) Ô tiền không được tự bỏ ký tự lạ ("2800k" → 2.800 ₫): đọc bằng `parseVndText`, không hiểu thì báo lỗi.
+- (v1.3) `localeCompare` xếp "~" trước chữ số: khóa "nằm cuối" của giờ dùng "99".
 
 ## Cộng tác với Antigravity
 - File bàn giao chung: `docs/HANDOFF.md` (đọc khi bắt đầu phiên làm việc sửa lỗi/nâng cấp cùng Antigravity).

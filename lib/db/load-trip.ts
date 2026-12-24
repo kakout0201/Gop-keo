@@ -87,6 +87,18 @@ export type EventRow = {
   created_at: string;
 };
 
+type PlanItemRow = {
+  id: string;
+  day_no: number;
+  start_time: string | null; // "HH:MM:SS"
+  title: string;
+  note: string | null;
+  url: string | null;
+  assignee_member_id: string | null;
+  done: boolean;
+  version: number;
+};
+
 export type TripBundle = {
   trip: TripRow;
   members: MemberRow[];
@@ -101,6 +113,7 @@ export type TripBundle = {
   payoutAccounts: PayoutAccountRow[];
   events: EventRow[]; // mới trước: 200 sự kiện gần nhất, 200 sự kiện khoản chi gần nhất, lần ghim ghi chú cuối
   reads: { member_id: string; expense_events_seen_id: number }[];
+  planItems: PlanItemRow[]; // theo thứ tự thêm vào
 };
 
 const EVENT_LIMIT = 200;
@@ -180,6 +193,11 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
       "member_reads",
       "member_id, expense_events_seen_id",
     ),
+    byTrip<PlanItemRow>(
+      "plan_items",
+      "id, day_no, start_time, title, note, url, assignee_member_id, done, version",
+      ["created_at", true],
+    ),
   ]);
   for (const result of results) if (result.error) throw result.error;
   const [
@@ -197,6 +215,7 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
     expenseEvents,
     notePins,
     reads,
+    planItems,
   ] = results.map((r) => r.data ?? []);
 
   // Bỏ phần chia của khoản đã xóa (expense_shares không có cột deleted_at).
@@ -225,6 +244,7 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
       notePins as EventRow[],
     ),
     reads: reads as { member_id: string; expense_events_seen_id: number }[],
+    planItems: planItems as PlanItemRow[],
   };
 }
 

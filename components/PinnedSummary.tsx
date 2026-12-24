@@ -30,7 +30,14 @@ export function PinnedSummary({ view }: { view: TripView }) {
         </svg>
         Đã chốt
       </span>
-      <p className="text-title font-extrabold">{pinned.dateLabel}</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <p className="text-title font-extrabold">{pinned.dateLabel}</p>
+        {view.trip.countdown ? (
+          <p className="font-extrabold whitespace-nowrap text-primary-text">
+            {view.trip.countdown}
+          </p>
+        ) : null}
+      </div>
       {pinned.place ? (
         <p className="text-body">
           {pinned.place.name}

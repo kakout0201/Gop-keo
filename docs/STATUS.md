@@ -22,7 +22,12 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 - Chủ dự án: brief được đổi theo nhu cầu thiết yếu. iPhone 14 Plus trong Zalo: tải ảnh lỗi, "Gửi ảnh" chạy được.
 - **PR 1** `fix/tester-round-1` (không đổi DB): lưu ảnh trên iOS, banner "0 ₫", hoạt động gom theo ngày, gõ tắt số tiền, bấm dồn
   không tạo trùng, giá "2800k" không còn thành 2.800 ₫, link chỗ ở sau khi chốt, tin nhắc nhập tài khoản.
-- **Tiếp theo:** lịch trình chuyến đi (có migration), "Kèo của bạn" ở trang chủ, đếm ngược.
+  PR #27 đã merge, production `b46eab2` smoke 4/4.
+- **PR 2** `feat/trip-plan`: lịch trình (R18, US-30), sửa tên (US-31), "Kèo của bạn" (R19, US-32), đếm ngược trên thẻ ghim. **Có
+  migration** `20261224085725_trip_plan_and_rename.sql`: chờ chủ dự án `npx supabase db push` rồi mới merge.
+- **Chờ chủ dự án quyết:** đọc bill bằng AI (tốn phí mỗi ảnh, ảnh bill gửi cho bên thứ ba, cần khóa API).
+- **Chưa kiểm chứng:** nút "Lưu / Gửi ảnh" và ô chọn giờ trên iPhone thật trong Zalo.
+- **Để sau:** "Mình đi / Không đi được", xóa thành viên vào nhầm, góp quỹ trước.
 
 ### v1.2 — Gắn kết chuyến đi & Thẻ Kỷ niệm (2026-12-24)
 - **PR 1** `feat/categories-and-trip-pin`: phân loại khoản chi (R16), ghim ghi chú và album ảnh ở S6 (R17, US-29). Có migration

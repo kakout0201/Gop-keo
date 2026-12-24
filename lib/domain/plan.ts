@@ -1,5 +1,5 @@
 import type { MemberId } from "./types";
-import { formatDateRange } from "./text";
+import { cleanLine, formatDateRange } from "./text";
 
 // Lịch trình (PRD R18). dayNo đếm theo ngày của chuyến đi; 0 = việc cần chuẩn bị trước khi đi.
 
@@ -81,4 +81,53 @@ export function planText(
     .filter((d) => d.items.length)
     .map((d) => [d.label, ...d.items.map(line)].join("\n"));
   return [`Lịch trình ${tripTitle}`, ...blocks, `Xem và sửa: ${link}`].join("\n\n");
+}
+
+export const MAX_PLAN_LINES = 30;
+export const MAX_PLAN_TITLE = 80;
+
+const BULLET = /^(?:[-–—•*+✓]\s*|\d{1,2}[.)]\s+)/u;
+const EMOJI = /^(?:\p{Extended_Pictographic}\ufe0f?\s*)+/u; // "⏰ 7h Ăn sáng"
+// "7:30", "7h", "7h30", "7g30", "7 giờ", "7 giờ 30 phút", "7h rưỡi", có thể kèm "sáng", "chiều"…
+// Không nhận "7g" (gam), "2 người", "7.30".
+const TIME =
+  /^(\d{1,2})(?:[:hg](\d{2})|h|\s*giờ(?:\s*(\d{2}))?)(?:\s*(rưỡi)|\s*(?:phút|p|'))?(?![\p{L}\p{N}])(?:\s*(sáng|trưa|chiều|tối|đêm)(?![\p{L}\p{N}]))?/iu;
+// "7h - 9h", "7h30 → 9": lấy giờ đầu, giữ nguyên cả dòng để không mất giờ kết thúc.
+const RANGE = /^\s*(?:[-–—~→]|->|đến|tới)\s*\d/iu;
+// "8h kém 15", "7:30 PM", "7h 30 người": không chắc là mấy giờ.
+const UNSURE = /^\s*(?:kém(?!\p{L})|[ap]m(?!\p{L})|\d{2})/iu;
+
+// Thêm nhiều việc một lúc (US-35): mỗi dòng một việc, giờ ở đầu dòng thì tách ra. Không chắc là giờ thì để nguyên chữ.
+export function parsePlanLines(
+  text: string,
+  withTime: boolean, // việc chuẩn bị không có giờ
+): { time: string | null; title: string }[] {
+  return text
+    .split(/\r?\n/)
+    .map((line) => cleanLine(cleanLine(line).replace(BULLET, "")))
+    .filter((line) => /[\p{L}\p{N}]/u.test(line)) // dòng trống, dòng kẻ "---"
+    .map((line) => {
+      const bare = line.replace(EMOJI, "");
+      const m = withTime ? TIME.exec(bare) : null;
+      if (!m) return { time: null, title: line };
+      const rest = bare.slice(m[0].length);
+      let hour = Number(m[1]);
+      const part = m[5]?.toLowerCase();
+      if ((part === "chiều" || part === "tối") && hour < 12) hour += 12;
+      else if (part === "tối" && hour === 12) hour = 0;
+      if (part === "trưa" && hour < 4) hour += 12;
+      if (part === "đêm" && hour >= 8 && hour <= 12) hour = (hour + 12) % 24;
+      const minute = m[4] ? "30" : (m[2] ?? m[3] ?? "00");
+      if (hour > 23 || Number(minute) > 59 || UNSURE.test(rest)) return { time: null, title: line };
+      const title = RANGE.test(rest) ? line : rest.replace(/^[\s:,.|)–—-]+/u, "");
+      if (!title) return { time: null, title: line };
+      return { time: `${String(hour).padStart(2, "0")}:${minute}`, title };
+    });
+}
+
+// Nút chia sẻ của TikTok, Facebook hay copy cả câu kèm link: lấy link, bỏ dấu câu dính ở cuối.
+export function firstLink(text: string): string {
+  const link = text.match(/https:\/\/\S+/i)?.[0].replace(/[.,;:!?"'”»]+$/, "");
+  if (!link) return text;
+  return (link.includes("(") ? link : link.replace(/\)+$/, "")).replace(/^https/i, "https");
 }

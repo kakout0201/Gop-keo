@@ -92,6 +92,7 @@ export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
       : null,
     accounts: {},
     plan: [],
+    planUrl: trip.plan_url,
     activity: bundle.events
       .map((e) => {
         const event = toActivityEvent(e);
@@ -127,8 +128,10 @@ function toActivityEvent(e: EventRow): ActivityEvent | null {
     case "account_deleted":
       return { kind: e.kind, actorId };
     case "trip_pin_updated": {
-      const [note, album] = [p.note === true, p.album === true];
-      return note || album ? { kind: e.kind, actorId, payload: { note, album } } : null;
+      const [note, album, plan] = [p.note === true, p.album === true, p.plan === true];
+      return note || album || plan
+        ? { kind: e.kind, actorId, payload: { note, album, plan } }
+        : null;
     }
     case "expense_created":
     case "expense_updated":

@@ -5,7 +5,11 @@ import type { MemberId } from "./types";
 
 export type ActivityEvent =
   | { kind: "trip_created" | "trip_updated" | "trip_closed" | "trip_reopened"; actorId: MemberId }
-  | { kind: "trip_pin_updated"; actorId: MemberId; payload: { note: boolean; album: boolean } }
+  | {
+      kind: "trip_pin_updated";
+      actorId: MemberId;
+      payload: { note: boolean; album: boolean; plan?: boolean };
+    }
   | { kind: "member_joined" | "member_new_device"; actorId: MemberId }
   | {
       kind: "expense_created" | "expense_updated" | "expense_deleted";
@@ -34,8 +38,12 @@ export function activityText(event: ActivityEvent, nameOf: (id: MemberId) => str
     case "trip_reopened":
       return `${actor} mở lại để cả nhóm chọn ngày`;
     case "trip_pin_updated": {
-      const { note, album } = event.payload;
-      const what = [note ? "ghi chú" : "", album ? "link album ảnh" : ""].filter(Boolean);
+      const { note, album, plan } = event.payload;
+      const what = [
+        note ? "ghi chú" : "",
+        album ? "link album ảnh" : "",
+        plan ? "link lịch trình tham khảo" : "",
+      ].filter(Boolean);
       return `${actor} cập nhật ${what.join(" và ")}`;
     }
     case "member_joined":

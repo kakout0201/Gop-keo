@@ -1,7 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { claimMember, joinAsNewMember, releaseClaim, renameMember } from "@/lib/actions/members";
 import { closeTrip, createTrip, reopenVoting, updateTrip, updateTripPin } from "@/lib/actions/trip";
-import { deletePlanItem, savePlanItem, setPlanItemDone } from "@/lib/actions/plan";
+import {
+  addPlanItems,
+  deletePlanItem,
+  savePlanItem,
+  setPlanItemDone,
+  setPlanUrl,
+} from "@/lib/actions/plan";
 import { setVote } from "@/lib/actions/votes";
 import { deletePayoutAccount, savePayoutAccount } from "@/lib/actions/accounts";
 import { disputePayment, markReceived, markSent, voidPayment } from "@/lib/actions/payments";
@@ -19,7 +25,7 @@ import { asCreator, cleanupTrip, futureDate, tripByAction, type TestTrip } from 
 
 // Ma trận quyền (05-test-plan §3b): mỗi action × vai N (ngoài / chưa chọn tên) / K (không đủ quyền) / Đ (đủ quyền).
 // Mỗi dòng: setup dựng trạng thái, rồi act gọi đúng Server Action với "máy" của vai đó. Lỗi → dấu vân DB không đổi.
-// Mỗi slice NỐI dòng của action mình vào cuối MATRIX. Slice 06 bật kiểm đủ 23 action.
+// Mỗi slice NỐI dòng của action mình vào cuối MATRIX. Slice 06 bật kiểm đủ 25 action.
 type Role = "N" | "K" | "Đ";
 type Result = { ok: boolean; error?: { code: string } };
 type Row = {
@@ -522,6 +528,34 @@ const MATRIX: Row[] = [
     act: (t) => savePlanItem(planInput(t)),
   },
   {
+    action: "addPlanItems",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: () => newDevice(),
+    act: (t) => addPlanItems({ slug: t.slug, dayNo: 1, items: [{ time: null, title: "Ăn sáng" }] }),
+  },
+  {
+    action: "addPlanItems",
+    role: "Đ",
+    expect: "ok",
+    setup: (t) => asPlainMember(t),
+    act: (t) => addPlanItems({ slug: t.slug, dayNo: 1, items: [{ time: null, title: "Ăn sáng" }] }),
+  },
+  {
+    action: "setPlanUrl",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: () => newDevice(),
+    act: (t) => setPlanUrl({ slug: t.slug, url: "https://example.com/lich-trinh" }),
+  },
+  {
+    action: "setPlanUrl",
+    role: "Đ",
+    expect: "ok",
+    setup: (t) => asPlainMember(t),
+    act: (t) => setPlanUrl({ slug: t.slug, url: "https://example.com/lich-trinh" }),
+  },
+  {
     action: "setPlanItemDone",
     role: "N",
     expect: "NOT_MEMBER",
@@ -618,7 +652,7 @@ const receivedInput = (t: TestTrip) => ({
   expectedAmountVnd: 150_000,
 });
 
-// 04-contracts §3: đủ 23 action, mỗi action có dòng ở ma trận.
+// 04-contracts §3: đủ 25 action, mỗi action có dòng ở ma trận.
 const ALL_ACTIONS = [
   "createTrip",
   "updateTrip",
@@ -626,6 +660,8 @@ const ALL_ACTIONS = [
   "reopenVoting",
   "updateTripPin",
   "savePlanItem",
+  "addPlanItems",
+  "setPlanUrl",
   "setPlanItemDone",
   "deletePlanItem",
   "renameMember",
@@ -724,8 +760,8 @@ describe("khung ma trận quyền", () => {
 });
 
 describe("ma trận quyền (05-test-plan §3b)", () => {
-  it("có dòng cho đủ 23 action của 04-contracts §3", () => {
-    expect(ALL_ACTIONS).toHaveLength(23);
+  it("có dòng cho đủ 25 action của 04-contracts §3", () => {
+    expect(ALL_ACTIONS).toHaveLength(25);
     const covered = new Set(MATRIX.map((r) => r.action));
     expect(ALL_ACTIONS.filter((a) => !covered.has(a))).toEqual([]);
     expect([...covered].filter((a) => !ALL_ACTIONS.includes(a))).toEqual([]);

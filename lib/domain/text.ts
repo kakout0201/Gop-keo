@@ -91,3 +91,18 @@ export function transferNote(tripTitle: string, payerName: string): string {
   if (!name) return prefix;
   return `${prefix} ${name}`.slice(0, NOTE_MAX).trim();
 }
+
+// Ký tự điều khiển và ký tự ẩn (zero-width, đổi chiều chữ, BOM): viết bằng chuỗi escape để file không chứa ký tự ẩn.
+export const INVISIBLE = new RegExp(
+  "[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u061c\u2060-\u2069\ufeff]",
+  "g",
+);
+
+// Chuẩn hóa một dòng người dùng gõ: NFC, bỏ ký tự ẩn, gộp khoảng trắng. Tab và xuống dòng thành dấu cách (dán từ bảng tính).
+export const cleanLine = (s: string) =>
+  s
+    .normalize("NFC")
+    .replace(/[\t\r\n]/g, " ")
+    .replace(INVISIBLE, "")
+    .replace(/\s+/g, " ")
+    .trim();

@@ -15,6 +15,7 @@ type TripRow = {
   closed_at: string | null;
   pinned_note: string | null;
   photo_album_url: string | null;
+  plan_url: string | null;
   money_version: number;
   created_at: string;
 };
@@ -128,7 +129,7 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
   const { data: trip, error } = await client
     .from("trips")
     .select(
-      "id, slug, title, status, creator_member_id, closed_date_option_id, closed_place_option_id, closed_at, pinned_note, photo_album_url, money_version, created_at",
+      "id, slug, title, status, creator_member_id, closed_date_option_id, closed_place_option_id, closed_at, pinned_note, photo_album_url, plan_url, money_version, created_at",
     )
     .eq("slug", slug)
     .maybeSingle<TripRow>();

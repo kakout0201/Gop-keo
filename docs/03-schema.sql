@@ -35,6 +35,7 @@ create table public.trips (
   closed_at               timestamptz,
   pinned_note             text check (char_length(pinned_note) <= 500),   -- v1.2 (R17)
   photo_album_url         text check (photo_album_url ~ '^https://' and char_length(photo_album_url) <= 500),  -- v1.2 (R17)
+  plan_url                text check (plan_url ~ '^https://' and char_length(plan_url) <= 500),  -- v1.4 (US-34)
   -- Tăng 1 mỗi khi khoản chi hoặc lần chuyển đổi (kiến trúc D10). app_mark_sent / app_mark_received kiểm lại
   -- giá trị này bên trong hàm để remainingVnd do TS tính không bị cũ.
   money_version           bigint not null default 0 check (money_version >= 0),

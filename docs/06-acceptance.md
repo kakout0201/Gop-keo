@@ -359,6 +359,15 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-33.4** S5 chọn sẵn nơi nhiều người chọn nhất và "Chưa chọn chỗ ở". Chốt xong: thẻ ghim, thẻ xem trước link, "Kèo của bạn", ảnh
   tổng kết có tên nơi đi; ở thẻ xem trước và ảnh "Kỷ niệm", số tiền gõ trong tên nơi bị che.
 
+### US-34 Link lịch trình tham khảo [R18, v1.4]
+- **AC-34.1** Dán "Xem video này nè! https://vt.tiktok.com/abc/ #vungtau" → lưu đúng link, hiện "Mở link (vt.tiktok.com)". Không có `https://` →
+  báo tại ô. Xóa trắng rồi lưu → bỏ link. Chưa chọn tên thì mở được, không sửa được.
+
+### US-35 Ghi nhiều việc một lúc [R18, v1.4]
+- **AC-35.1** Ở form thêm một việc, bấm "Có nhiều việc? Ghi một lúc" → chữ đã gõ đi theo. Gõ "7h30 Ăn bánh khọt", "2h chiều tắm biển", "Chụp hình
+  ở hải đăng" → xem trước 07:30, 14:00, "–"; nút ghi "Thêm 3 việc"; lưu xong ngày đó có đủ 3 mục.
+- **AC-35.2** Mất mạng → báo, chữ còn nguyên. Bấm dồn chỉ thêm một lần. Quá 80 ký tự một dòng, quá 30 dòng, hoặc quá 100 mục → báo, không lưu dòng nào.
+
 ## D. Chung (mọi màn)
 - **AC-G.1** Chấm đỏ không bao giờ hiện trên tab đang mở (E3).
 - **AC-G.2** Ở 360px không có cuộn ngang; số tiền và ₫ không bị tách dòng.

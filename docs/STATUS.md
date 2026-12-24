@@ -22,7 +22,7 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 - **PR 1** `feat/categories-and-trip-pin`: phân loại khoản chi (R16), ghim ghi chú và album ảnh ở S6 (R17, US-29). Có migration
   `20261224045941_categories_and_trip_pin.sql`: đã `db push` (11/11). PR #25 đã merge, production `f9278c6` smoke 4/4.
 - **PR 2** `feat/social-recap-and-qr-layout` (không đổi DB): hai kiểu ảnh tổng kết "Chốt sổ" / "Kỷ niệm" (R14), hàng 2 nút
-  ảnh QR, dòng "{Tên} ghim" (R17), banner khoản chi không bị sự kiện khác đẩy mất. Chờ CI và Antigravity kiểm.
+  ảnh QR, dòng "{Tên} ghim" (R17), banner khoản chi không bị sự kiện khác đẩy mất. Antigravity kiểm đạt, đã vá 2 chỗ gãy chữ ở 360px; PR #26 merge khi CI xanh.
 - **Chưa kiểm chứng:** lưu và gửi ảnh "Kỷ niệm" trên điện thoại thật / trong Zalo.
 
 ### v1.1 — Đợt 2 (2026-12-23)

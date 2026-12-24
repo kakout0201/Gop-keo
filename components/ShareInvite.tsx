@@ -127,7 +127,7 @@ export function ShareInvite({
           </button>
         </div>
       </section>
-      <section className="flex items-center gap-3">
+      <section className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {joined.length ? (
           <>
             <AvatarStack members={joined} />

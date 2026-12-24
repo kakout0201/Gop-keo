@@ -5,7 +5,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { newDevice } from "./helpers";
+import { expectOneLine, newDevice } from "./helpers";
 
 // Bước 17 — ca biên chung (06-acceptance AC-G.2, AC-G.4, AC-G.5, AC-G.7; 05-test-plan §5 thử XSS).
 // Một kèo đủ dữ liệu: Hùng, người tên là chuỗi HTML, Khoa (tên dài 30 chữ liền); Homestay 2.610.000 chia 3; Hùng nhập TK.
@@ -60,7 +60,7 @@ async function homestayAndClose(hung: Device, slug: string) {
 
 async function saveAccount(page: Page, slug: string, accountNumber: string) {
   await page.goto(`/k/${slug}/tra-tien/tai-khoan`);
-  await page.getByRole("radio", { name: "MB Bank" }).click();
+  await page.getByRole("radio", { name: "Vietcombank" }).click();
   await page.getByLabel("Số tài khoản").fill(accountNumber);
   await page.getByLabel("Tên chủ tài khoản").fill("Nguyễn Văn Hùng");
   await page.getByLabel("Tên chủ tài khoản").blur();
@@ -130,6 +130,19 @@ test.describe("@qa ca biên chung", () => {
     await hung.page.getByRole("radio", { name: "Nhắn riêng từng người" }).click();
     await expect(hung.page.getByRole("button", { name: `Copy tin cho ${LONG}` })).toBeVisible();
     await noOverflow("nhắn riêng từng người");
+
+    // S11: nhãn ngắn cạnh tên ngân hàng và tên người dài vẫn nằm trên một dòng.
+    const s11 = hung.page.locator("main:visible");
+    await hung.page.goto(`/k/${slug}/tra-tien`);
+    await expectOneLine(s11.getByRole("link", { name: "Sửa", exact: true }));
+    const longRow = s11.getByRole("listitem").filter({ hasText: LONG });
+    await longRow.getByRole("button", { name: "Đã nhận" }).click();
+    await s11
+      .getByRole("dialog", { name: "Đánh dấu đã nhận?" })
+      .getByRole("button", { name: "Đã nhận" })
+      .click();
+    await expectOneLine(longRow.getByText("✓ Đã nhận"));
+    await expectOneLine(longRow.getByRole("button", { name: "Hoàn tác" }));
 
     // XSS: tên hiện đúng chữ, không có <img> được chèn, không có hộp alert.
     await khoa.page.goto(`/k/${slug}/chi-tieu`);

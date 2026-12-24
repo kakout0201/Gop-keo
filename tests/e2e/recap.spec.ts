@@ -1,5 +1,11 @@
 import { expect as baseExpect, test, type Page } from "@playwright/test";
-import { expectNoSeriousA11y, fakeShareSheet, newDevice, sharedFiles } from "./helpers";
+import {
+  expectNoSeriousA11y,
+  expectOneLine,
+  fakeShareSheet,
+  newDevice,
+  sharedFiles,
+} from "./helpers";
 
 // v1.2 PR 2 — hai kiểu ảnh tổng kết (AC-27.5..27.8). Đọc đúng chữ được vẽ bằng cách ghi lại fillText của canvas.
 const expect = baseExpect.configure({ timeout: 15_000 });
@@ -70,9 +76,14 @@ test.describe("@recap ảnh tổng kết hai kiểu", () => {
     };
     await Promise.all(OTHERS.slice(0, 5).map(join));
     await Promise.all(OTHERS.slice(5).map(join));
+    // Nhóm 11 người: dãy avatar xuống hàng chứ không ép chữ bên cạnh (S2, S6).
+    await page.goto(`/k/${slug}/chia-se`);
+    await expectOneLine(main.getByText("10 người đã vào kèo"));
     await page.goto(`/k/${slug}/chot`);
     await page.getByRole("button", { name: "Chốt kèo" }).click();
     await page.waitForURL(new RegExp(`/k/${slug}(?:[?].*)?$`));
+
+    await expectOneLine(main.getByText("11 người đi"));
 
     // So với 360/390 thật: trang bị đẩy rộng thì innerWidth cũng to theo nên không dùng để so được.
     const width = page.viewportSize()!.width;

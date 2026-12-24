@@ -26,6 +26,8 @@ export type TripView = {
     pinnedNote: string | null;
     pinnedNoteBy: string | null; // tên người ghim ghi chú gần nhất
     photoAlbumUrl: string | null;
+    canAddExpense: boolean; // đã chốt, hoặc đã có khoản chi (R2)
+    tabsOpen: boolean; // chưa chốt và chưa có gì thì chỉ có màn chọn ngày, không có thanh tab
     countdown: string | null; // "Còn 5 ngày", "Ngày 2/3"; null = chưa chốt hoặc đã đi xong
   };
   // suggestedName (slice 08): máy chưa chọn tên ở kèo này → tên máy đã dùng ở kèo khác, để điền sẵn ô "Tên của bạn".

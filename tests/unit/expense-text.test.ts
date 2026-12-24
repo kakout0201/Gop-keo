@@ -236,7 +236,7 @@ describe("lịch sử khoản chi", () => {
       { memberId: "mai", amountVnd: 600_000 - v, fixed: false },
     ];
     expect(historyChanges(snap(), snap({ shares: fixedHung(200_000) }), nameOf).map(norm)).toEqual([
-      "Số riêng của Hùng: không có → 200.000 ₫",
+      "Phần riêng của Hùng: không có → 200.000 ₫",
     ]);
     expect(
       historyChanges(
@@ -244,9 +244,9 @@ describe("lịch sử khoản chi", () => {
         snap({ shares: fixedHung(250_000) }),
         nameOf,
       ).map(norm),
-    ).toEqual(["Số riêng của Hùng: 200.000 ₫ → 250.000 ₫"]);
+    ).toEqual(["Phần riêng của Hùng: 200.000 ₫ → 250.000 ₫"]);
     expect(historyChanges(snap({ shares: fixedHung(200_000) }), snap(), nameOf).map(norm)).toEqual([
-      "Số riêng của Hùng: 200.000 ₫ → không có",
+      "Phần riêng của Hùng: 200.000 ₫ → không có",
     ]);
     // Bỏ hẳn người có số riêng khỏi danh sách chia: hai dòng, chia cho và số riêng.
     expect(
@@ -255,6 +255,6 @@ describe("lịch sử khoản chi", () => {
         snap({ shares: [{ memberId: "mai", amountVnd: 600_000 }] }),
         nameOf,
       ).map(norm),
-    ).toEqual(["Chia cho: Hùng và Mai → Mai", "Số riêng của Hùng: 200.000 ₫ → không có"]);
+    ).toEqual(["Chia cho: Hùng và Mai → Mai", "Phần riêng của Hùng: 200.000 ₫ → không có"]);
   });
 });

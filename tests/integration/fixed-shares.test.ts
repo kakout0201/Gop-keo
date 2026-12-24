@@ -94,7 +94,7 @@ describe("Nhập số riêng (R3a)", () => {
     });
     expect(code(over)).toBe("VALIDATION");
     expect(over.ok ? "" : over.error.message).toMatch(
-      /^Tổng số riêng 400\.000\s₫ lớn hơn số tiền 300\.000\s₫\.$/,
+      /^Các phần đã nhập cộng lại 400\.000\s₫, nhiều hơn số tiền 300\.000\s₫\.$/,
     );
     const zero = await createExpense({
       ...base,

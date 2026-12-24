@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ExpenseForm } from "@/components/ExpenseForm";
+import { NotClosedYet } from "@/components/NotClosedYet";
 import { PickNameFirst } from "@/components/PickNameFirst";
 import { PushHeader } from "@/components/PushHeader";
 import { getTripView } from "@/lib/view/get-trip-view";
@@ -9,6 +10,8 @@ export default async function AddExpensePage({ params }: PageProps<"/k/[slug]/ch
   const { slug } = await params;
   const view = await getTripView(slug);
   if (!view) notFound();
+  if (!view.trip.canAddExpense)
+    return <NotClosedYet view={view} title="Thêm khoản chi" then="ghi chi tiêu" />;
   const viewerId = view.viewer.memberId;
   return (
     <main className="flex flex-1 flex-col gap-4 px-4 py-4">

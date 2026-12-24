@@ -6,29 +6,29 @@ import { expectNoSeriousA11y, newDevice } from "./helpers";
 
 async function createTripAsHung(page: Page): Promise<string> {
   await page.goto("/tao");
-  await expect(page.getByRole("heading", { name: "Tạo kèo mới" })).toBeVisible();
-  await expectNoSeriousA11y(page, page.getByRole("button", { name: "Tạo kèo" }));
-  await page.getByLabel("Tên kèo").fill("Vũng Tàu 2N1Đ");
+  await expect(page.getByRole("heading", { name: "Tạo chuyến đi" })).toBeVisible();
+  await expectNoSeriousA11y(page, page.getByRole("button", { name: "Tạo chuyến đi" }));
+  await page.getByLabel("Tên chuyến đi").fill("Vũng Tàu 2N1Đ");
   await page.getByLabel("Tên của bạn").fill("Hùng");
   // Sang tháng sau để chắc chắn là ngày tương lai, chọn 14 và 15.
   await page.getByRole("button", { name: "Tháng sau" }).click();
   await page.getByRole("button", { name: /^Ngày 14\// }).click();
   await page.getByRole("button", { name: /^Ngày 15\// }).click();
   await expect(page.getByText(/Đã chọn: 14–15\/\d+/)).toBeVisible();
-  await page.getByRole("button", { name: "Tạo kèo" }).click();
+  await page.getByRole("button", { name: "Tạo chuyến đi" }).click();
   await page.waitForURL(/\/k\/[A-Za-z0-9]{16}\/chia-se$/);
   const slug = page.url().split("/k/")[1].split("/")[0];
   await expect(page.getByText("Kèo của bạn đã sẵn sàng")).toBeVisible();
   await expect(page.getByLabel("Tin mời (sửa được)")).toHaveValue(
-    /^Hùng rủ đi Vũng Tàu 2N1Đ nè! Chạm link chọn ngày với chỗ/,
+    /^Hùng rủ đi Vũng Tàu 2N1Đ nè! Chạm link chọn ngày bạn đi được/,
   );
   await expect(
-    page.getByText("Đã có bạn (Hùng) · Gửi link để mọi người cùng vào vote nhé!"),
+    page.getByText("Đã có bạn (Hùng) · Gửi link để mọi người vào chọn ngày nhé!"),
   ).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Trang kèo" })).toHaveCount(0); // S2 không có thanh tab
   await expectNoSeriousA11y(
     page,
-    page.getByText("Đã có bạn (Hùng) · Gửi link để mọi người cùng vào vote nhé!"),
+    page.getByText("Đã có bạn (Hùng) · Gửi link để mọi người vào chọn ngày nhé!"),
   );
   return slug;
 }
@@ -45,7 +45,7 @@ test.describe("@slice02b tạo kèo và vote", () => {
     const page = await tuan.newPage();
     await page.goto(`/k/${slug}`);
     await expect(page.getByRole("heading", { name: "Vũng Tàu 2N1Đ" })).toBeVisible();
-    await expect(page.getByText("Hùng rủ · 0/1 người đã vote")).toBeVisible();
+    await expect(page.getByText("0/1 người đã chọn")).toBeVisible();
     await expect(page).toHaveTitle("Hùng rủ đi Vũng Tàu 2N1Đ"); // thẻ xem trước khi dán vào Zalo (D2)
     await expect(page.getByText("Lần đầu chạm sẽ hỏi tên bạn. Không cần mật khẩu.")).toBeVisible();
     expect((await tuan.cookies()).some((c) => c.name === "gk_device")).toBe(false); // AC-03.1
@@ -56,23 +56,21 @@ test.describe("@slice02b tạo kèo và vote", () => {
     await expectNoSeriousA11y(page, sheet.getByRole("button", { name: "Vào kèo" }));
     await page.getByLabel("Tên của bạn").fill("Tuấn");
     await page.getByRole("button", { name: "Vào kèo" }).click();
-    await expect(page.getByText("Đã lưu vote của Tuấn!")).toBeVisible();
-    await expect(page.getByText("bạn đã vote")).toBeVisible();
-    await expect(page.getByText(/Bạn đang vote với tên\s*Tuấn/)).toBeVisible();
+    await expect(page.getByText("Đã lưu lựa chọn của Tuấn!")).toBeVisible();
+    await expect(page.getByText("bạn đã chọn")).toBeVisible();
+    await expect(page.getByText(/Bạn là\s*Tuấn/)).toBeVisible();
     await expect(page.getByRole("checkbox").first()).toHaveAttribute("aria-checked", "true");
     const cookie = (await tuan.cookies()).find((c) => c.name === "gk_device");
     expect(cookie?.httpOnly).toBe(true);
 
-    // Người tạo: chưa vote → chấm đỏ ở tab Kèo khi đang ở tab khác, không hiện ở tab đang mở (E3).
-    await hungPage.goto(`/k/${slug}/chi-tieu`);
-    await expect(hungPage.getByLabel("có việc cần làm")).toHaveCount(1);
+    // Kèo chưa chốt: chỉ có màn chọn ngày, không có thanh tab (R2).
     await hungPage.goto(`/k/${slug}`);
     await expect(
       hungPage
-        .getByText(/Bạn rủ · 1\/2 đã vote · còn Hùng/)
-        .or(hungPage.getByText(/Bạn rủ · 1\/2 đã vote/)),
+        .getByText(/Bạn rủ · 1\/2 đã chọn · còn Hùng/)
+        .or(hungPage.getByText(/Bạn rủ · 1\/2 đã chọn/)),
     ).toBeVisible();
-    await expect(hungPage.getByLabel("có việc cần làm")).toHaveCount(0);
+    await expect(hungPage.getByRole("navigation", { name: "Trang kèo" })).toHaveCount(0);
 
     // Chạm lại để bỏ phiếu (1 chạm).
     await page.getByRole("checkbox").first().click();
@@ -84,7 +82,8 @@ test.describe("@slice02b tạo kèo và vote", () => {
 
   test("gõ tên trùng (bỏ dấu) → hỏi 'Bạn là … này à?'", async ({ browser }) => {
     const hung = await newDevice(browser);
-    const slug = await createTripAsHung(await hung.newPage());
+    const hungPage = await hung.newPage();
+    const slug = await createTripAsHung(hungPage);
     const other = await newDevice(browser);
     const page = await other.newPage();
     await page.goto(`/k/${slug}`);
@@ -97,7 +96,11 @@ test.describe("@slice02b tạo kèo và vote", () => {
       page.getByText("Tên Hùng đang được dùng trên một máy khác. Đây là bạn trên máy mới?"),
     ).toBeVisible();
     await page.getByRole("button", { name: "Đúng, mình là Hùng" }).click();
-    await expect(page.getByText("Đã lưu vote của Hùng!")).toBeVisible();
+    await expect(page.getByText("Đã lưu lựa chọn của Hùng!")).toBeVisible();
+    // Kèo chưa chốt nên chưa có tab Chi tiêu: máy gốc vẫn thấy có máy khác nhận tên mình (R12).
+    await hungPage.goto(`/k/${slug}`);
+    await hungPage.getByText("Xem hoạt động của kèo").click();
+    await expect(hungPage.getByText("Hùng vừa mở kèo trên một máy khác")).toBeVisible();
     await hung.close();
     await other.close();
   });
@@ -113,7 +116,7 @@ test.describe("@slice02b tạo kèo và vote", () => {
     await page.getByRole("checkbox").first().click();
     await page.getByLabel("Tên của bạn").fill("Tuấn");
     await page.getByRole("button", { name: "Vào kèo" }).click();
-    await expect(page.getByText("Đã lưu vote của Tuấn!")).toBeVisible();
+    await expect(page.getByText("Đã lưu lựa chọn của Tuấn!")).toBeVisible();
     // Chạm ngay, không đợi trang tải lại xong. Chờ Server Action lưu xong (POST) trước khi tải lại trang.
     const saved = page.waitForResponse((r) => r.request().method() === "POST");
     await page.getByRole("checkbox").first().click();

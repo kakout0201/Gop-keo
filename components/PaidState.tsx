@@ -86,7 +86,7 @@ export function PaidState({
         )}
         <p className="text-caption text-text-muted">
           {item.byMe ? `${item.toName} sẽ thấy tên bạn trong mục "Đã trả". ` : ""}
-          {allDone ? "Bạn không còn nợ ai trong kèo này." : ""}
+          {allDone ? "Bạn không cần chuyển cho ai nữa." : ""}
         </p>
       </section>
       {item.byMe ? (

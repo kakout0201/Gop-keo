@@ -62,8 +62,8 @@ const isFail = (v: ActionResult<never> | CreatorCtx): v is ActionResult<never> =
 const UPDATE_REASONS: Record<string, { field: "dateRanges" | "places"; message: string }> = {
   PAST_DATE: { field: "dateRanges", message: "Không thêm được ngày đã qua" },
   OVERLAP: { field: "dateRanges", message: "Các khoảng ngày bị chồng nhau" },
-  DUP_PLACE: { field: "places", message: "Một chỗ bị lặp lại, bạn tải lại trang rồi sửa nhé" },
-  COUNT: { field: "dateRanges", message: "Tối đa 10 lựa chọn ngày và 6 chỗ" },
+  DUP_PLACE: { field: "places", message: "Một chỗ ở bị lặp lại, bạn tải lại trang rồi sửa nhé" },
+  COUNT: { field: "dateRanges", message: "Tối đa 10 lựa chọn ngày và 6 chỗ ở" },
 };
 
 // US-08 (04-contracts §3.1 updateTrip). Lựa chọn bị bỏ thì xóa cùng phiếu.
@@ -106,7 +106,7 @@ export async function closeTrip(input: unknown): Promise<ActionResult<{ ok: true
       p_place_option_id: data.placeOptionId,
     });
     if (!result.ok) {
-      if (result.code === "VALIDATION") return fail("VALIDATION", "Chọn một chỗ để chốt nhé.");
+      if (result.code === "VALIDATION") return fail("VALIDATION", "Chọn một chỗ ở để chốt nhé.");
       return fail(result.code);
     }
     revalidatePath(`/k/${data.slug}`, "layout");

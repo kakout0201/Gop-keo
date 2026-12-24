@@ -18,7 +18,7 @@ const MODES = {
     chip: "Kỷ niệm",
     alt: "Ảnh kỷ niệm kèo",
     fileName: "gopkeo-ky-niem.png",
-    hint: "Không có ai nợ ai hay số tài khoản, đăng Facebook, Zalo được. Xem lại tên kèo và tên chỗ trước khi đăng.",
+    hint: "Không có tiền riêng của ai hay số tài khoản, đăng Facebook, Zalo được. Xem lại tên kèo và tên chỗ trước khi đăng.",
   },
 } as const;
 type Mode = keyof typeof MODES;

@@ -41,6 +41,6 @@ export async function tripMeta(slug: string): Promise<TripMeta | null> {
     creatorName: maskMoney((creator?.display_name as string) ?? ""),
     status: date
       ? `Đã chốt ${formatDateRange(date.start_date as string, date.end_date as string)}`
-      : "Đang chốt ngày & chỗ",
+      : "Đang chọn ngày đi",
   };
 }

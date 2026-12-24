@@ -247,7 +247,7 @@ export function AccountForm({
       <ConfirmDialog
         open={confirmDelete}
         title="Xóa tài khoản nhận tiền?"
-        body="Người nợ bạn sẽ không thấy mã QR nữa cho đến khi bạn nhập lại."
+        body="Người cần trả bạn sẽ không thấy mã QR nữa cho đến khi bạn nhập lại."
         confirmLabel="Xóa"
         pending={pending}
         error={error}

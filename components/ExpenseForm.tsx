@@ -44,7 +44,7 @@ function parseAmount(text: string): { value: number | null; error?: string } {
 // Ô số riêng (R3a): như ô số tiền nhưng chỉ cần > 0.
 function parseFixed(text: string): { value: number | null; error?: string } {
   const p = parseAmount(text);
-  if (p.value === 0) return { value: null, error: "Số riêng phải lớn hơn 0" };
+  if (p.value === 0) return { value: null, error: "Số tiền phải lớn hơn 0" };
   return p.value !== null && p.value >= 1 && p.value <= MAX_VND ? { value: p.value } : p;
 }
 
@@ -84,7 +84,7 @@ export function ExpenseForm({
   const [chosen, setChosen] = useState<Set<string>>(
     new Set(initial?.splitMemberIds ?? members.map((m) => m.id)),
   );
-  // R3a "Nhập số riêng": mở khi bấm, hoặc khi khoản đang sửa đã có số riêng. Ô trống = chia đều.
+  // R3a "Chia không đều": mở khi bấm, hoặc khi khoản đang sửa đã có số riêng. Ô trống = chia đều.
   const [fixedText, setFixedText] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       (initial?.fixedShares ?? []).map((f) => [f.memberId, groupDigits(String(f.amountVnd))]),
@@ -122,7 +122,7 @@ export function ExpenseForm({
       : null;
   const preview = computed && !("error" in computed) ? computed : null;
   const splitError = fixedError
-    ? `Số riêng của ${fixedError.m.name}: ${fixedError.error!.toLowerCase()}`
+    ? `Phần của ${fixedError.m.name}: ${fixedError.error!.toLowerCase()}`
     : computed && "error" in computed
       ? computed.error
       : null;
@@ -234,7 +234,7 @@ export function ExpenseForm({
       }
       // Next giữ trang này (ẩn) cùng state: ghi nhận bản vừa lưu để lần mở lại không bị coi là đang sửa dở.
       if ("version" in result.data) loadCurrent({ ...input, version: result.data.version });
-      setFlashToast(`Đã lưu khoản ${title.trim()}. Số dư đã được tính lại.`);
+      setFlashToast(`Đã lưu khoản ${title.trim()}. App đã tính lại phần mỗi người.`);
       router.push(toS8);
     });
   };
@@ -261,7 +261,9 @@ export function ExpenseForm({
         router.refresh();
         return;
       }
-      setFlashToast(`Đã xóa khoản ${title.trim() || initial.title}. Số dư đã được tính lại.`);
+      setFlashToast(
+        `Đã xóa khoản ${title.trim() || initial.title}. App đã tính lại phần mỗi người.`,
+      );
       router.push(toS8);
     });
   };
@@ -421,10 +423,41 @@ export function ExpenseForm({
             );
           })}
         </div>
+        <div
+          role="radiogroup"
+          aria-labelledby={`${uid}expense-how-label`}
+          className="mt-2 flex flex-col gap-2"
+        >
+          <span id={`${uid}expense-how-label`} className="font-extrabold">
+            Chia thế nào?
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {[false, true].map((uneven) => (
+              <Chip
+                key={String(uneven)}
+                type="radio"
+                name={`${uid}how`}
+                on={showFixed === uneven}
+                onChange={() => {
+                  setShowFixed(uneven);
+                  setErrors((x) => ({ ...x, split: undefined }));
+                }}
+              >
+                {uneven ? "Chia không đều" : "Chia đều"}
+              </Chip>
+            ))}
+          </div>
+          {showFixed ? null : (
+            <p className="text-caption text-text-muted">
+              Chia không đều: ví dụ Lan chỉ uống nước 10.000&nbsp;₫, còn lại chia đều.
+            </p>
+          )}
+        </div>
         {showFixed ? (
           <div className="flex flex-col gap-2 rounded-card border border-border bg-surface px-3 py-3">
             <p className="text-caption text-text-muted">
-              Nhập số cho người trả riêng. Ô để trống thì chia đều phần còn lại.
+              Ví dụ Lan chỉ uống nước 10.000&nbsp;₫ thì nhập 10.000 cạnh tên Lan. Ô để trống thì
+              chia đều phần còn lại.
             </p>
             {split.map((m) => (
               <div key={m.id} className="flex flex-col items-end gap-2">
@@ -435,7 +468,7 @@ export function ExpenseForm({
                       inputMode="numeric"
                       autoComplete="off"
                       placeholder="chia đều"
-                      aria-label={`Số riêng của ${m.name}`}
+                      aria-label={`Phần của ${m.name}`}
                       aria-invalid={errors.split ? true : undefined}
                       aria-describedby={errors.split ? `${uid}expense-split-error` : undefined}
                       value={fixedText[m.id] ?? ""}
@@ -467,15 +500,7 @@ export function ExpenseForm({
               </div>
             ))}
           </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setShowFixed(true)}
-            className="min-h-11 self-start font-bold text-primary-text underline"
-          >
-            Có người trả số riêng?
-          </button>
-        )}
+        ) : null}
         {errors.split ? (
           <p id={`${uid}expense-split-error`} className="text-caption font-bold text-danger">
             {errors.split}
@@ -490,20 +515,20 @@ export function ExpenseForm({
         >
           {fixedShares.length > 0 ? (
             <p>
-              Số riêng:{" "}
-              {joinNames(fixedEntries.map((f) => `${f.m.name} ${formatVnd(f.value ?? 0)}`))}.
+              {joinNames(fixedEntries.map((f) => `${f.m.name} trả ${formatVnd(f.value ?? 0)}`))}.
             </p>
           ) : null}
           {preview.roundingNote ? (
             <p>{preview.roundingNote}</p>
           ) : preview.shares.some((s) => !s.fixed) ? (
             <p>
-              {fixedShares.length > 0 ? "Còn lại chia đều" : "Chia đều"} cho{" "}
-              {split.length - fixedShares.length} người:{" "}
-              <strong className="tabular-nums">
+              {fixedShares.length > 0
+                ? `${split.length - fixedShares.length} người còn lại`
+                : `Chia đều ${split.length} người`}
+              , mỗi người{" "}
+              <strong className="whitespace-nowrap tabular-nums">
                 {formatVnd(preview.shares.find((s) => !s.fixed)!.amountVnd)}
-              </strong>{" "}
-              mỗi người
+              </strong>
             </p>
           ) : null}
           {excluded.length > 0 ? (
@@ -544,7 +569,7 @@ export function ExpenseForm({
           </h2>
           <p className="text-text-muted">
             Khoản {title.trim() || initial.title} {formatVnd(amount.value ?? initial.amountVnd)} sẽ
-            không còn tính vào số dư của ai. Cả nhóm vẫn thấy lần xóa này trong hoạt động.
+            không còn tính cho ai nữa. Cả nhóm vẫn thấy lần xóa này trong hoạt động.
           </p>
           <button
             type="button"

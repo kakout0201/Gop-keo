@@ -6,12 +6,12 @@ const expect = baseExpect.configure({ timeout: 15_000 });
 
 async function createTrip(page: Page): Promise<string> {
   await page.goto("/tao");
-  await page.getByLabel("Tên kèo").fill("Vũng Tàu 2N1Đ");
+  await page.getByLabel("Tên chuyến đi").fill("Vũng Tàu 2N1Đ");
   await page.getByLabel("Tên của bạn").fill("Hùng");
   await page.getByRole("button", { name: "Tháng sau" }).click();
   await page.getByRole("button", { name: /^Ngày 14\// }).click();
   await page.getByRole("button", { name: /^Ngày 21\// }).click();
-  await page.getByRole("button", { name: "Tạo kèo" }).click();
+  await page.getByRole("button", { name: "Tạo chuyến đi" }).click();
   await page.waitForURL(/\/chia-se$/);
   return page.url().split("/k/")[1].split("/")[0];
 }
@@ -42,17 +42,17 @@ test.describe("@polish hoàn thiện UX", () => {
     );
     await expect(first).toHaveAttribute("aria-checked", "true");
     expect(posts).toBe(1);
-    await expect(page.getByText(/Đã lưu vote/)).toHaveCount(0);
+    await expect(page.getByText(/Đã lưu lựa chọn/)).toHaveCount(0);
 
-    // Chạm rồi sang tab khác trước khi hết 250ms.
+    // Chạm rồi sang trang khác trước khi hết 250ms.
     await voteAndSave(page, () =>
       page.evaluate(() => {
         const root = [...document.querySelectorAll("main")].find((m) => m.offsetParent !== null)!;
         root.querySelectorAll<HTMLElement>("[role=checkbox]")[1].click();
-        document.querySelector<HTMLElement>("nav a[href$='/chi-tieu']")!.click();
+        document.querySelector<HTMLElement>("a[href$='/chot']")!.click();
       }),
     );
-    await page.waitForURL(/\/chi-tieu$/);
+    await page.waitForURL(/\/chot$/);
     await page.goto(`/k/${slug}`);
     await expect(first).toHaveAttribute("aria-checked", "true");
     await expect(second).toHaveAttribute("aria-checked", "true");
@@ -73,7 +73,7 @@ test.describe("@polish hoàn thiện UX", () => {
     const slug = await createTrip(page);
     await page.goto(`/k/${slug}`);
     const [first, second] = [main.getByRole("checkbox").first(), main.getByRole("checkbox").nth(1)];
-    const change = main.getByRole("button", { name: "đổi", exact: true });
+    const change = main.getByRole("button", { name: "Không phải bạn?" });
     await expect(first).toBeEnabled();
 
     await page.evaluate(() => ((window as unknown as { freeze: boolean }).freeze = true));
@@ -121,7 +121,7 @@ test.describe("@polish hoàn thiện UX", () => {
     const slug = await createTrip(page);
     const text = page.getByLabel("Tin mời (sửa được)");
     await page.getByRole("radio", { name: "Lịch sự" }).click();
-    await expect(text).toHaveValue(/^Hùng mời cả nhóm chọn ngày và chỗ cho kèo Vũng Tàu 2N1Đ\./);
+    await expect(text).toHaveValue(/^Hùng mời cả nhóm chọn ngày cho kèo Vũng Tàu 2N1Đ\./);
     await expect(text).not.toHaveValue(/\b(nè|nha)\b/);
     await page.getByRole("radio", { name: "Ngắn gọn" }).click();
     await expect(text).toHaveValue(new RegExp(`^Kèo Vũng Tàu 2N1Đ, .*/k/${slug}$`));

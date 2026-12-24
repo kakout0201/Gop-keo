@@ -8,6 +8,21 @@ import type { RecentWarning } from "@/lib/domain/warnings";
 // "21:40" (giờ Việt Nam).
 export const clockTime = (iso: string) => formatTime(iso).split(" ")[0];
 
+// Số còn lại của một người ở S8 (R4). Vừa cần trả vừa được hoàn thì là hai lần chuyển riêng với hai người: không bù trừ.
+export function leftTexts(
+  lines: readonly TransferLine[],
+  id: string,
+  balanceVnd: number,
+): { label: string; vnd: number }[] {
+  const sum = (side: "fromId" | "toId") =>
+    lines.reduce((n, l) => n + (l[side] === id ? l.remainingVnd : 0), 0);
+  const left = [
+    { label: "cần trả", vnd: sum("fromId") },
+    { label: "được nhận lại", vnd: sum("toId") },
+  ].filter((t) => t.vnd > 0);
+  return left.length ? left : [{ label: balanceVnd === 0 ? "không cần trả" : "đã xong", vnd: 0 }];
+}
+
 // R12.2 (AC-23.4, AC-23.6).
 export function accountWarningText(name: string, warning: RecentWarning): string | null {
   if (!warning) return null;
@@ -45,7 +60,7 @@ export function breakdownTexts(
       ? `bạn cần chuyển ${formatVnd(-balance)}`
       : balance > 0
         ? `bạn được nhận ${formatVnd(balance)}`
-        : "bạn không nợ ai";
+        : "bạn không cần trả ai";
   const totalLine = `Tổng phần của bạn ${formatVnd(breakdown.totalShareVnd)} − bạn đã trả ${formatVnd(
     breakdown.totalPaidVnd,
   )} = ${result}`;

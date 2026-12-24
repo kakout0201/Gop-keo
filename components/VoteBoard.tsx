@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { setVote } from "@/lib/actions/votes";
 import { formatVnd } from "@/lib/domain/money";
 import { voteReminder } from "@/lib/domain/reminders";
+import { pickCount } from "@/lib/view/vote-text";
 import { safeHost } from "@/lib/view/safe-host";
 import { withMyVotes, type VoteView } from "@/lib/view/optimistic-votes";
 import { AvatarStack } from "@/components/MemberAvatar";
@@ -109,7 +110,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
         router.refresh(); // vd kèo vừa được chốt ở máy khác
         return;
       }
-      if (joinedAs) setToast(`Đã lưu vote của ${joinedAs}!`);
+      if (joinedAs) setToast(`Đã lưu lựa chọn của ${joinedAs}!`);
       router.refresh();
     });
   };
@@ -131,10 +132,10 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
   const creator = view.members.find((m) => m.id === view.creatorMemberId);
   const { votedCount, memberCount } = voteSummary;
   const subline = view.viewer.isCreator
-    ? `Bạn rủ · ${votedCount}/${memberCount} đã vote${notVotedNames.length && notVotedNames.length <= 2 ? ` · còn ${notVotedNames.join(", ")}` : ""}`
+    ? `Bạn rủ · ${votedCount}/${memberCount} đã chọn${notVotedNames.length && notVotedNames.length <= 2 ? ` · còn ${notVotedNames.join(", ")}` : ""}`
     : viewerId
-      ? `${votedCount}/${memberCount} người đã vote · `
-      : `${creator?.name ?? ""} rủ · ${votedCount}/${memberCount} người đã vote`;
+      ? `${votedCount}/${memberCount} người đã chọn · `
+      : `${votedCount}/${memberCount} người đã chọn`;
 
   return (
     <>
@@ -143,39 +144,42 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
         <p className="text-caption text-text-muted">
           {subline}
           {viewerId && !view.viewer.isCreator ? (
-            <b className="text-primary-text">{voted ? "bạn đã vote" : "bạn chưa vote"}</b>
+            <b className="text-primary-text">{voted ? "bạn đã chọn" : "bạn chưa chọn"}</b>
           ) : null}
         </p>
-        {viewerId || claimedName ? null : (
-          <PickNameLine
+        {me ? (
+          <ViewerName
             slug={slug}
-            members={view.members}
-            suggestedName={view.viewer.suggestedName}
-            onDone={setClaimedName}
+            name={me.name}
+            hasPayoutAccount={me.hasPayoutAccount}
+            isOriginDevice={view.viewer.isOriginDevice}
+            disabled={saving}
+            onReleased={() => {
+              setClaimedName(null);
+              setOverrides(new Map());
+            }}
           />
+        ) : claimedName ? null : (
+          <>
+            <p className="py-1">
+              {creator?.name} rủ bạn đi chơi. Chạm vào{" "}
+              <b>{dateOptions.length > 1 ? "những ngày" : "ngày"} bạn đi được</b>.
+            </p>
+            <PickNameLine
+              slug={slug}
+              members={view.members}
+              suggestedName={view.viewer.suggestedName}
+              onDone={setClaimedName}
+            />
+          </>
         )}
       </header>
 
       <section className="flex flex-col gap-2">
         <h2 className="text-heading font-extrabold">Bạn đi được hôm nào nè?</h2>
         <div className="flex items-start justify-between gap-2 text-caption text-text-muted">
-          {me ? (
-            <ViewerName
-              slug={slug}
-              label="Bạn đang vote với tên"
-              name={me.name}
-              hasPayoutAccount={me.hasPayoutAccount}
-              isOriginDevice={view.viewer.isOriginDevice}
-              disabled={saving}
-              onReleased={() => {
-                setClaimedName(null);
-                setOverrides(new Map());
-              }}
-            />
-          ) : (
-            <p>Chọn nhiều cũng được, chạm là lưu</p>
-          )}
-          {/* Luôn chiếm chỗ để bảng vote không nhảy. */}
+          <p>Chọn nhiều cũng được, chạm là lưu</p>
+          {/* Luôn chiếm chỗ để bảng chọn không nhảy. */}
           <span role="status" className={`shrink-0 ${saving ? "" : "invisible"}`}>
             Đang lưu…
           </span>
@@ -195,7 +199,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
 
       {placeOptions.length ? (
         <section className="flex flex-col gap-2">
-          <h2 className="text-heading font-extrabold">Ở đâu đây?</h2>
+          <h2 className="text-heading font-extrabold">Bạn thích chỗ ở nào?</h2>
           {placeOptions.map((o) => (
             <OptionCard
               key={o.id}
@@ -218,7 +222,13 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
         <p className="text-center text-caption text-text-muted">
           Lần đầu chạm sẽ hỏi tên bạn. Không cần mật khẩu.
         </p>
-      ) : notVotedNames.length ? (
+      ) : view.viewer.isCreator ? null : (
+        <p className="text-center text-caption text-text-muted">
+          Cả nhóm chọn xong, {creator?.name} sẽ chốt ngày đi.
+        </p>
+      )}
+
+      {viewerId && notVotedNames.length ? (
         <button
           type="button"
           onClick={async () => {
@@ -229,7 +239,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
           }}
           className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-border-strong bg-surface font-bold"
         >
-          Nhắc khéo người chưa vote
+          Nhắc người chưa chọn
         </button>
       ) : null}
 
@@ -331,7 +341,7 @@ function OptionCard({
           ) : null}
         </span>
         <span className={`flex-1 ${selected ? "font-extrabold" : ""}`}>{title}</span>
-        <span className="shrink-0 text-caption text-text-muted">{voters.length} phiếu</span>
+        <span className="shrink-0 text-caption text-text-muted">{pickCount(voters.length)}</span>
       </button>
       {detail ? <span className="pl-9 text-caption text-text-muted">{detail}</span> : null}
       {url ? (
@@ -341,11 +351,13 @@ function OptionCard({
           rel="noopener noreferrer nofollow"
           className="min-h-6 pl-9 text-caption font-bold text-primary-text underline"
         >
-          Xem chỗ ({safeHost(url)})
+          Xem chỗ ở ({safeHost(url)})
         </a>
       ) : null}
       {leading ? (
-        <span className="pl-9 text-caption font-extrabold text-primary-text">★ Đang dẫn</span>
+        <span className="pl-9 text-caption font-extrabold text-primary-text">
+          ★ Nhiều người chọn nhất
+        </span>
       ) : null}
       {voterMembers.length ? (
         <span className="pl-9">

@@ -5,7 +5,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { expectNoSeriousA11y, fakeShareSheet, newDevice, sharedFiles } from "./helpers";
+import { closeTrip, expectNoSeriousA11y, fakeShareSheet, newDevice, sharedFiles } from "./helpers";
 
 // Slice 05 — trả tiền (05-test-plan §4 mục 3, 8, 9; 06-acceptance AC-12, AC-13, AC-14, AC-22, AC-23).
 // Nhóm nhỏ 3 người để chạy nhanh: Hùng trả Homestay 2.610.000 ₫ chia 3 → Khoa và Tuấn mỗi người nợ Hùng 870.000 ₫.
@@ -23,12 +23,12 @@ async function device(browser: Browser): Promise<Device> {
 async function createTripAsHung(browser: Browser): Promise<Device & { slug: string }> {
   const d = await device(browser);
   await d.page.goto("/tao");
-  await d.page.getByLabel("Tên kèo").fill("Vũng Tàu 2N1Đ");
+  await d.page.getByLabel("Tên chuyến đi").fill("Vũng Tàu 2N1Đ");
   await d.page.getByLabel("Tên của bạn").fill("Hùng");
   await d.page.getByRole("button", { name: "Tháng sau" }).click();
   await d.page.getByRole("button", { name: /^Ngày 14\// }).click();
   await d.page.getByRole("button", { name: /^Ngày 15\// }).click();
-  await d.page.getByRole("button", { name: "Tạo kèo" }).click();
+  await d.page.getByRole("button", { name: "Tạo chuyến đi" }).click();
   await d.page.waitForURL(/\/k\/[A-Za-z0-9]{16}\/chia-se$/);
   return { ...d, slug: d.page.url().split("/k/")[1].split("/")[0] };
 }
@@ -39,20 +39,18 @@ async function joinAs(browser: Browser, slug: string, name: string): Promise<Dev
   await d.page.getByRole("checkbox").first().click();
   await d.page.getByLabel("Tên của bạn").fill(name);
   await d.page.getByRole("button", { name: "Vào kèo" }).click();
-  await expect(d.page.getByText(new RegExp(`Bạn đang vote với tên\\s*${name}`))).toBeVisible();
+  await expect(d.page.getByText(new RegExp(`Bạn là\\s*${name}`))).toBeVisible();
   return d;
 }
 
-// Hùng ghi Homestay chia cả nhóm, rồi chốt kèo (S6 chỉ có thẻ nợ khi đã chốt).
-async function homestayAndClose(hung: Device, slug: string) {
+// Hùng chốt kèo rồi ghi Homestay chia cả nhóm (chưa chốt thì chưa ghi được khoản chi, R2).
+async function closeAndAddHomestay(hung: Device, slug: string) {
+  await closeTrip(hung.page, slug);
   await hung.page.goto(`/k/${slug}/chi-tieu/them`);
   await hung.page.getByLabel("Số tiền").fill("2610000");
   await hung.page.getByLabel("Cho việc gì").fill("Homestay");
   await hung.page.getByRole("button", { name: "Lưu khoản chi" }).click();
   await hung.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
-  await hung.page.goto(`/k/${slug}/chot`);
-  await hung.page.getByRole("button", { name: "Chốt kèo" }).click();
-  await expect(hung.page.getByText("Chốt kèo rồi! Cả nhóm đã thấy thẻ này.")).toBeVisible();
 }
 
 async function saveAccount(page: Page, slug: string, accountNumber: string) {
@@ -77,15 +75,13 @@ test.describe("@slice05 trả tiền", () => {
     await joinAs(browser, slug, "Tuấn");
     // Khoa vào kèo rồi bấm "đổi": tên Khoa không còn máy nào, máy mới chọn tên không bị hỏi lại.
     const khoaOld = await joinAs(browser, slug, "Khoa");
-    await khoaOld.page.getByRole("button", { name: "đổi" }).click();
-    await expect(khoaOld.page.getByText(/Bạn đang vote với tên/)).toHaveCount(0);
-    await homestayAndClose(hung, slug);
+    await khoaOld.page.getByRole("button", { name: "Không phải bạn?" }).click();
+    await expect(khoaOld.page.getByText(/Bạn là\s*Khoa/)).toHaveCount(0);
+    await closeAndAddHomestay(hung, slug);
 
     // Hùng được nợ mà chưa nhập TK: thẻ mời nhập ở tab Trả tiền (Q9).
     await hung.page.goto(`/k/${slug}/tra-tien`);
-    await expect(
-      hung.page.getByText(/Bạn được nhận\s*1\.740\.000\s₫\.\s*Nhập tài khoản/),
-    ).toBeVisible();
+    await expect(hung.page.getByText(/Tổng bạn được nhận lại\s*1\.740\.000\s₫/)).toBeVisible();
     await hung.page.getByRole("link", { name: "Nhập tài khoản nhận tiền" }).click();
     await hung.page.waitForURL(new RegExp(`/k/${slug}/tra-tien/tai-khoan$`));
 
@@ -124,13 +120,13 @@ test.describe("@slice05 trả tiền", () => {
     expect(missing.status()).toBe(404);
     await stranger.close();
 
-    // AC-13.7: máy mới của Khoa → tab Kèo "Xem mình nợ bao nhiêu" → chạm tên → S10.
+    // AC-13.7: máy mới của Khoa → tab Kèo "Xem mình cần trả bao nhiêu" → chạm tên → S10.
     const khoa = await device(browser);
     await khoa.context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await fakeShareSheet(khoa.page, "AbortError");
     await khoa.page.goto(`/k/${slug}`);
     await expect(khoa.page.getByText("Bạn là ai trong nhóm?")).toBeVisible();
-    await khoa.page.getByRole("button", { name: "Xem mình nợ bao nhiêu" }).click();
+    await khoa.page.getByRole("button", { name: "Xem mình cần trả bao nhiêu" }).click();
     await khoa.page.getByRole("button", { name: /^Khoa/ }).click();
     await khoa.page.waitForURL(new RegExp(`/k/${slug}/tra-tien$`));
 
@@ -194,13 +190,13 @@ test.describe("@slice05 trả tiền", () => {
     // AC-14.1: đánh dấu đã chuyển → P14.
     await card.getByRole("button", { name: "Mình đã chuyển 870.000 ₫ cho Hùng" }).click();
     await expect(khoa.page.getByText(/Đã ghi nhận bạn chuyển cho\s*Hùng/)).toBeVisible();
-    await expect(khoa.page.getByText(/Bạn không còn nợ ai trong kèo này\./)).toBeVisible();
+    await expect(khoa.page.getByText(/Bạn không cần chuyển cho ai nữa\./)).toBeVisible();
     await expect(khoa.page.getByText(/✓ Đã chuyển · \d{2}:\d{2}/)).toBeVisible();
     await expectNoSeriousA11y(khoa.page, khoa.page.getByRole("button", { name: "Hoàn tác" }));
 
     // Tiến độ cả nhóm ở tab Kèo của Hùng: 1/2 lần chuyển (AC-17.1).
     await hung.page.goto(`/k/${slug}`);
-    await expect(hung.page.getByText("1/2 lần chuyển")).toBeVisible();
+    await expect(hung.page.getByText("Xong 1/2 lần chuyển")).toBeVisible();
 
     // AC-14.2: hoàn tác → quay lại "Chưa chuyển".
     await khoa.page.getByRole("button", { name: "Hoàn tác" }).click();
@@ -214,7 +210,7 @@ test.describe("@slice05 trả tiền", () => {
     const hung = await createTripAsHung(browser);
     const { slug } = hung;
     const khoa = await joinAs(browser, slug, "Khoa");
-    await homestayAndClose(hung, slug);
+    await closeAndAddHomestay(hung, slug);
     await saveAccount(hung.page, slug, "000011112222");
 
     // AC-23.1: máy B chọn tên Hùng (xác nhận máy mới) → S9 báo chờ 24 giờ, không lưu được.

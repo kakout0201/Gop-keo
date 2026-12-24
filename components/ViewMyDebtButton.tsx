@@ -5,7 +5,7 @@ import { useState } from "react";
 import { WhoAreYouSheet } from "@/components/WhoAreYouSheet";
 import type { AvatarMember } from "@/components/MemberAvatar";
 
-// P18 → P19 → S10 (US-20, AC-13.7): người mới chạm "Xem mình nợ bao nhiêu", chạm tên, tới thẳng tab Trả tiền.
+// P18 → P19 → S10 (US-20, AC-13.7): người mới chạm "Xem mình cần trả bao nhiêu", chạm tên, tới thẳng tab Trả tiền.
 export function ViewMyDebtButton({
   slug,
   members,
@@ -24,7 +24,7 @@ export function ViewMyDebtButton({
         onClick={() => setOpen(true)}
         className="flex h-14 items-center justify-center rounded-full bg-primary text-[18px] font-extrabold text-on-primary"
       >
-        Xem mình nợ bao nhiêu
+        Xem mình cần trả bao nhiêu
       </button>
       <WhoAreYouSheet
         open={open}

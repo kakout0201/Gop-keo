@@ -1,7 +1,7 @@
 import { formatVnd } from "@/lib/domain/money";
 import type { Progress } from "@/lib/domain/types";
 
-// "Cả nhóm đã trả 2/6 lần chuyển · 1.620.000 / 3.510.000 ₫" (US-17, PRD R7) ở S6 và S11.
+// "Cả nhóm đã trả · Xong 2/6 lần chuyển · 1.620.000 / 3.510.000 ₫" (US-17, PRD R7) ở S6 và S11.
 export function ProgressCard({ progress }: { progress: Progress }) {
   const percent = Math.round((progress.paidVnd / Math.max(progress.totalVnd, 1)) * 100);
   return (
@@ -12,7 +12,9 @@ export function ProgressCard({ progress }: { progress: Progress }) {
       <p className="flex items-center justify-between gap-3">
         <span className="font-extrabold">Cả nhóm đã trả</span>
         <span className="text-caption text-text-muted">
-          {progress.doneLines}/{progress.totalLines} lần chuyển
+          {progress.paidVnd === 0
+            ? "Chưa ai trả"
+            : `Xong ${progress.doneLines}/${progress.totalLines} lần chuyển`}
         </span>
       </p>
       <div

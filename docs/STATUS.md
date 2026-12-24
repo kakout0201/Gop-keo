@@ -18,14 +18,23 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 - **Thao tác 1 giây & chống lỡ tay** `feat/fast-inputs-and-bank-picker` (không đổi DB): chip + ô tìm ngân hàng, gợi ý số tiền,
   giữ link và tin mời đã sửa ở S2, Toast dưới tiêu đề. PR #24 đã merge, production `39a01fa` smoke 4/4.
 
+### v1.4 — Dễ hiểu cho người chưa dùng app bao giờ (2026-12-24)
+- Chủ dự án duyệt 3 PR, giao Claude Code quyết định chính; app miễn phí nên **không** dùng AI đọc bill/lịch trình.
+- **PR 1** `feat/easy-to-understand`: app theo giai đoạn (chưa chốt chỉ có màn chọn ngày, khoản chi đầu tiên chờ chốt; R2), câu chữ
+  không còn "vote / phiếu / số dư / nợ", "Chia đều" / "Chia không đều", trang chủ 3 bước, S8 hiện số còn lại, "Nhắc … nhập tài khoản" là
+  nút chính. Có migration `20261224104916_expense_after_closing.sql` (chỉ `create or replace`, cùng chữ ký): merge và deploy trước,
+  `db push` sau (code cũ không có câu báo cho `NOT_CLOSED`); chưa push thì chỉ có giao diện chặn, gọi thẳng action vẫn ghi được.
+- **PR 2** (sau): chọn nơi đi kèm ngày của từng nơi. **PR 3** (sau): ghim link tham khảo và thêm nhiều mục lịch trình một lúc.
+- **Chưa kiểm chứng:** người lớn tuổi, người chưa dùng bao giờ tự dùng không cần hướng dẫn.
+
 ### v1.3 — Vá theo người dùng thật & lịch trình (2026-12-24)
 - Chủ dự án: brief được đổi theo nhu cầu thiết yếu. iPhone 14 Plus trong Zalo: tải ảnh lỗi, "Gửi ảnh" chạy được.
 - **PR 1** `fix/tester-round-1` (không đổi DB): lưu ảnh trên iOS, banner "0 ₫", hoạt động gom theo ngày, gõ tắt số tiền, bấm dồn
   không tạo trùng, giá "2800k" không còn thành 2.800 ₫, link chỗ ở sau khi chốt, tin nhắc nhập tài khoản.
   PR #27 đã merge, production `b46eab2` smoke 4/4.
 - **PR 2** `feat/trip-plan`: lịch trình (R18, US-30), sửa tên (US-31), "Kèo của bạn" (R19, US-32), đếm ngược trên thẻ ghim. **Có
-  migration** `20261224085725_trip_plan_and_rename.sql`: chờ chủ dự án `npx supabase db push` rồi mới merge.
-- **Chờ chủ dự án quyết:** đọc bill bằng AI (tốn phí mỗi ảnh, ảnh bill gửi cho bên thứ ba, cần khóa API).
+  migration** `20261224085725_trip_plan_and_rename.sql`: đã `db push` (12/12). PR #28 đã merge, production `1f33625` smoke 4/4.
+- Đọc bill bằng AI: **bỏ** (chủ dự án: app miễn phí, chưa có tiền gọi model).
 - **Chưa kiểm chứng:** nút "Lưu / Gửi ảnh" và ô chọn giờ trên iPhone thật trong Zalo.
 - **Để sau:** "Mình đi / Không đi được", xóa thành viên vào nhầm, góp quỹ trước.
 

@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: LayoutProps<"/k/[slug]">): Pr
   const meta = await tripMeta(slug);
   if (!meta) return { title: "Góp Kèo" };
   const title = `${meta.creatorName} rủ đi ${meta.title}`;
-  const description = "Chạm link chọn ngày với chỗ, không cần đăng ký.";
+  const description = "Chạm link chọn ngày bạn đi được, không cần đăng ký.";
   return { title, description, openGraph: { title, description, siteName: "Góp Kèo" } };
 }
 
@@ -38,8 +38,15 @@ async function TripShell({
   return (
     <>
       <AutoRefresh />
-      <div className="flex flex-1 flex-col pb-[84px]">{children}</div>
-      <TabBar slug={slug} dots={view.me?.dots ?? { keo: false, chiTieu: false, traTien: false }} />
+      <div className={`flex flex-1 flex-col ${view.trip.tabsOpen ? "pb-[84px]" : "pb-4"}`}>
+        {children}
+      </div>
+      {view.trip.tabsOpen ? (
+        <TabBar
+          slug={slug}
+          dots={view.me?.dots ?? { keo: false, chiTieu: false, traTien: false }}
+        />
+      ) : null}
     </>
   );
 }

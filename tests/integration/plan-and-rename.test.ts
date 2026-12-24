@@ -8,7 +8,7 @@ import { connectLocalDb, type Sql } from "./helpers/db";
 import { actAs, crewByAction, type Crew } from "./helpers/expenses";
 import { fingerprint } from "./helpers/fingerprint";
 import { newDevice } from "./helpers/request";
-import { cleanupTrip } from "./helpers/trips";
+import { cleanupTrip, reopenInDb } from "./helpers/trips";
 
 // v1.3 PR 2 — lịch trình (R18), sửa tên, "Kèo của bạn". 05-test-plan I-45..I-49.
 
@@ -195,9 +195,10 @@ describe("Sửa tên và Kèo của bạn", () => {
     newDevice();
     expect(await myTrips()).toEqual([]);
     actAs(a, "Linh");
-    expect((await myTrips()).map((t) => [t.slug, t.status])).toEqual([[a.trip.slug, "Đang vote"]]);
-    await sql`update trips set status = 'closed', closed_at = now(),
-              closed_date_option_id = ${b.trip.dateOptionIds[0]} where id = ${b.trip.tripId}`;
+    await reopenInDb(sql, a.trip.tripId);
+    expect((await myTrips()).map((t) => [t.slug, t.status])).toEqual([
+      [a.trip.slug, "Đang chọn ngày"],
+    ]);
     actAs(b, "Mai");
     const [closed] = await myTrips();
     expect(closed.slug).toBe(b.trip.slug);

@@ -7,41 +7,42 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 ## A. Chốt kèo
 
 ### US-01 Tạo kèo
-- **AC-01.1** Given tôi mở trang chủ lần đầu, When tôi bấm "Tạo kèo", nhập "Vũng Tàu 2N1Đ", tên "Hùng",
-  chạm 14, 15, 21, 22, 28, 29/11/2026 và bấm "Tạo kèo", Then tôi tới S2, kèo có 3 lựa chọn ngày
+- **AC-01.1** Given tôi mở trang chủ lần đầu, When tôi bấm "Tạo chuyến đi", nhập "Vũng Tàu 2N1Đ", tên "Hùng",
+  chạm 14, 15, 21, 22, 28, 29/11/2026 và bấm "Tạo chuyến đi", Then tôi tới S2, kèo có 3 lựa chọn ngày
   "T7–CN 14–15/11", "T7–CN 21–22/11", "T7–CN 28–29/11", và tôi là thành viên "Hùng" (người tạo).
 - **AC-01.2** Given lịch ở S1, When tôi chạm ngày đã qua, Then ngày đó không chọn được.
 - **AC-01.3** Given tôi chọn 30/11 và 1/12, When tôi chuyển sang tháng 12, Then dòng "Đã chọn" gộp được
   ngày của cả hai tháng thành một lựa chọn "T2–T3 30/11–1/12" (G12).
 - **AC-01.4** Given tôi thêm chỗ "Homestay Biển Xanh" giá 2.800.000, When tạo kèo, Then S3 hiện
   "Homestay Biển Xanh · 2.800.000 ₫/đêm". Link chỗ bắt đầu bằng `http://` hoặc `javascript:` bị từ chối.
-- **AC-01.5** Given tên kèo để trống hoặc chưa chọn ngày nào, When bấm "Tạo kèo", Then nút báo lỗi ngay
+- **AC-01.5** Given tên kèo để trống hoặc chưa chọn ngày nào, When bấm "Tạo chuyến đi", Then nút báo lỗi ngay
   dưới ô, dữ liệu đã nhập giữ nguyên.
 - **AC-01.6** Given mạng lỗi khi gửi, Then hiện banner lỗi + "Thử lại", không tạo kèo trùng khi bấm lại.
 - **AC-01.7** Given giá chỗ để trống, "0" hay "000", Then tạo được kèo và không màn nào hiện "0 ₫/đêm"; giá từ 1 đến
   999 → báo "Giá chỗ ở tối thiểu 1.000 ₫". Gõ toàn số 0 rồi rời ô thì ô tự xóa trắng. Ô giá có gợi ý số tiền như AC-09.9.
-- **AC-01.8** Given trang chưa chạy xong JS, Then nút "Tạo kèo" / "Lưu thay đổi" khóa.
+- **AC-01.8** Given trang chưa chạy xong JS, Then nút "Tạo chuyến đi" / "Lưu thay đổi" khóa.
 - **AC-01.9** Given giá "2800k" hay "2tr8", Then ô tự đổi thành 2.800.000; giá không đọc được, hoặc chỗ có giá/link mà chưa có
-  tên → báo lỗi, không lưu nhầm và không âm thầm bỏ chỗ. Bấm "Tạo kèo" hai lần liền chỉ tạo một kèo.
+  tên → báo lỗi, không lưu nhầm và không âm thầm bỏ chỗ. Bấm "Tạo chuyến đi" hai lần liền chỉ tạo một kèo.
 
 ### US-02 Chia sẻ link
 - **AC-02.1** Given vừa tạo kèo, When ở S2, Then thấy tin mời "Hùng rủ đi Vũng Tàu 2N1Đ nè! Chạm link chọn
-  ngày với chỗ, không cần đăng ký: {link}" và nút "Copy link".
+  ngày bạn đi được, không cần đăng ký: {link}" và nút "Copy link".
 - **AC-02.2** When bấm "Gửi vào Zalo" trên điện thoại có chia sẻ hệ thống, Then bảng chia sẻ mở với tin mời;
   máy không có thì nút là "Copy tin mời gửi Zalo", tin được copy và báo "Đã copy".
 - **AC-02.3** Given đã có Linh, Tuấn, Mai vào kèo, Then S2 hiện avatar và "3 người đã vào kèo". Chưa có ai thì hiện "Đã có bạn (Hùng) ·
-  Gửi link để mọi người cùng vào vote nhé!".
+  Gửi link để mọi người vào chọn ngày nhé!".
 - **AC-02.4** When chạm "Vui vẻ" / "Lịch sự" / "Ngắn gọn" ở S2, Then tin mời đổi theo mẫu R11 ("Lịch sự" không có "nè/nha"),
   sửa được trước khi gửi; gửi hay copy đúng chữ đang hiện.
 - **AC-02.5** Given tin mời không còn link kèo (bị xóa hoặc có chữ dính liền sau link), Then hiện câu nhắc và nút "Chèn lại link
   kèo"; bấm gửi/copy luôn thì link tự nối vào cuối, ô tin hiện đúng chữ đã gửi.
 - **AC-02.6** Given đã tự sửa tin, When chạm mẫu khác, Then hiện "Đã thay tin bạn vừa sửa." và nút "Lấy lại tin đã sửa" trả về
   nguyên văn cùng mẫu cũ, kể cả khi đã chạm thử thêm mẫu khác.
-- **AC-02.7** Toast ở mọi màn hiện ngay dưới phần tiêu đề, không che `<h1>` (kể cả tên kèo nhiều dòng) và không chặn chạm.
+- **AC-02.7** Toast ở mọi màn hiện ngay dưới phần tiêu đề, không che `<h1>` (kể cả tên kèo nhiều dòng) và không chặn chạm. Báo
+  "Chốt kèo rồi!" nằm trong trang, trên thẻ ghim, không che ngày vừa chốt.
 
 ### US-03 Mở link không cần nhập gì
 - **AC-03.1** Given máy B chưa từng mở Góp Kèo, When mở link trong trình duyệt Zalo, Then thấy tên kèo,
-  "4/7 người đã vote · bạn chưa vote", các lựa chọn, số phiếu, avatar người vote, "★ Đang dẫn",
+  "4/7 người đã chọn · bạn chưa chọn", các lựa chọn, "N người chọn" / "Chưa ai chọn", avatar người chọn, "★ Nhiều người chọn nhất",
   mà không phải nhập gì; máy B **chưa** được đặt cookie.
 - **AC-03.2** Given trang có dữ liệu mẫu, When mở qua 4G trên Android tầm trung, Then nội dung chính hiện
   ≤ 3 giây (đo LCP).
@@ -51,11 +52,11 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-04.1** Given máy B chưa chọn tên, When chạm "T7–CN 21–22/11", Then sheet "Bạn là ai trong nhóm?"
   mở với chip tên đã có và "Chưa thấy tên mình?".
 - **AC-04.2** When tôi chạm "Tuấn" (hoặc gõ "Tuấn" rồi "Vào kèo"), Then sheet đóng, phiếu cho 21–22/11
-  được lưu, toast "Đã lưu vote của Tuấn!", dòng đầu đổi thành "5/7 người đã vote · bạn đã vote", và có
-  dòng "Bạn đang vote với tên Tuấn · đổi".
+  được lưu, toast "Đã lưu lựa chọn của Tuấn!", dòng đầu đổi thành "5/7 người đã chọn · bạn đã chọn", và có
+  dòng "Bạn là Tuấn · Sửa tên · Không phải bạn?".
 - **AC-04.3** Given đã chọn tên, When chạm thêm "Homestay Biển Xanh", Then lưu ngay (1 chạm), ô đó nền
   `primary-soft` + ô tích; chạm lại thì bỏ phiếu.
-- **AC-04.4** Given lựa chọn có nhiều phiếu nhất, Then có nhãn "★ Đang dẫn" ở dòng riêng, không tô nền;
+- **AC-04.4** Given lựa chọn có nhiều phiếu nhất, Then có nhãn "★ Nhiều người chọn nhất" ở dòng riêng, không tô nền;
   hai lựa chọn hòa thì cả hai có nhãn.
 - **AC-04.5** Given máy B mất mạng, When chạm vote, Then ô quay lại trạng thái cũ và báo lỗi.
 - **AC-04.6 [Q5]** Given "Tuấn" đã được máy C chọn, When máy B chạm "Tuấn", Then hỏi "Tên Tuấn đang được
@@ -66,33 +67,36 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-04.9** Given Nam vào kèo lúc 20:00, Then trong 48 giờ avatar Nam có nhãn "mới" ở mọi chỗ (S3, S4, S7, S8, S10,
   S11); sau 48 giờ nhãn mất. Người tạo kèo không bao giờ có nhãn.
 - **AC-04.8** Given kèo đã đủ 20 người [Q10], When gõ tên mới, Then báo "Kèo đã đủ 20 người."
-- **AC-04.10** Given kèo đã chốt và máy đã chọn tên Khoa, Then S6 có dòng "Bạn đang xem với tên Khoa · đổi"; bấm "đổi"
+- **AC-04.10** Given kèo đã chốt và máy đã chọn tên Khoa, Then S6 có dòng "Bạn là Khoa · Không phải bạn?"; bấm "Không phải bạn?"
   thì máy trở lại chưa chọn tên.
-- **AC-04.11** Given máy chưa chọn tên (hoặc vừa bấm "đổi"), Then đầu S3 và S6 (kể cả khi chưa có khoản chi) có "Bạn chưa
+- **AC-04.11** Given máy chưa chọn tên (hoặc vừa bấm "Không phải bạn?"), Then đầu S3 và S6 (kể cả khi chưa có khoản chi) có "Bạn chưa
   chọn tên · Chọn tên của bạn"; When chọn lại tên cũ, Then phiếu cũ hiện đúng như trước, không thêm hay bỏ phiếu, và
-  người tạo thấy lại "Chốt kèo"/"Sửa kèo" (S3), "Mở lại vote" (S6) mà không tải lại trang. Ở S6 đã có khoản chi, cả thẻ
+  người tạo thấy lại "Chốt kèo"/"Sửa kèo" (S3), "Chọn lại ngày đi" (S6) mà không tải lại trang. Ở S6 đã có khoản chi, cả thẻ
   "Bạn là ai trong nhóm?" chạm được.
 - **AC-04.12** Given đã chọn tên, When chạm một lựa chọn nhiều lần liên tiếp, Then ô và số phiếu đổi ngay từng lần, chỉ gửi
   trạng thái cuối một lần sau 250 ms, hiện "Đang lưu…" cạnh dòng tên và không có toast (toast chỉ khi lỗi hoặc AC-04.2);
-  sang trang khác trong app, ẩn app hay khóa máy khi chưa hết 250 ms vẫn lưu. Đang lưu thì chưa bấm được "đổi".
+  sang trang khác trong app, ẩn app hay khóa máy khi chưa hết 250 ms vẫn lưu. Đang lưu thì chưa bấm được "Không phải bạn?".
   Mất mạng giữa nhiều lần chạm thì ô quay về đúng trạng thái trên server.
 
 ### US-05 Ai chưa vote
-- **AC-05.1** Given 6/7 đã vote, Then người tạo thấy "Bạn rủ · 6/7 đã vote · còn Khoa".
-- **AC-05.2** When bấm "Nhắc khéo người chưa vote", Then copy tin "Còn Khoa chưa vote kèo Vũng Tàu 2N1Đ nè!
-  Chạm link chọn ngày với chỗ, 1 phút thôi: {link}" và báo đã copy.
+- **AC-05.1** Given 6/7 đã vote, Then người tạo thấy "Bạn rủ · 6/7 đã chọn · còn Khoa".
+- **AC-05.2** When bấm "Nhắc người chưa chọn", Then copy tin "Còn Khoa chưa chọn ngày cho kèo Vũng Tàu 2N1Đ nè!
+  Chạm link chọn ngày bạn đi được, 1 phút thôi: {link}" và báo đã copy.
 
 ### US-06 Chốt kèo
 - **AC-06.1** Given tôi là người tạo, When bấm "Chốt kèo", Then S5 chọn sẵn "T7–CN 21–22/11" và "Homestay
-  Biển Xanh" (★ Nhiều phiếu nhất), có câu "Còn Khoa chưa vote. Chốt luôn cũng được, Khoa vẫn xem được kết quả."
+  Biển Xanh" (★ Nhiều người chọn nhất), có câu "Còn Khoa chưa chọn. Chốt luôn cũng được, Khoa vẫn xem được kết quả."
 - **AC-06.2** When bấm "Chốt kèo" ở S5, Then mọi máy thấy thẻ ghim "Đã chốt · T7–CN 21–22/11 · Homestay
   Biển Xanh · 7 người đi" ở đầu tab Kèo và không vote được nữa.
 - **AC-06.3** Given tôi không phải người tạo, Then không thấy nút "Chốt kèo"; gọi thẳng action → `FORBIDDEN`.
-- **AC-06.4** Given chỗ đã chốt có link, Then thẻ ghim S6 vẫn có "Xem chỗ ({tên miền})".
+- **AC-06.4** Given chỗ đã chốt có link, Then thẻ ghim S6 vẫn có "Xem chỗ ở ({tên miền})".
+- **AC-06.6 [R2, v1.4]** Given kèo chưa chốt và chưa có gì, Then không có thanh tab; mở thẳng link Lịch trình, Chi tiêu, Thêm khoản chi,
+  Trả tiền thấy "Kèo chưa chốt" và nút "Về trang chọn ngày"; gọi thẳng `createExpense` → `NOT_CLOSED`, DB không đổi. Chốt xong thì
+  hiện đủ 4 tab. Chốt rồi mở lại mà đã có khoản chi hay mục lịch trình thì vẫn còn đủ 4 tab, khoản chi vẫn ghi tiếp được.
 - **AC-06.5** Thẻ ghim có "Còn 21 ngày" / "Ngày mai đi" / "Ngày 2/3"; đi xong thì không còn.
 
 ### US-07 Mở lại vote [Q7]
-- **AC-07.1** Given kèo đã chốt, When người tạo bấm "Mở lại vote" và xác nhận, Then thẻ ghim mất, phiếu cũ
+- **AC-07.1** Given kèo đã chốt, When người tạo bấm "Chọn lại ngày đi" và xác nhận "Mở lại", Then thẻ ghim mất, phiếu cũ
   còn nguyên, mọi người vote tiếp được; chi tiêu không đổi.
 - **AC-07.2** Given vừa chốt kèo, When bấm Back của trình duyệt, Then không về màn chốt; mở lại vote rồi vẫn chốt được lần nữa.
 
@@ -104,22 +108,22 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 
 ### US-09 Thêm khoản chi
 - **AC-09.1** Given Tuấn đã chọn tên, When ở S7 nhập 600.000, "Bia", Ai đã trả = Tuấn, bỏ chọn Mai và Thảo,
-  Then thấy "Chia đều cho 5 người: 120.000 ₫ mỗi người" và "Mai và Thảo không bị tính khoản này.";
+  Then thấy "Chia đều 5 người, mỗi người 120.000 ₫" và "Mai và Thảo không bị tính khoản này.";
   không có câu làm tròn.
 - **AC-09.2 [Q1]** When chọn cả 7 người cho 600.000, Then thấy "Chia lẻ nên làm tròn đến 1.000 ₫: 86.000 ₫
   mỗi người, riêng Tuấn (người trả) 84.000 ₫."
-- **AC-09.3** When bấm "Lưu khoản chi", Then về S8, toast "Đã lưu khoản Bia. Số dư đã được tính lại."
+- **AC-09.3** When bấm "Lưu khoản chi", Then về S8, toast "Đã lưu khoản Bia. App đã tính lại phần mỗi người."
 - **AC-09.4** Given số tiền < 1.000 ₫, > 500.000.000 ₫, có số lẻ, hoặc không chọn ai để chia, Then không lưu được, báo lỗi tại ô.
 - **AC-09.9** When gõ 1–3 chữ số ở "Số tiền", "Số riêng" hay giá mỗi đêm (vd 15), Then hiện chip 15.000 ₫ · 150.000 ₫ ·
   1.500.000 ₫ (chỉ mức không quá trần; trần của số riêng là số tiền của khoản), chạm là điền.
 - **AC-09.5** "Ai đã trả?" là hàng chip chọn một người. Mặc định: "Ai đã trả" = tôi, "Chia cho ai" = cả nhóm.
-- **AC-09.6 [R3a, v1.1]** Given Hùng ghi bia 400.000 ₫ chia Hùng, Tuấn, Mai, When bấm "Có người trả số riêng?" và
-  nhập Tuấn 200.000, Then thấy "Số riêng: Tuấn 200.000 ₫." và "Còn lại chia đều cho 2 người: 100.000 ₫ mỗi người";
+- **AC-09.6 [R3a, v1.1]** Given Hùng ghi bia 400.000 ₫ chia Hùng, Tuấn, Mai, When chọn "Chia không đều" và
+  nhập Tuấn 200.000, Then thấy "Tuấn trả 200.000 ₫." và "2 người còn lại, mỗi người 100.000 ₫";
   lưu xong số dư Tuấn −200.000 ₫. Màn mặc định không có ô số riêng.
 - **AC-09.7 [R3a]** Given số riêng vượt số tiền, hết tiền cho người còn lại, hoặc ai cũng có số riêng mà tổng lệch,
   Then không lưu được, báo câu R3a ở ô "Chia cho ai?".
 - **AC-09.8 [R3a]** Given khoản có số riêng, When mở sửa, Then ô số riêng hiện sẵn; bỏ số riêng rồi lưu → lịch sử có
-  "Số riêng của Tuấn: 200.000 ₫ → không có".
+  "Phần riêng của Tuấn: 200.000 ₫ → không có".
 - **AC-09.10 [R16, v1.2]** S7 có 4 chip "Phân loại (không bắt buộc)"; chọn được một, chạm lại là bỏ chọn; không chọn vẫn lưu
   được. Khoản có phân loại thì S8 hiện nhãn cạnh tên khoản.
 - **AC-09.11** Ô "Số tiền" và "Số riêng" nhận "150k", "1tr5", "1,5tr" (dán hoặc bàn phím đầy đủ) và đổi thành số đầy đủ khi rời ô; không đọc được thì báo "Nhập số nguyên
@@ -128,9 +132,11 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 
 ### US-10 Bảng chi tiêu
 - **AC-10.1** Given 3 khoản dữ liệu mẫu, Then S8 hiện "Chi tiêu · 3 khoản · 5.850.000 ₫", từng khoản
-  ("Bia 600.000 ₫ · Tuấn trả · chia 5, trừ Mai và Thảo · 120.000 ₫/người") và số dư: Hùng nhận 1.930.000 ₫,
-  Linh nhận 1.580.000 ₫, Tuấn nợ 270.000 ₫, Mai nợ 750.000 ₫, Thảo nợ 750.000 ₫, Nam nợ 870.000 ₫,
-  Khoa nợ 870.000 ₫.
+  ("Bia 600.000 ₫ · Tuấn trả · chia 5, trừ Mai và Thảo · 120.000 ₫/người") và "Ai trả thêm, ai nhận lại": Hùng được nhận lại 1.930.000 ₫,
+  Linh được nhận lại 1.580.000 ₫, Tuấn cần trả 270.000 ₫, Mai cần trả 750.000 ₫, Thảo cần trả 750.000 ₫, Nam cần trả 870.000 ₫,
+  Khoa cần trả 870.000 ₫.
+- **AC-10.5 [R4, v1.4]** Given An đã chuyển Dũng 100.000 ₫ rồi khoản đó sửa thành Chi trả, Then S8 ghi An vừa "cần trả 100.000 ₫" vừa
+  "được nhận lại 100.000 ₫", không ghi "đã xong".
 - **AC-10.2** Given khoản chia lẻ, Then dòng khoản ghi rõ phần khác ("86.000 ₫/người, Tuấn 84.000 ₫").
 - **AC-10.3** Given chưa có khoản nào, Then "Chưa có khoản chi nào" + nút "Thêm khoản chi".
 - **AC-10.4** "Hoạt động" gom theo ngày ("Hôm nay", "Hôm qua", "T7 21/11"), hiện 5 dòng mới nhất; bấm "Xem n hoạt động trước đó" để
@@ -170,9 +176,9 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-12.2 [Q4]** Then S9 có câu "Chỉ người trong nhóm đã chọn tên mới thấy số tài khoản này. Bạn xóa được
   bất cứ lúc nào."
 - **AC-12.3** Given máy chưa chọn tên, Then không có số TK nào trong HTML/JSON trả về (kiểm bằng xem nguồn).
-- **AC-12.4** When Hùng bấm "Xóa tài khoản", Then người nợ Hùng thấy "Hùng chưa nhập tài khoản. Bạn có thể
-  nhắc Hùng." thay cho QR.
-- **AC-12.9** Given người nhận chưa nhập tài khoản, Then thẻ S10 có "Copy tin nhắc Hùng"; tin có số tiền và link mở thẳng màn nhập.
+- **AC-12.4** When Hùng bấm "Xóa tài khoản", Then người nợ Hùng thấy "Hùng chưa nhập tài khoản nên chưa có mã để
+  quét…" và nút "Nhắc Hùng nhập tài khoản" thay cho QR.
+- **AC-12.9** Given người nhận chưa nhập tài khoản, Then nút chính của thẻ S10 là "Nhắc Hùng nhập tài khoản" (copy tin nhắc), "Mình đã chuyển…" là nút phụ; tin có số tiền và link mở thẳng màn nhập.
 - **AC-12.7** Given máy gắn vào tên có sẵn chưa đủ 24 giờ, Then S9 không cho lưu/xóa (xem AC-23.1).
 - **AC-12.5** Given Hùng mở kèo khác trên cùng máy, When vào S9, Then ngân hàng/số TK/tên được điền sẵn
   (nhớ trên máy), vẫn phải bấm "Lưu tài khoản".
@@ -191,21 +197,22 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   870.000 ₫ và nội dung.
 - **AC-13.5** Given Tuấn phải chuyển 2 người (Hùng 190.000 ₫, Linh 80.000 ₫), Then thấy 2 thẻ "lần 1/2",
   "lần 2/2"; thẻ 1 mở, thẻ 2 thu gọn; đánh dấu xong thẻ 1 thì thẻ 2 tự mở.
-- **AC-13.6** Given Khoa không nợ ai, Then "Bạn không còn nợ ai trong kèo này."
-- **AC-13.7** Given người mới mở link sau khi có chi tiêu (US-20), Then tab Kèo có nút "Xem mình nợ bao nhiêu";
+- **AC-13.6** Given Khoa không nợ ai, Then "Bạn không cần chuyển cho ai nữa."
+- **AC-13.7** Given người mới mở link sau khi có chi tiêu (US-20), Then tab Kèo có nút "Xem mình cần trả bao nhiêu";
   chạm tên ở S4 → tới thẳng S10 của mình (≤ 2 chạm).
 
 ### US-14 Đánh dấu đã chuyển, hoàn tác
 - **AC-14.1** When Khoa bấm "Mình đã chuyển 870.000 ₫ cho Hùng", Then P14: "Đã chuyển · 21:40", "Đã ghi nhận
-  bạn chuyển cho Hùng. Hùng sẽ thấy tên bạn trong mục "Đã trả".", "Bạn không còn nợ ai trong kèo này.",
+  bạn chuyển cho Hùng. Hùng sẽ thấy tên bạn trong mục "Đã trả".", "Bạn không cần chuyển cho ai nữa.",
   nút "Hoàn tác" và "Xong".
 - **AC-14.2** When Khoa bấm "Hoàn tác", Then quay về trạng thái "Chưa chuyển", Hùng thấy Khoa lại ở "Chưa trả bạn".
 - **AC-14.3** Given Tuấn vừa sửa khoản làm số Khoa nợ đổi, When Khoa bấm nút với số cũ, Then báo "Số liệu vừa
   thay đổi" và hiện số mới, chưa ghi gì.
+- **AC-14.5 [v1.4]** Dưới nút "Mình đã chuyển…" luôn có câu "Bấm khi bạn đã trả tiền mặt hoặc đã chuyển khoản. App không tự chuyển tiền."
 - **AC-14.4** Given Nam (không phải người ghi), Then không hoàn tác được lần chuyển của Khoa.
 
 ### US-15 Người được nợ xem ai đã trả
-- **AC-15.1** Given Nam đã trả 870.000 ₫, Khoa và Tuấn chưa, Then Hùng thấy "Bạn được nhận 1.930.000 ₫" (một
+- **AC-15.1** Given Nam đã trả 870.000 ₫, Khoa và Tuấn chưa, Then Hùng thấy "Tổng bạn được nhận lại 1.930.000 ₫" (một
   dòng, không ngắt), "Bạn đã nhận 870.000 ₫ · Còn 1.060.000 ₫ từ 2 người", "Chưa trả bạn (2)": Khoa 870.000 ₫,
   Tuấn 190.000 ₫, "Đã trả bạn (1)": Nam 870.000 ₫ Đã chuyển, và câu "'Đã chuyển' do người trả tự đánh dấu.
   Bạn nên kiểm tra lại trong app ngân hàng." Không dòng nào có lần chuyển gần nhất do người trả tự đánh dấu
@@ -228,8 +235,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   còn màn "Tin nhắc đã copy". Tiêu đề trang: "Nhắc trả tiền · Góp Kèo".
 
 ### US-17 Tiến độ cả nhóm
-- **AC-17.1** Given Nam trả Hùng 870.000 ₫ và Mai trả Linh 750.000 ₫, Then S6/S11 hiện "Cả nhóm đã trả 2/6 lần
-  chuyển" và "1.620.000 / 3.510.000 ₫", thanh tiến độ ~46%.
+- **AC-17.1** Given Nam trả Hùng 870.000 ₫ và Mai trả Linh 750.000 ₫, Then S6/S11 hiện "Cả nhóm đã trả" "Xong 2/6 lần
+  chuyển" (chưa ai trả đồng nào: "Chưa ai trả") và "1.620.000 / 3.510.000 ₫", thanh tiến độ ~46%.
 
 ### US-18 Hoàn lại sau khi sửa [Q6]
 - **AC-18.1** Given Bia chia 6 (có Mai), kế hoạch cho Mai → Hùng 850.000 ₫ và Mai đã đánh dấu chuyển, When Bia
@@ -256,8 +263,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-21.4** Given Nam (không phải người nhận), Then không thấy nút; gọi thẳng action → `FORBIDDEN`, DB không đổi.
 
 ### US-22 Giải thích gộp nợ
-- **AC-22.1** Given Khoa nợ Hùng 870.000 ₫, Then ngay dưới thẻ đầu ở S10 có dòng "App đã gộp các khoản để cả nhóm
-  chuyển ít lần nhất · Xem chi tiết".
+- **AC-22.1** Given Khoa nợ Hùng 870.000 ₫, Then ngay dưới thẻ đầu ở S10 có dòng "Nhiều người đã trả tiền chung. App tính
+  gộp để bạn chuyển ít lần nhất. Xem chi tiết" (chỉ một người ứng tiền: "Đây là phần của bạn ở tất cả các khoản, cộng lại.").
 - **AC-22.2** When bấm "Xem chi tiết", Then sheet hiện: "Homestay 2.800.000 ₫ · Hùng trả · phần bạn 400.000 ₫",
   "Hải sản tối 2.450.000 ₫ · Linh trả · phần bạn 350.000 ₫", "Bia 600.000 ₫ · Tuấn trả · phần bạn 120.000 ₫",
   "Tổng phần của bạn 870.000 ₫ − bạn đã trả 0 ₫ = bạn cần chuyển 870.000 ₫", "Chuyển cho Hùng 870.000 ₫", và câu
@@ -270,7 +277,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-23.1** Given máy B chọn tên "Hùng" (đã có máy A) và xác nhận "Đây là bạn trên máy mới?", When máy B mở S9,
   Then thấy "Máy mới cần đợi 24 giờ mới được đổi tài khoản nhận tiền. Bạn dùng máy cũ, hoặc quay lại sau 21:05 24/11."
   (giờ = lúc gắn + 24 giờ), không lưu hay xóa được; gọi thẳng action → `FORBIDDEN`, tài khoản không đổi.
-- **AC-23.2** Given máy A của Hùng bấm "đổi" (bỏ gắn tên) rồi máy B chọn "Hùng", Then máy B vẫn phải đợi 24 giờ.
+- **AC-23.2** Given máy A của Hùng bấm "Không phải bạn?" (bỏ gắn tên) rồi máy B chọn "Hùng", Then máy B vẫn phải đợi 24 giờ.
 - **AC-23.3** Given máy A là máy tạo kèo (tên Hùng do máy A tạo), Then máy A lưu/xóa tài khoản ngay được.
 - **AC-23.4** Given Hùng đã có tài khoản và lưu một số TK khác lúc 21:05 23/11, When Khoa mở S10 trong 48 giờ sau
   đó, Then thẻ "Trả tiền cho Hùng" có cảnh báo màu đỏ phía trên QR "Hùng vừa đổi tài khoản nhận tiền lúc 21:05
@@ -280,12 +287,12 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   một máy mới lúc 09:30 25/11, hãy hỏi lại Nam trong Zalo trước khi chuyển."; sau 48 giờ cảnh báo mất.
 - **AC-23.5** Then hoạt động của kèo (cả người chưa chọn tên) có "Hùng vừa lưu tài khoản nhận tiền (MB Bank)"
   hoặc "Hùng vừa xóa tài khoản nhận tiền", không có số TK.
-- **AC-23.7** Given Hùng đã nhập tài khoản và máy này không phải máy gốc của tên Hùng, When bấm "đổi", Then app hỏi "Đổi sang tên khác?" và báo chọn lại tên Hùng
+- **AC-23.7** Given Hùng đã nhập tài khoản và máy này không phải máy gốc của tên Hùng, When bấm "Không phải bạn?", Then app hỏi "Chọn tên khác?" và báo chọn lại tên Hùng
   phải đợi 24 giờ mới đổi được tài khoản; "Thôi" thì giữ tên. Người chưa nhập tài khoản: đổi luôn, không hỏi.
-- **AC-23.8** Given Hùng là tên đầu tiên máy A tạo trong kèo, When bấm "đổi" (không bị hỏi), chọn tên khác, "đổi" rồi chọn lại Hùng, Then
+- **AC-23.8** Given Hùng là tên đầu tiên máy A tạo trong kèo, When bấm "Không phải bạn?" (không bị hỏi), chọn tên khác, "Không phải bạn?" rồi chọn lại Hùng, Then
   lưu/xóa tài khoản ngay được, không có dòng "vừa mở kèo trên một máy khác". Máy B chọn Hùng sau khi A bỏ vẫn theo AC-23.2.
 - **AC-23.9** Given máy A đã tạo tên "Khao" rồi gõ tên thứ hai "Khoa" trong cùng kèo, Then nhập tài khoản cho Khoa được
-  ngay; When bấm "đổi" (đã nhập tài khoản thì được báo trước như AC-23.7) rồi chọn lại Khoa, Then phải đợi 24 giờ.
+  ngay; When bấm "Không phải bạn?" (đã nhập tài khoản thì được báo trước như AC-23.7) rồi chọn lại Khoa, Then phải đợi 24 giờ.
 
 ### US-26 Tạo kèo mới với nhóm này [R13, v1.1]
 - **AC-26.1** Given kèo đã chốt và máy đã chọn tên, Then S6 có link "Tạo kèo mới với nhóm này"; kèo đang vote hoặc máy
@@ -325,7 +332,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-29.5** Given Linh lưu ghi chú rồi Hùng chỉ đổi link album, Then trên ghi chú vẫn ghi "Linh ghim".
 
 ### US-30 Lịch trình [R18, v1.3]
-- **AC-30.1** Đang vote: tab Lịch trình có "Chuẩn bị" và đủ "Ngày 1…n" theo lựa chọn dài nhất. Đã chốt: "Ngày 1 · T5 14/1".
+- **AC-30.1** Đã chốt: tab Lịch trình có "Chuẩn bị" và "Ngày 1 · T5 14/1"… Mở lại để chọn ngày: vẫn còn lịch đã ghi, số ngày theo lựa chọn dài nhất.
 - **AC-30.2** Thiếu tên hoặc link không `https://` → báo tại ô, không lưu. Thêm 18:30 rồi 05:00 thì 05:00 đứng trên.
 - **AC-30.3** Mục "Chuẩn bị" không có ô giờ; giao cho Hùng thì hiện "Hùng lo"; tích xong thì mọi máy đều thấy.
 - **AC-30.4** Given Linh vừa sửa mục Hùng đang mở, When Hùng lưu, Then báo "Người khác vừa sửa mục này…", chữ Hùng gõ còn nguyên;
@@ -337,7 +344,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 
 ### US-31 Sửa tên [R1, v1.3]
 - **AC-31.1** Linhh sửa thành "Linh" → mọi nơi hiện tên mới, vẫn là người đó. Trùng tên người khác → "Trong kèo đã có người tên này…".
-- **AC-31.2** Máy nhận lại tên từ máy khác không thấy "sửa tên"; gọi thẳng action → `FORBIDDEN`.
+- **AC-31.2** Máy nhận lại tên từ máy khác không thấy "Sửa tên"; gọi thẳng action → `FORBIDDEN`.
 
 ### US-32 Kèo của bạn [R19, v1.3]
 - **AC-32.1** Máy mới: trang chủ không có mục này. Máy đã vào kèo: có tên kèo, trạng thái, chạm là mở kèo.

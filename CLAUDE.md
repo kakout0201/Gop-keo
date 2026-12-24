@@ -124,6 +124,10 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
   (`navigator.onLine` vẫn `true` khi có sóng mà không ra mạng).
 - (v1.3) `localeCompare` xếp "~" trước chữ số: khóa "nằm cuối" của giờ dùng "99".
 - (v1.3) Tính năng đổi danh tính (sửa tên, nhận tên) phải soi lại với R12: máy lạ giải phóng được tên người khác là lập được tên giả.
+- (v1.4) Số tiền "còn lại" của một người không được bù trừ dòng phải trả với dòng được hoàn: đó là hai lần chuyển với hai người
+  (`leftTexts`). Bù trừ là ghi "đã xong" trong khi họ vẫn phải chuyển.
+- (v1.4) Ẩn một màn theo giai đoạn thì soát mọi thứ chỉ có ở màn đó (hoạt động R12, banner và chấm đỏ, toast): phải có chỗ khác để thấy.
+- (v1.4) Hàm SQL trả mã lỗi mới: deploy code trước rồi mới `db push`, vì code cũ không có câu báo cho mã đó.
 
 ## Cộng tác với Antigravity
 - File bàn giao chung: `docs/HANDOFF.md` (đọc khi bắt đầu phiên làm việc sửa lỗi/nâng cấp cùng Antigravity).

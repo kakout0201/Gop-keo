@@ -5,7 +5,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { expectOneLine, newDevice } from "./helpers";
+import { closeTrip, expectOneLine, newDevice } from "./helpers";
 
 // Bước 17 — ca biên chung (06-acceptance AC-G.2, AC-G.4, AC-G.5, AC-G.7; 05-test-plan §5 thử XSS).
 // Một kèo đủ dữ liệu: Hùng, người tên là chuỗi HTML, Khoa (tên dài 30 chữ liền); Homestay 2.610.000 chia 3; Hùng nhập TK.
@@ -22,12 +22,12 @@ async function device(browser: Browser): Promise<Device> {
 async function createTripAsHung(browser: Browser): Promise<Device & { slug: string }> {
   const d = await device(browser);
   await d.page.goto("/tao");
-  await d.page.getByLabel("Tên kèo").fill("W".repeat(60)); // không dấu cách: phải tự xuống dòng
+  await d.page.getByLabel("Tên chuyến đi").fill("W".repeat(60)); // không dấu cách: phải tự xuống dòng
   await d.page.getByLabel("Tên của bạn").fill("Hùng");
   await d.page.getByRole("button", { name: "Tháng sau" }).click();
   await d.page.getByRole("button", { name: /^Ngày 14\// }).click();
   await d.page.getByRole("button", { name: /^Ngày 15\// }).click();
-  await d.page.getByRole("button", { name: "Tạo kèo" }).click();
+  await d.page.getByRole("button", { name: "Tạo chuyến đi" }).click();
   await d.page.waitForURL(/\/k\/[A-Za-z0-9]{16}\/chia-se$/);
   return { ...d, slug: d.page.url().split("/k/")[1].split("/")[0] };
 }
@@ -39,23 +39,19 @@ async function joinAs(browser: Browser, slug: string, name: string): Promise<Dev
   await d.page.getByLabel("Tên của bạn").fill(name);
   await d.page.getByRole("button", { name: "Vào kèo" }).click();
   await expect(
-    d.page.getByText(
-      new RegExp(`Bạn đang vote với tên\\s*${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`),
-    ),
+    d.page.getByText(new RegExp(`Bạn là\\s*${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`)),
   ).toBeVisible();
   return d;
 }
 
-// Hùng ghi Homestay chia cả nhóm, rồi chốt kèo (S6 chỉ có thẻ nợ khi đã chốt).
-async function homestayAndClose(hung: Device, slug: string) {
+// Hùng chốt kèo rồi ghi Homestay chia cả nhóm (chưa chốt thì chưa ghi được khoản chi, R2).
+async function closeAndAddHomestay(hung: Device, slug: string) {
+  await closeTrip(hung.page, slug);
   await hung.page.goto(`/k/${slug}/chi-tieu/them`);
   await hung.page.getByLabel("Số tiền").fill("2610000");
   await hung.page.getByLabel("Cho việc gì").fill("Homestay");
   await hung.page.getByRole("button", { name: "Lưu khoản chi" }).click();
   await hung.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
-  await hung.page.goto(`/k/${slug}/chot`);
-  await hung.page.getByRole("button", { name: "Chốt kèo" }).click();
-  await expect(hung.page.getByText("Chốt kèo rồi! Cả nhóm đã thấy thẻ này.")).toBeVisible();
 }
 
 async function saveAccount(page: Page, slug: string, accountNumber: string) {
@@ -83,7 +79,7 @@ test.describe("@qa ca biên chung", () => {
     const xss = await joinAs(browser, slug, XSS);
     const khoa = await joinAs(browser, slug, LONG);
     for (const d of [hung, xss, khoa]) d.page.on("dialog", (dlg) => dialogs.push(dlg.message()));
-    await homestayAndClose(hung, slug);
+    await closeAndAddHomestay(hung, slug);
     await saveAccount(hung.page, slug, "000011112222");
 
     const pages: { device: Device; path: string; money: boolean }[] = [

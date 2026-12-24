@@ -5,7 +5,7 @@ import { useEffect, useId, useState, useTransition } from "react";
 import { renameMember } from "@/lib/actions/members";
 import { BottomSheet } from "@/components/BottomSheet";
 
-// "sửa tên" cạnh "đổi" (US-31): gõ nhầm lúc vào kèo thì sửa được, phiếu và khoản chi giữ nguyên.
+// "Sửa tên" cạnh "Không phải bạn?" (US-31): gõ nhầm lúc vào kèo thì sửa được, phiếu và khoản chi giữ nguyên.
 export function RenameButton({
   slug,
   name,
@@ -49,7 +49,7 @@ export function RenameButton({
         onClick={() => setText(name)}
         className="-my-3 py-3 underline disabled:no-underline"
       >
-        sửa tên
+        Sửa tên
       </button>
       <BottomSheet
         open={text !== null}
@@ -67,7 +67,7 @@ export function RenameButton({
           }}
           className="flex flex-col gap-3 text-body text-text"
         >
-          <p className="text-text-muted">Phiếu, khoản chi và số dư của bạn giữ nguyên.</p>
+          <p className="text-text-muted">Ngày đã chọn, khoản chi và tiền của bạn giữ nguyên.</p>
           <input
             aria-label="Tên mới"
             value={text ?? ""}

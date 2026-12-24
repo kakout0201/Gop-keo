@@ -7,11 +7,10 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { RenameButton } from "@/components/RenameButton";
 import { Toast } from "@/components/Toast";
 
-// Dòng "Bạn đang … với tên X · đổi" ở S3 và S6 (AC-04.10). Đã nhập tài khoản nhận tiền ở máy không phải máy gốc của tên
+// Dòng "Bạn là X · Sửa tên · Không phải bạn?" ở S3 và S6 (AC-04.10). Đã nhập tài khoản nhận tiền ở máy không phải máy gốc của tên
 // thì báo trước thời gian chờ 24 giờ của R12 (AC-23.7); còn lại đổi luôn.
 export function ViewerName({
   slug,
-  label,
   name,
   hasPayoutAccount,
   isOriginDevice,
@@ -19,7 +18,6 @@ export function ViewerName({
   onReleased,
 }: {
   slug: string;
-  label: string;
   name: string;
   hasPayoutAccount: boolean;
   isOriginDevice: boolean;
@@ -48,7 +46,7 @@ export function ViewerName({
   return (
     <>
       <div className="text-caption text-text-muted">
-        {label} <b className="text-text">{name}</b> ·{" "}
+        Bạn là <b className="text-text">{name}</b> ·{" "}
         {isOriginDevice ? (
           <>
             <RenameButton slug={slug} name={name} disabled={pending || disabled} /> ·{" "}
@@ -60,14 +58,14 @@ export function ViewerName({
           disabled={pending || disabled}
           onClick={hasPayoutAccount && !isOriginDevice ? () => setAsking(true) : release}
         >
-          {pending ? "đang đổi…" : "đổi"}
+          {pending ? "Đang đổi…" : "Không phải bạn?"}
         </button>
       </div>
       <ConfirmDialog
         open={asking}
-        title="Đổi sang tên khác?"
+        title="Chọn tên khác?"
         body={`Nếu sau này chọn lại tên ${name}, máy này phải đợi 24 giờ mới đổi được tài khoản nhận tiền.`}
-        confirmLabel={pending ? "Đang đổi…" : "Đổi tên"}
+        confirmLabel={pending ? "Đang đổi…" : "Chọn tên khác"}
         pending={pending}
         error={error}
         onConfirm={release}

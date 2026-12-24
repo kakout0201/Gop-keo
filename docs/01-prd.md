@@ -39,8 +39,8 @@ thiết bị đó với một **thành viên** của kèo. Một thiết bị ch
 | US-01 | Là người tạo, tôi tạo kèo với tên kèo, tên mình, vài khoảng ngày (lịch, chọn nhiều ngày, sang được tháng sau) và 0–6 chỗ (tên, giá/đêm và link tùy chọn), không cần đăng ký. | S1 | Must |
 | US-02 | Là người tạo, tôi copy link hoặc tin mời soạn sẵn để gửi vào nhóm Zalo. | S2 | Must |
 | US-03 | Là người nhận link, tôi mở link trong Zalo là thấy kèo (ngày, chỗ, số phiếu, ai vote) mà không phải nhập gì. | S3, S6 | Must |
-| US-04 | Là người tham gia, tôi chạm một lựa chọn là lưu vote; lần đầu app hỏi "Bạn là ai?" (chạm tên có sẵn hoặc gõ tên mới), sau đó thấy "Đã lưu vote của …" và "bạn đã vote". | S3, S4 | Must |
-| US-05 | Là người trong kèo, tôi thấy ai chưa vote và copy được tin nhắc khéo người chưa vote. | S3 | Should |
+| US-04 | Là người tham gia, tôi chạm một lựa chọn là lưu vote; lần đầu app hỏi "Bạn là ai?" (chạm tên có sẵn hoặc gõ tên mới), sau đó thấy "Đã lưu lựa chọn của …" và "bạn đã chọn". | S3, S4 | Must |
+| US-05 | Là người trong kèo, tôi thấy ai chưa vote và copy được tin nhắc người chưa chọn. | S3 | Should |
 | US-06 | Là người tạo, tôi chốt kèo (mặc định phương án nhiều phiếu nhất); thẻ tóm tắt (ngày, chỗ, ai đi) ghim ở đầu trang và vote đóng lại. | S5, S6 | Must |
 | US-07 (Q7) | Là người tạo, tôi mở lại vote sau khi chốt (phiếu cũ giữ nguyên, thẻ ghim gỡ đi). | S6 | Should |
 | US-08 | Là người tạo, tôi sửa tên kèo, thêm/bớt ngày và chỗ khi chưa chốt. Bớt một lựa chọn thì phiếu của nó mất. | S1 (chế độ sửa) | Should |
@@ -49,7 +49,7 @@ thiết bị đó với một **thành viên** của kèo. Một thiết bị ch
 | ID | Story | Màn | Ưu tiên |
 |---|---|---|---|
 | US-09 | Là người trong kèo, tôi ghi một khoản chi: số tiền, cho việc gì, ai đã trả, chia cho ai (mặc định cả nhóm). Trước khi lưu tôi thấy mỗi người phải trả bao nhiêu, ai không bị tính, và câu làm tròn khi chia lẻ. | S7 | Must |
-| US-10 | Là người trong kèo, tôi xem bảng chi tiêu: từng khoản (ai trả, chia mấy người, mỗi người bao nhiêu) và số dư từng người (nhận / nợ). | S8 | Must |
+| US-10 | Là người trong kèo, tôi xem bảng chi tiêu: từng khoản (ai trả, chia mấy người, mỗi người bao nhiêu) và ai trả thêm, ai nhận lại (còn cần trả / được nhận lại). | S8 | Must |
 | US-11 | Là người có quyền **[Q3]**, tôi sửa hoặc xóa một khoản chi; mọi số dư tự tính lại; ai bị ảnh hưởng thấy thông báo "X vừa sửa khoản Y", phần của mình trước/sau, và lịch sử sửa của khoản đó. | S8 (P11) | Must |
 
 ### C. Trả tiền
@@ -64,9 +64,9 @@ thiết bị đó với một **thành viên** của kèo. Một thiết bị ch
 | US-18 (Q6) | Khi một khoản chi bị sửa sau khi đã có người trả, người trả thừa thấy mình "được hoàn lại" bao nhiêu và ai hoàn; người phải hoàn thấy dòng "Hoàn lại cho …" ở tab Trả tiền như một khoản nợ bình thường. | S8 (P11), S10 | Must |
 | US-19 (Q13) | Là người được nợ, tôi đánh dấu "Đã nhận" cho một người (ví dụ họ trả tiền mặt) và hoàn tác được. | S11 | Should |
 | US-21 | Là người được nợ, khi ai đó đánh dấu "đã chuyển" cho tôi mà tôi chưa thấy tiền, tôi bấm "Chưa nhận được" để hủy lần đánh dấu đó; người trả thấy dòng quay lại "chưa trả" kèm lý do. | S11, S10 | Must |
-| US-22 | Là người nợ, tôi thấy app đã gộp các khoản thế nào: dòng "App đã gộp các khoản để cả nhóm chuyển ít lần nhất · Xem chi tiết" mở ra phần của tôi theo từng khoản chi và vì sao tôi chuyển cho người này. | S10 | Must |
+| US-22 | Là người nợ, tôi thấy app đã gộp các khoản thế nào: dòng giải thích dưới thẻ đầu và "Xem chi tiết" mở ra phần của tôi theo từng khoản chi và vì sao tôi chuyển cho người này. | S10 | Must |
 | US-23 | Là người được nợ, tài khoản nhận tiền của tôi không bị người khác đổi lén: máy mới chọn tên tôi phải đợi 24 giờ mới đổi được tài khoản, người nợ được cảnh báo khi tài khoản vừa đổi, và cả nhóm thấy mỗi lần lưu tài khoản. | S9, S10, hoạt động | Must |
-| US-20 | Là người mới mở link sau khi đã có chi tiêu, tôi bấm "Xem mình nợ bao nhiêu", chạm tên mình và thấy ngay số tiền + QR. | S6 (P18), S4 (P19) | Must |
+| US-20 | Là người mới mở link sau khi đã có chi tiêu, tôi bấm "Xem mình cần trả bao nhiêu", chạm tên mình và thấy ngay số tiền + QR. | S6 (P18), S4 (P19) | Must |
 | US-29 | Là người trong kèo đã chốt, tôi ghim ghi chú (giờ tập trung, đồ cần mang) và link album ảnh để cả nhóm mở kèo là thấy. | S6 | Should |
 | US-30 | Là người trong kèo, tôi cùng cả nhóm lên lịch trình theo từng ngày (mấy giờ, làm gì, ở đâu, ai lo) và danh sách cần chuẩn bị, thêm bớt sửa được. | S12 | Must |
 | US-31 | Là người gõ nhầm tên lúc vào kèo, tôi sửa được tên mình mà không mất phiếu hay khoản chi. | S3, S6 | Should |
@@ -95,9 +95,9 @@ ngân hàng, không chat, không đặt phòng/bản đồ, không ngoại tệ/
   app hỏi lại "Tên Tuấn đang được dùng trên một máy khác. Đây là bạn trên máy mới?". Đồng ý thì cả hai
   máy cùng là Tuấn, và kèo ghi một dòng hoạt động "Tuấn vừa mở kèo trên một máy khác" mà ai cũng thấy.
   Gõ tên mới trùng tên đã có → gợi ý "Bạn là Tuấn này à?" thay vì tạo tên thứ hai.
-- "đổi" (dòng "Bạn đang vote với tên … · đổi" ở S3, "Bạn đang xem với tên … · đổi" ở S6) = bỏ gắn tên trên máy này
+- "Không phải bạn?" (dòng "Bạn là … · Sửa tên · Không phải bạn?" ở S3, S6) = bỏ gắn tên trên máy này
   rồi chọn lại. Có cả sau khi chốt kèo, vì nhiều người dùng chung máy.
-- "sửa tên" cạnh "đổi" (v1.3): sửa tên của chính mình, theo cùng luật tên và luật trùng tên ở trên; hoạt động ghi "Tuán đổi tên
+- "Sửa tên" cạnh "Không phải bạn?" (v1.3): sửa tên của chính mình, theo cùng luật tên và luật trùng tên ở trên; hoạt động ghi "Tuán đổi tên
   thành Tuấn". Phiếu, khoản chi, tài khoản gắn theo thành viên nên giữ nguyên. Chỉ hiện và chỉ
   làm được ở **máy đã tạo tên** (R12): nếu không, máy lạ nhận tên "Hùng" có thể đổi tên đó đi rồi lập "Hùng" giả để né 24 giờ.
 - Máy chưa chọn tên: đầu S3 và S6 có dòng "Bạn chưa chọn tên · Chọn tên của bạn", mở "Bạn là ai?" chỉ để gắn tên
@@ -110,14 +110,20 @@ ngân hàng, không chat, không đặt phòng/bản đồ, không ngoại tệ/
 - Mỗi khoảng ngày liên tiếp được chọn ở lịch là **một lựa chọn ngày** (14 và 15 → "T7–CN 14–15/11"),
   tối đa 10 lựa chọn ngày, mỗi lựa chọn dài tối đa 14 ngày, không chọn ngày trong quá khứ.
 - Vote nhiều lựa chọn được, chạm lại để bỏ. Lưu ngay mỗi lần chạm.
-- "Đã vote" = có ít nhất 1 phiếu (ngày hoặc chỗ). Dòng đầu: "4/7 người đã vote · bạn chưa vote".
-- "★ Đang dẫn" gắn cho mọi lựa chọn có số phiếu cao nhất (> 0) trong nhóm ngày hoặc nhóm chỗ; hòa thì
+- "Đã vote" = có ít nhất 1 phiếu (ngày hoặc chỗ). Dòng đầu: "4/7 người đã chọn · bạn chưa chọn".
+- Trên màn hình không dùng chữ "vote", "phiếu", "số dư", "nợ": dùng "chọn", "N người chọn", "cần trả", "được nhận lại" (v1.4, để ai
+  chưa dùng app bao giờ, kể cả người lớn tuổi, cũng hiểu). "Vote"/"phiếu" trong tài liệu này là tên gọi kỹ thuật.
+- "★ Nhiều người chọn nhất" gắn cho mọi lựa chọn có số phiếu cao nhất (> 0) trong nhóm ngày hoặc nhóm chỗ; hòa thì
   gắn cả hai.
 - Chỉ người tạo chốt kèo. Chọn đúng 1 ngày; chọn 1 chỗ nếu kèo có chỗ. Mặc định: nhiều phiếu nhất, hòa thì
   ngày sớm hơn / chỗ được thêm trước.
 - "Ai đi" trên thẻ chốt = tất cả thành viên của kèo (kể cả người vào sau khi chốt).
 - Sau khi chốt: không vote được nữa; vẫn vào kèo (chọn tên) và ghi chi tiêu được.
-- Chi tiêu ghi được cả khi chưa chốt.
+- **App theo giai đoạn (v1.4).** Chưa chốt: chỉ có màn chọn ngày, không có thanh tab; khoản chi đầu tiên chưa ghi được
+  (`NOT_CLOSED`), vì chưa biết đi đâu, ngày nào thì chưa có gì để chi. Chốt xong: hiện Lịch trình, Chi tiêu, Trả tiền. Kèo đang chọn
+  mà **đã có** khoản chi (kèo cũ, hoặc chốt rồi mở lại) thì vẫn ghi tiếp và vẫn thấy đủ các tab; đã có mục lịch trình thì vẫn thấy
+  tab. Mở thẳng link các tab khi chưa tới lúc: "Kèo chưa chốt" và nút về trang chọn ngày. Lúc tab Chi tiêu chưa mở, hoạt động
+  của kèo nằm ở cuối màn chọn ngày, dưới "Xem hoạt động của kèo" (R9, R12).
 
 ### R3. Chia một khoản chi (Q1)
 Dán hoặc gõ bằng bàn phím đầy đủ thì ô tiền nhận cả "150k", "1tr5", "1,5tr" (điện thoại hiện bàn phím số, dùng chip gợi ý).
@@ -136,21 +142,24 @@ Câu thay dòng giữ chỗ ở S7 (E7), hiện **khi chia lẻ**:
 
 Ví dụ 600.000 ₫ chia 7, Tuấn trả: 6 người × 86.000 + Tuấn 84.000 = 600.000.
 
-### R3a. Nhập số riêng (v1.1, slice 07)
+### R3a. Chia không đều (v1.1, slice 07; câu chữ v1.4)
 Trong danh sách chia, có thể nhập **số riêng** cho vài người (số nguyên đồng, > 0). Người có số riêng trả đúng số
 đó; phần còn lại (số tiền − tổng số riêng) chia đều cho những người còn lại theo R3. Người trả có số riêng thì
 người chịu chênh là người vào kèo sớm nhất trong nhóm còn lại. Mặc định không có ô số riêng (chia đều một chạm);
-bấm "Có người trả số riêng?" mới hiện. Không lưu được, báo tại ô "Chia cho ai?", khi:
-- tổng số riêng lớn hơn số tiền: "Tổng số riêng X lớn hơn số tiền Y.";
-- còn lại bằng 0 mà vẫn có người chia đều: "Số riêng đã hết Y, không còn để chia cho A, B. Bỏ chọn họ hoặc giảm số riêng.";
-- ai cũng có số riêng mà tổng khác số tiền: "Ai cũng có số riêng nên tổng phải bằng Y, còn thiếu Z."
+"Chia thế nào?" có hai lựa chọn "Chia đều" (mặc định) và "Chia không đều"; chọn "Chia không đều" mới hiện, kèm ví dụ
+"Lan chỉ uống nước 10.000 ₫". Quay lại "Chia đều" thì bỏ qua số đã nhập. Không lưu được, báo tại ô "Chia cho ai?", khi:
+- tổng số riêng lớn hơn số tiền: "Các phần đã nhập cộng lại X, nhiều hơn số tiền Y.";
+- còn lại bằng 0 mà vẫn có người chia đều: "Các phần đã nhập vừa hết Y, không còn để chia cho A, B. Bỏ chọn họ hoặc nhập số nhỏ hơn.";
+- ai cũng có số riêng mà tổng khác số tiền: "Các phần cộng lại phải bằng Y, còn thiếu Z."
 
 Ví dụ bia 400.000 ₫ cho Hùng, Tuấn, Mai; Tuấn 2 suất 200.000 → Hùng 100.000, Mai 100.000. Lịch sử sửa có dòng
-"Số riêng của Tuấn: không có → 200.000 ₫". Số dư, gộp nợ vẫn chỉ đọc phần của từng người nên không đổi.
+"Phần riêng của Tuấn: không có → 200.000 ₫". Số dư, gộp nợ vẫn chỉ đọc phần của từng người nên không đổi.
 
 ### R4. Số dư
 Số dư của một người = tổng tiền người đó đã trả cho các khoản chi − tổng phần của người đó.
-Dương = "nhận", âm = "nợ". Tổng số dư cả nhóm luôn bằng 0. Khoản chi đã xóa không tính.
+Tổng số dư cả nhóm luôn bằng 0. Khoản chi đã xóa không tính. Màn hình hiện số **còn lại** sau những lần đã chuyển (v1.4): "cần trả x",
+"được nhận lại x", "đã xong" (đã chuyển hoặc nhận đủ), "không cần trả" (số dư bằng 0). Vừa cần trả vừa được hoàn (sửa khoản sau khi đã chuyển)
+thì hiện **cả hai**, không bù trừ, vì là hai lần chuyển với hai người. S10 ghi "Tổng bạn được nhận lại" (cả phần đã nhận). Ảnh "Chốt sổ" vẫn ghi theo số dư.
 
 ### R5. Kế hoạch chuyển tiền (gộp nợ) (Q2)
 Mục tiêu: mỗi người nợ chuyển cho **ít người nhất**, thường là 1. Kế hoạch tính lại từ dữ liệu mỗi lần
@@ -175,8 +184,9 @@ Tuấn → Hùng 190.000, Mai → Linh 750.000, Thảo → Linh 750.000, Tuấn 
 Ca sửa Bia (P11): lúc Bia còn chia 6 (có Mai), kế hoạch gốc cho Mai → **Hùng** 850.000. Mai chuyển xong, Bia sửa
 thành chia 5 → giữ cặp Mai → Hùng ở mức 750.000 → **Hùng hoàn lại cho Mai 100.000 ₫**. Prototype P11 đã sửa theo.
 
-**Giải thích gộp nợ ở S10** (US-22): dưới thẻ đầu có dòng "App đã gộp các khoản để cả nhóm chuyển ít lần nhất ·
-Xem chi tiết". Mở ra (bottom sheet) thấy:
+**Giải thích gộp nợ ở S10** (US-22): dưới thẻ đầu có một câu và "Xem chi tiết". Nhiều người đã ứng tiền: "Nhiều người đã
+trả tiền chung. App tính gộp để bạn chuyển ít lần nhất."; chỉ một người: "Đây là phần của bạn ở tất cả các khoản, cộng lại.",
+đã chuyển một phần thì "Đây là phần còn lại của bạn, đã trừ số bạn đã chuyển." Mở ra (bottom sheet) thấy:
 - Phần của tôi theo từng khoản: "Homestay 2.800.000 ₫ · Hùng trả · phần bạn 400.000 ₫", "Hải sản tối … 350.000 ₫",
   "Bia … phần bạn 120.000 ₫" (khoản tôi không bị tính: "không tính bạn").
 - Tôi đã trả cho các khoản: "Bạn đã trả: 0 ₫" (hoặc liệt kê khoản tôi trả).
@@ -200,7 +210,7 @@ Xem chi tiết". Mở ra (bottom sheet) thấy:
   trả tự đánh dấu. Bạn nên kiểm tra lại trong app ngân hàng." (chỉ khi có ít nhất một dòng mà lần chuyển gần nhất do người trả tự đánh dấu)
 
 ### R7. Tiến độ cả nhóm
-"Cả nhóm đã trả a/b lần chuyển · x / y ₫": b = số dòng trong kế hoạch (kể cả dòng hoàn lại),
+"Cả nhóm đã trả · Xong a/b lần chuyển · x / y ₫" (chưa ai trả đồng nào: "Chưa ai trả"): b = số dòng trong kế hoạch (kể cả dòng hoàn lại),
 a = số dòng còn phải chuyển = 0, y = tổng kế hoạch, x = tổng đã chuyển (mỗi dòng tính tối đa bằng kế hoạch).
 
 ### R8. Tài khoản nhận tiền và VietQR
@@ -215,8 +225,8 @@ a = số dòng còn phải chuyển = 0, y = tổng kế hoạch, x = tổng đ�
 - **(Q11) Nội dung chuyển khoản:** `GOPKEO <mã kèo> <TÊN NGƯỜI TRẢ>`, IN HOA không dấu, tối đa
   25 ký tự, chỉ A–Z, 0–9, khoảng trắng. Mã kèo = chữ cái đầu của tối đa 3 từ đầu tên kèo ("Vũng Tàu 2N1Đ"
   → "VT2"). Tên người trả cắt bớt nếu quá dài. Ví dụ "GOPKEO VT2 KHOA".
-- Người được nợ chưa nhập tài khoản: thẻ ở S10 của người nợ hiện "Hùng chưa nhập tài khoản. Bạn có thể
-  nhắc Hùng." và **không** có QR; nút "Mình đã chuyển" vẫn dùng được (chuyển tay/tiền mặt).
+- Người được nợ chưa nhập tài khoản: thẻ ở S10 của người nợ hiện "Hùng chưa nhập tài khoản nên chưa có mã để quét. Nhắc
+  Hùng nhập, rồi quay lại đây.", nút chính "Nhắc Hùng nhập tài khoản" và **không** có QR; nút "Mình đã chuyển" vẫn dùng được (chuyển tay/tiền mặt).
 
 ### R12. Chống chiếm tài khoản nhận tiền (US-23, P0 bảo mật)
 Vì ai cũng chọn được tên người khác (Q5), kẻ xấu có thể chọn tên Hùng rồi thay số TK của Hùng bằng số của mình.
@@ -225,12 +235,12 @@ Vì ai cũng chọn được tên người khác (Q5), kẻ xấu có thể ch�
    Câu báo: "Máy mới cần đợi 24 giờ mới được đổi tài khoản nhận tiền. Bạn dùng máy cũ, hoặc quay lại sau {giờ}."
    (`{giờ}` = lúc hết hạn chờ, dạng "21:05 24/11".)
    Chỉ máy **tạo ra** tên đó (tạo kèo, hoặc gõ tên mới ở "Chưa thấy tên mình?") được đổi ngay. Lý do rộng hơn
-   "chỉ khi xác nhận máy mới": nếu chủ tên bấm "đổi" (bỏ gắn) thì tên không còn máy nào, máy lạ chọn vào sẽ không
+   "chỉ khi xác nhận máy mới": nếu chủ tên bấm "Không phải bạn?" (bỏ gắn) thì tên không còn máy nào, máy lạ chọn vào sẽ không
    bị hỏi xác nhận; quy tắc này chặn cả ca đó. **Máy gốc** (`members.created_by_device_id`: máy đã tạo ra tên, chỉ
-   tính **tên đầu tiên** máy đó tạo trong kèo) bấm "đổi" rồi chọn lại đúng tên đó thì không phải đợi (AC-23.8). Tên thứ
-   hai trở đi (gõ sai rồi gõ lại, gõ hộ người khác) nhập tài khoản được ngay lúc vừa tạo, nhưng đã "đổi" rồi chọn lại
+   tính **tên đầu tiên** máy đó tạo trong kèo) bấm "Không phải bạn?" rồi chọn lại đúng tên đó thì không phải đợi (AC-23.8). Tên thứ
+   hai trở đi (gõ sai rồi gõ lại, gõ hộ người khác) nhập tài khoản được ngay lúc vừa tạo, nhưng đã "Không phải bạn?" rồi chọn lại
    thì phải đợi 24 giờ (AC-23.9). Chấp nhận: người dùng chung máy gốc chọn lại tên đầu tiên thì sửa được tài khoản ngay. Máy khác đang giữ một tên đã nhập tài khoản được hỏi
-   xác nhận trước khi "đổi" (AC-23.7). Tên mà máy gốc đã "đổi" trước bản này không còn dấu vết nên vẫn đợi 24 giờ.
+   xác nhận trước khi "Không phải bạn?" (AC-23.7). Tên mà máy gốc đã "Không phải bạn?" trước bản này không còn dấu vết nên vẫn đợi 24 giờ.
 2. **Cảnh báo trên thẻ S10 của người nợ** (màu danger, phía trên QR), trong 48 giờ kể từ lần lưu, khi **một trong hai**:
    - (a) tài khoản được **đổi** (lưu lại khi trước đó đã từng có tài khoản, kể cả xóa rồi nhập lại):
      "Hùng vừa đổi tài khoản nhận tiền lúc 21:05 23/11, hãy hỏi lại Hùng trong Zalo trước khi chuyển."
@@ -247,8 +257,8 @@ Vì ai cũng chọn được tên người khác (Q5), kẻ xấu có thể ch�
 |---|---|
 | Xem kèo, vote, chi tiêu, số dư, tiến độ | Ai có link |
 | Vote | Người đã chọn tên, khi kèo chưa chốt |
-| Sửa kèo, chốt, mở lại vote | Người tạo kèo (thành viên số 1, trên mọi máy đã chọn tên này) |
-| Thêm khoản chi | Người đã chọn tên |
+| Sửa kèo, chốt, mở lại để chọn ngày | Người tạo kèo (thành viên số 1, trên mọi máy đã chọn tên này) |
+| Thêm khoản chi | Người đã chọn tên, khi kèo đã chốt hoặc đã có khoản chi (R2) |
 | Thêm / sửa / xóa ghi chú và link album ảnh (R17) | Người đã chọn tên |
 | Thêm / sửa / tích xong / xóa mục lịch trình (R18) | Người đã chọn tên |
 | Sửa tên | Chính người đó, ở máy đã tạo tên |
@@ -263,8 +273,9 @@ Mọi thay đổi chi tiêu và tiền ghi vào **hoạt động** của kèo (a
 sẵn 5 dòng mới nhất.
 
 ### R10. Thông báo trong trang (không gửi ra ngoài)
-- Toast hiện ngay dưới phần tiêu đề (AC-02.7). Toast sau khi lưu: "Đã lưu vote của Tuấn!" (chỉ phiếu đầu ngay sau khi chọn tên; vote thường chỉ hiện "Đang lưu…" cạnh
-  dòng tên), "Đã lưu khoản Bia. Số dư đã được tính lại."
+- Toast hiện ngay dưới phần tiêu đề (AC-02.7). Toast sau khi lưu: "Đã lưu lựa chọn của Tuấn!" (chỉ phiếu đầu ngay sau khi chọn tên; vote thường chỉ hiện "Đang lưu…" cạnh
+  dòng tên), "Đã lưu khoản Bia. App đã tính lại phần mỗi người." Báo "Chốt kèo rồi!" nằm trong trang,
+  phía trên thẻ ghim, để không che ngày vừa chốt.
 - Banner thay đổi (P11): khi có khoản chi được **thêm, sửa hoặc xóa bởi người khác** làm thay đổi phần của tôi
   (phần tôi phải trả, hoặc số tôi được nhận vì tôi là người trả) kể từ lần tôi bấm "Đã hiểu" gần nhất. Gồm: ai làm,
   lúc nào, khoản nào, phần của tôi trước/sau, đã chuyển bao nhiêu, được hoàn/còn phải trả, thay đổi với người khác (chỉ
@@ -281,10 +292,10 @@ sẵn 5 dòng mới nhất.
 Màn tiền không dùng "nè/nha".
 | Tin | Mẫu |
 |---|---|
-| Mời (S2) · vui vẻ (mặc định) | {tôi} rủ đi {kèo} nè! Chạm link chọn ngày với chỗ, không cần đăng ký: {link} |
-| Mời (S2) · lịch sự | {tôi} mời cả nhóm chọn ngày và chỗ cho kèo {kèo}. Mở link để bình chọn, không cần đăng ký: {link} |
-| Mời (S2) · ngắn gọn | Kèo {kèo}, vote ngày và chỗ tại đây: {link} |
-| Nhắc vote (S3) | Còn {A, B} chưa vote kèo {kèo} nè! Chạm link chọn ngày với chỗ, 1 phút thôi: {link} |
+| Mời (S2) · vui vẻ (mặc định) | {tôi} rủ đi {kèo} nè! Chạm link chọn ngày bạn đi được, không cần đăng ký: {link} |
+| Mời (S2) · lịch sự | {tôi} mời cả nhóm chọn ngày cho kèo {kèo}. Mở link để chọn, không cần đăng ký: {link} |
+| Mời (S2) · ngắn gọn | Kèo {kèo}, chọn ngày bạn đi được tại đây: {link} |
+| Nhắc vote (S3) | Còn {A, B} chưa chọn ngày cho kèo {kèo} nè! Chạm link chọn ngày bạn đi được, 1 phút thôi: {link} |
 | Đòi tiền · cả nhóm · nhẹ nhàng (P20) | Nhắc nhẹ kèo {kèo}: {A} còn {x}, {B} còn {y}, chuyển cho {tôi} giúp mình nhé. Mở link để quét mã QR, số tiền đã điền sẵn: {link} |
 | Đòi tiền · cả nhóm · ngắn gọn | Kèo {kèo}, còn chờ chuyển cho {tôi}: {A} {x}, {B} {y}. Mã QR có sẵn số tiền: {link} |
 | Đòi tiền · riêng · nhẹ nhàng (P21) | {A} ơi, kèo {kèo} bạn còn {x} chuyển cho {tôi} giúp mình nhé. Mở link để quét mã QR: {link} |
@@ -311,7 +322,7 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
 - Nội dung "Chốt sổ": tên kèo; "Đã chốt: {ngày} · {chỗ}" nếu đã chốt; "Tổng chi: x ₫ · n khoản"; "Trung bình ~y ₫/người" (tổng chi ÷
   số người, làm tròn tới đồng, chỉ để đọc); khi có ít nhất 1 khoản được phân loại (R16): thanh tỷ lệ và chú thích
   "Ăn uống 45%", khoản chưa phân loại gộp vào "Khác"; mỗi người một dòng
-  "Đã chi a ₫" và "Nhận b ₫" / "Trả b ₫" / "Không nợ ai"; "Đã trả x/y lần chuyển" (không ai nợ ai: "Không ai phải chuyển cho ai"); "Lập lúc HH:MM d/M · Góp Kèo" (giờ
+  "Đã chi a ₫" và "Nhận b ₫" / "Trả b ₫" / "Không cần trả"; "Đã trả x/y lần chuyển" (không ai nợ ai: "Không ai phải chuyển cho ai"); "Lập lúc HH:MM d/M · Góp Kèo" (giờ
   bấm vẽ ảnh).
 - **Không** có số tài khoản, tên chủ tài khoản, link kèo hay slug (ảnh bị chuyển tiếp ra ngoài nhóm). Tên dài cắt "…".
 - Nội dung "Kỷ niệm": "TỔNG KẾT CHUYẾN ĐI", tên kèo (tối đa 2 dòng), "{ngày} · {chỗ}" nếu đã chốt, "7 người bạn", tổng chi cả
@@ -344,11 +355,11 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
 - Mở lại vote thì ghi chú và link ẩn đi (không gửi xuống máy), chốt lại thì hiện lại.
 
 ### R18. Lịch trình (v1.3, US-30)
-- Tab "Lịch trình" (S12), dùng được cả khi đang vote lẫn đã chốt. Gồm "Chuẩn bị" (việc cần làm trước khi đi, có ô tích xong) và
+- Tab "Lịch trình" (S12), mở ra khi kèo đã chốt (R2). Gồm "Chuẩn bị" (việc cần làm trước khi đi, có ô tích xong) và
   "Ngày 1", "Ngày 2"…
 - Mỗi mục: làm gì / ở đâu (1–80 ký tự, bắt buộc), giờ, ai lo (một người trong kèo), link `https://`, ghi chú (≤ 300 ký tự). Việc
   chuẩn bị không có giờ. Trong một ngày xếp theo giờ, mục chưa có giờ nằm cuối theo thứ tự thêm. Tối đa 100 mục.
-- Số ngày: đã chốt thì theo ngày đã chốt và ghi "Ngày 1 · T7 21/11", viền đậm và chữ "Hôm nay" ở ngày hiện tại; đang vote thì
+- Số ngày: đã chốt thì theo ngày đã chốt và ghi "Ngày 1 · T7 21/11", viền đậm và chữ "Hôm nay" ở ngày hiện tại; mở lại để chọn ngày thì
   theo lựa chọn dài nhất, chưa ghi ngày tháng. Lịch lưu theo **thứ tự ngày** nên đổi ngày chốt không hỏng lịch; mục nằm ngoài số
   ngày đã chốt vẫn hiện, ghi "ngoài ngày đã chốt".
 - **Mọi người đã chọn tên** đều thêm, sửa, xóa được; ai có link cũng xem được. Hai người cùng sửa một mục: người lưu sau được báo,
@@ -357,7 +368,7 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
 - Thẻ ghim S6 có đếm ngược: "Còn 5 ngày" → "Ngày mai đi" → "Ngày 2/3" (chuyến một ngày: "Hôm nay") → đi xong thì ẩn.
 
 ### R19. Kèo của bạn (v1.3, US-32)
-- Trang chủ liệt kê tối đa 10 kèo mà **máy này** đang gắn tên, mới vào trước, kèm "Đang vote" hoặc "Đã chốt {ngày}". Bấm "đổi" ở
+- Trang chủ liệt kê tối đa 10 kèo mà **máy này** đang gắn tên, mới vào trước, kèm "Đang chọn ngày" hoặc "Đã chốt {ngày}". Bấm "Không phải bạn?" ở
   kèo nào thì kèo đó ra khỏi danh sách. Trình duyệt trong Zalo và Safari/Chrome là hai "máy" khác nhau.
 
 ## 5. Màn hình và trạng thái
@@ -365,17 +376,17 @@ Bố cục, câu chữ, màu theo prototype ([design/screens/README.md](design/s
 trống/đang tải/lỗi theo nội dung wireframe, vẽ lại theo tokens.
 | Mã | Màn | Đường dẫn | Trống / tải / lỗi |
 |---|---|---|---|
-| — | Trang chủ | `/` | Giới thiệu 1 câu + nút "Tạo kèo" |
+| — | Trang chủ | `/` | "Rủ nhóm đi chơi, xong chia tiền không cần tính tay.", 3 bước có hình (Cùng chọn · Ghi ai trả tiền gì · Quét mã trả nhau), nút "Tạo chuyến đi", "Miễn phí, không cần đăng ký." |
 | S1 | Tạo kèo / sửa kèo | `/tao`, `/k/[slug]/sua` | Nút quay khi gửi; lỗi giữ nguyên dữ liệu đã nhập |
-| S2 | Chia sẻ link | `/k/[slug]/chia-se` | Chưa ai vào: "Đã có bạn ({người tạo}) · Gửi link để mọi người cùng vào vote nhé!" |
-| S3 | Tab Kèo, đang vote | `/k/[slug]` | Khung xương khi tải; lỗi mạng: banner + "Thử lại" |
+| S2 | Chia sẻ link | `/k/[slug]/chia-se` | Chưa ai vào: "Đã có bạn ({người tạo}) · Gửi link để mọi người vào chọn ngày nhé!" |
+| S3 | Tab Kèo, đang chọn ngày | `/k/[slug]` | Khung xương khi tải; lỗi mạng: banner + "Thử lại" |
 | S4 | Bạn là ai? (bottom sheet) | trên S3, S6, S10 | Lỗi lưu: giữ sheet, báo lỗi |
 | S5 | Chốt kèo | `/k/[slug]/chot` | Chưa ai vote: vẫn chốt được, mặc định lựa chọn đầu |
 | S6 | Tab Kèo, đã chốt | `/k/[slug]` | Chưa có chi tiêu: "Chưa có khoản chi nào" + "Thêm khoản chi" |
 | S7 | Thêm / sửa khoản chi | `/k/[slug]/chi-tieu/them`, `/k/[slug]/chi-tieu/[id]` | Lỗi: giữ dữ liệu; khoản đã bị người khác sửa: báo và tải số mới |
 | S8 | Tab Chi tiêu | `/k/[slug]/chi-tieu` | Trống: như S6 |
 | S9 | Tài khoản nhận tiền | `/k/[slug]/tra-tien/tai-khoan` | — |
-| S10 | Tab Trả tiền, mình nợ | `/k/[slug]/tra-tien` | Không nợ ai: "Bạn không còn nợ ai trong kèo này." |
+| S10 | Tab Trả tiền, mình nợ | `/k/[slug]/tra-tien` | Không nợ ai: "Bạn không cần chuyển cho ai nữa." |
 | S11 | Tab Trả tiền, mình được nợ; tin nhắc | `/k/[slug]/tra-tien`, `/k/[slug]/tra-tien/nhac` | Chưa nhập TK: thẻ mời nhập TK; mọi người đã trả: "Mọi người đã trả đủ cho bạn." |
 | S12 | Tab Lịch trình | `/k/[slug]/lich-trinh` | Trống: câu gợi ý và sẵn các ngày để bấm "+ Thêm" |
 Người vừa nợ vừa được nợ (ví dụ Tuấn sau khi sửa) thấy cả hai phần trên tab Trả tiền: "Bạn cần chuyển" ở trên, "Bạn được nhận" ở dưới.

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { NotClosedYet } from "@/components/NotClosedYet";
 import { PickNameLine } from "@/components/PickNameButton";
 import { PlanBoard } from "@/components/PlanBoard";
 import { getTripView } from "@/lib/view/get-trip-view";
@@ -11,6 +12,8 @@ export default async function PlanPage({ params }: PageProps<"/k/[slug]/lich-tri
   const { slug } = await params;
   const view = await getTripView(slug);
   if (!view) notFound();
+  if (!view.trip.tabsOpen)
+    return <NotClosedYet view={view} title="Lịch trình" then="lên lịch trình" />;
   return (
     <main className="flex flex-col gap-4 px-4 py-5">
       <header className="flex flex-col gap-0.5">

@@ -60,6 +60,20 @@ export function asCreator(trip: TestTrip): void {
   putCookie(DEVICE_COOKIE, trip.creatorToken);
 }
 
+// Chốt thẳng trong DB (không thêm hoạt động "chốt kèo"): khoản chi đầu tiên chỉ ghi được khi đã chốt (R2).
+export async function closeInDb(sql: Sql, trip: TestTrip): Promise<void> {
+  await sql`
+    update trips set status = 'closed', closed_at = now(),
+      closed_date_option_id = ${trip.dateOptionIds[0]}, closed_place_option_id = ${trip.placeOptionIds[0] ?? null}
+    where id = ${trip.tripId}`;
+}
+
+export async function reopenInDb(sql: Sql, tripId: string): Promise<void> {
+  await sql`
+    update trips set status = 'voting', closed_at = null, closed_date_option_id = null, closed_place_option_id = null
+    where id = ${tripId}`;
+}
+
 export async function cleanupTrip(sql: Sql, tripId: string): Promise<void> {
   await sql.begin(async (tx) => {
     await tx`delete from trip_events where trip_id = ${tripId}`;

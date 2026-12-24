@@ -58,7 +58,7 @@ export function splitEqual(
 type FixedShare = Share & { fixed: boolean };
 export type FixedSplitResult = { shares: FixedShare[]; roundingNote: string | null };
 
-// "Nhập số riêng" (PRD R3a, slice 07): người có số riêng trả đúng số đó; phần còn lại chia đều cho những người còn
+// "Chia không đều" (PRD R3a, slice 07): người có số riêng trả đúng số đó; phần còn lại chia đều cho những người còn
 // lại theo R3 (splitEqual: người trả chịu phần chênh, người trả có số riêng thì người vào kèo sớm nhất còn lại chịu).
 // Ca người dùng sửa được → { error }; đầu vào sai (Zod đã chặn) → ném RangeError.
 export function splitWithFixed(
@@ -87,13 +87,13 @@ export function splitWithFixed(
   const others = members.filter((m) => !fixed.has(m.id));
   if (rest < 0) {
     return {
-      error: `Tổng số riêng ${formatVnd(sumFixed)} lớn hơn số tiền ${formatVnd(amountVnd)}.`,
+      error: `Các phần đã nhập cộng lại ${formatVnd(sumFixed)}, nhiều hơn số tiền ${formatVnd(amountVnd)}.`,
     };
   }
   if (others.length === 0) {
     if (rest !== 0) {
       return {
-        error: `Ai cũng có số riêng nên tổng phải bằng ${formatVnd(amountVnd)}, còn thiếu ${formatVnd(rest)}.`,
+        error: `Các phần cộng lại phải bằng ${formatVnd(amountVnd)}, còn thiếu ${formatVnd(rest)}.`,
       };
     }
     return {
@@ -104,7 +104,7 @@ export function splitWithFixed(
   if (rest === 0) {
     const list = others.map((m) => m.name).join(", ");
     return {
-      error: `Số riêng đã hết ${formatVnd(amountVnd)}, không còn để chia cho ${list}. Bỏ chọn họ hoặc giảm số riêng.`,
+      error: `Các phần đã nhập vừa hết ${formatVnd(amountVnd)}, không còn để chia cho ${list}. Bỏ chọn họ hoặc nhập số nhỏ hơn.`,
     };
   }
   const split = splitEqual(rest, others, payerId);

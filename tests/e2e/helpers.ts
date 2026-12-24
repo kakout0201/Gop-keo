@@ -20,6 +20,13 @@ export function newDevice(browser: Browser): Promise<BrowserContext> {
   return browser.newContext({ extraHTTPHeaders: { "x-real-ip": testIp() } });
 }
 
+// Chốt kèo bằng máy người tạo: khoản chi đầu tiên chỉ ghi được sau bước này (R2).
+export async function closeTrip(page: Page, slug: string) {
+  await page.goto(`/k/${slug}/chot`);
+  await page.getByRole("button", { name: "Chốt kèo" }).click();
+  await expect(page.getByText("Chốt kèo rồi! Cả nhóm mở link là thấy.")).toBeVisible();
+}
+
 // Chạm vote gộp trong 250ms rồi mới gửi (AC-04.12): chờ Server Action lưu xong rồi mới đi tiếp.
 export async function voteAndSave(page: Page, tap: () => Promise<unknown>) {
   const saved = page.waitForResponse((r) => r.request().method() === "POST");

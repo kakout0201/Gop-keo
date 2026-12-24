@@ -56,7 +56,7 @@ describe("tin soạn sẵn (PRD R11)", () => {
   });
   it("tin mời và nhắc vote (S2, S3)", () => {
     expect(inviteText("fun", "Hùng", "Vũng Tàu 2N1Đ", "L")).toBe(
-      "Hùng rủ đi Vũng Tàu 2N1Đ nè! Chạm link chọn ngày với chỗ, không cần đăng ký: L",
+      "Hùng rủ đi Vũng Tàu 2N1Đ nè! Chạm link chọn ngày bạn đi được, không cần đăng ký: L",
     );
     for (const style of ["polite", "short"] as const) {
       const text = inviteText(style, "Hùng", "Vũng Tàu 2N1Đ", "L");
@@ -64,7 +64,7 @@ describe("tin soạn sẵn (PRD R11)", () => {
       expect(text).not.toMatch(/(^|\s)(nè|nha)/u);
     }
     expect(voteReminder(["Khoa"], "Vũng Tàu 2N1Đ", "L")).toBe(
-      "Còn Khoa chưa vote kèo Vũng Tàu 2N1Đ nè! Chạm link chọn ngày với chỗ, 1 phút thôi: L",
+      "Còn Khoa chưa chọn ngày cho kèo Vũng Tàu 2N1Đ nè! Chạm link chọn ngày bạn đi được, 1 phút thôi: L",
     );
     expect(() => voteReminder([], "x", "L")).toThrow(RangeError);
     expect(() => groupReminder({ ...base, debtors: [], kind: "pay", style: "short" })).toThrow(
@@ -265,7 +265,7 @@ describe("activityText", () => {
       "Hùng tạo kèo",
       "Hùng sửa kèo",
       "Hùng chốt kèo",
-      "Hùng mở lại vote",
+      "Hùng mở lại để cả nhóm chọn ngày",
       "Nam vào kèo",
       "Tuấn vừa mở kèo trên một máy khác",
       `Linh thêm khoản Cà phê 140.000${NBSP}₫`,

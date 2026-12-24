@@ -4,7 +4,7 @@ import { savePayoutAccount } from "@/lib/actions/accounts";
 import { tripMeta } from "@/lib/trip-meta";
 import { connectLocalDb, type Sql } from "./helpers/db";
 import { actAs, addExpense, crewByAction } from "./helpers/expenses";
-import { cleanupTrip } from "./helpers/trips";
+import { cleanupTrip, closeInDb, reopenInDb } from "./helpers/trips";
 
 // Giữ lại cây phần tử để đọc đúng chữ sẽ vẽ lên ảnh.
 const drawn = vi.hoisted(() => ({ root: null as unknown }));
@@ -54,16 +54,15 @@ it("tripMeta chỉ có tên kèo, người rủ, trạng thái; không tiền, k
   await sql`insert into place_options (trip_id, name, price_per_night_vnd, position)
     values (${tripId}, 'Homestay bí mật', 654321, 6)`;
   await sql`update trips set title = 'Đà Lạt 870k' where id = ${tripId}`;
+  await reopenInDb(sql, tripId);
   const open = await tripMeta(slug);
   expect(Object.keys(open!).sort()).toEqual(["creatorName", "status", "title"]);
-  expect(open).toMatchObject({ creatorName: "Hùng", status: "Đang chốt ngày & chỗ" });
+  expect(open).toMatchObject({ creatorName: "Hùng", status: "Đang chọn ngày đi" });
   await OgImage({ params: Promise.resolve({ slug }) });
-  expect(texts(drawn.root)).toEqual(["Góp Kèo", "Hùng rủ đi", "Đà Lạt …", "Đang chốt ngày & chỗ"]);
+  expect(texts(drawn.root)).toEqual(["Góp Kèo", "Hùng rủ đi", "Đà Lạt …", "Đang chọn ngày đi"]);
   expect(JSON.stringify(open)).not.toMatch(/876|₫|Tiền phòng/);
 
-  await sql`update trips set status = 'closed', closed_at = now(),
-    closed_date_option_id = (select id from date_options where trip_id = ${tripId} order by start_date limit 1)
-    where id = ${tripId}`;
+  await closeInDb(sql, crew.trip);
   expect((await tripMeta(slug))!.status).toMatch(/^Đã chốt (T\d|CN)[^ ]* [\d–/]+$/);
   expect(await tripMeta("khong-hop-le")).toBeNull();
 });

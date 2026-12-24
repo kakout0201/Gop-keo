@@ -30,7 +30,7 @@ const ExpenseFields = {
   // R3a: số riêng của vài người trong danh sách chia; không gửi = chia đều.
   fixedShares: z
     .array(
-      z.object({ memberId: Id, amountVnd: Vnd.min(1, "Số riêng phải lớn hơn 0").max(500_000_000) }),
+      z.object({ memberId: Id, amountVnd: Vnd.min(1, "Số tiền phải lớn hơn 0").max(500_000_000) }),
     )
     .max(20)
     .default([]),
@@ -42,7 +42,7 @@ const fixedInSplit = (d: { splitMemberIds: string[]; fixedShares: { memberId: st
   const ids = d.fixedShares.map((f) => f.memberId);
   return new Set(ids).size === ids.length && ids.every((id) => chosen.has(id));
 };
-const fixedError = { message: "Số riêng chỉ cho người được chia", path: ["fixedShares"] };
+const fixedError = { message: "Chỉ nhập phần riêng cho người được chia", path: ["fixedShares"] };
 const ExpenseInput = z.object(ExpenseFields).refine(fixedInSplit, fixedError);
 const UpdateInput = z
   .object({

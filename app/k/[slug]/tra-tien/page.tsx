@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { BreakdownSheet } from "@/components/BreakdownSheet";
 import { DebtCard, type DebtCardData } from "@/components/DebtCard";
 import { FlashToast } from "@/components/FlashToast";
+import { NotClosedYet } from "@/components/NotClosedYet";
 import { PaidRow, PaidState, type PaidItem } from "@/components/PaidState";
 import { PickNameFirst } from "@/components/PickNameFirst";
 import { ProgressCard } from "@/components/ProgressCard";
@@ -20,6 +21,8 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
   const { slug } = await params;
   const view = await getTripView(slug);
   if (!view) notFound();
+  if (!view.trip.canAddExpense && view.transfers.length === 0)
+    return <NotClosedYet view={view} title="Trả tiền" then="ghi chi tiêu rồi trả tiền" />;
   const nameOf = (id: string) => view.members.find((m) => m.id === id)?.name ?? "Ai đó";
   const me = view.me;
 
@@ -90,6 +93,7 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
     .sort((a, b) => b.at.localeCompare(a.at));
   const breakdown = me.breakdown ? breakdownTexts(me.breakdown, mine, nameOf) : null;
 
+  const manyPayers = new Set(view.expenses.map((e) => e.payerId)).size > 1;
   const owedLeft = me.toReceive.some((l) => l.remainingVnd > 0);
   const receivingLeft = me.receivingTotalVnd - me.receivedVnd;
   const creditor = me.toReceive.length > 0;
@@ -120,29 +124,29 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
       {creditor ? (
         <>
           {view.progress.totalLines > 0 ? <ProgressCard progress={view.progress} /> : null}
-          <section
-            aria-label="Bạn đã nhận"
-            className="flex flex-col gap-0.5 rounded-card border-2 border-primary-line bg-surface px-4 py-3"
-          >
-            <p>
-              Bạn đã nhận <strong className="whitespace-nowrap">{formatVnd(me.receivedVnd)}</strong>
-            </p>
-            {unpaidCount > 0 ? (
-              <p className="text-caption">
-                Còn <strong className="whitespace-nowrap">{formatVnd(receivingLeft)}</strong> từ{" "}
-                {unpaidCount} người
+          {me.receivedVnd > 0 ? (
+            <section
+              aria-label="Bạn đã nhận"
+              className="flex flex-col gap-0.5 rounded-card border-2 border-primary-line bg-surface px-4 py-3"
+            >
+              <p>
+                Bạn đã nhận{" "}
+                <strong className="whitespace-nowrap">{formatVnd(me.receivedVnd)}</strong>
               </p>
-            ) : null}
-          </section>
+              {unpaidCount > 0 ? (
+                <p className="text-caption">
+                  Còn <strong className="whitespace-nowrap">{formatVnd(receivingLeft)}</strong> từ{" "}
+                  {unpaidCount} người
+                </p>
+              ) : null}
+            </section>
+          ) : null}
         </>
       ) : null}
 
       {owedLeft && !me.payoutAccount ? (
         <section className="flex flex-col gap-3 rounded-card border-2 border-primary-line bg-surface px-4 py-4">
-          <p>
-            Bạn được nhận <strong className="whitespace-nowrap">{formatVnd(receivingLeft)}</strong>.
-            Nhập tài khoản để mọi người quét mã QR chuyển cho bạn.
-          </p>
+          <p>Nhập tài khoản để mọi người quét mã QR chuyển cho bạn.</p>
           <Link
             href={`/k/${slug}/tra-tien/tai-khoan`}
             className="flex h-12 items-center justify-center rounded-full bg-primary font-extrabold text-on-primary"
@@ -170,7 +174,9 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
       {cards.map((card, i) => (
         <div key={`${card.toId}-${card.kind}`} className="flex flex-col gap-2">
           <DebtCard slug={slug} tripTitle={view.trip.title} data={card} defaultOpen={i === 0} />
-          {i === 0 && breakdown && card.kind === "pay" ? <BreakdownSheet {...breakdown} /> : null}
+          {i === 0 && breakdown && card.kind === "pay" ? (
+            <BreakdownSheet {...breakdown} manyPayers={manyPayers} partPaid={open[0].paidVnd > 0} />
+          ) : null}
         </div>
       ))}
 
@@ -193,10 +199,12 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
           <p className="text-heading font-extrabold">
             {view.expenses.length === 0
               ? "Chưa có khoản chi nào"
-              : "Bạn không còn nợ ai trong kèo này."}
+              : "Bạn không cần chuyển cho ai nữa."}
           </p>
           {view.expenses.length === 0 ? (
-            <p className="text-text-muted">Có khoản chi rồi, app sẽ tạo mã QR cho từng người.</p>
+            <p className="text-text-muted">
+              Có khoản chi rồi, app tính ai trả ai bao nhiêu và tạo sẵn mã để quét.
+            </p>
           ) : null}
         </section>
       ) : null}
@@ -220,7 +228,8 @@ function Header({ title, receiving = null }: { title: string; receiving?: string
       <p className="text-caption text-text-muted">
         {receiving ? (
           <>
-            Bạn được nhận <strong className="whitespace-nowrap text-text">{receiving}</strong>
+            Tổng bạn được nhận lại{" "}
+            <strong className="whitespace-nowrap text-text">{receiving}</strong>
           </>
         ) : (
           title

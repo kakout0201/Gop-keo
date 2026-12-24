@@ -15,7 +15,9 @@ export default async function SharePage({ params }: PageProps<"/k/[slug]/chia-se
       <header className="flex flex-col gap-1">
         <h1 className="text-title font-extrabold">{view.trip.title}</h1>
         <p className="text-body font-bold">Kèo của bạn đã sẵn sàng</p>
-        <p className="text-caption text-text-muted">Gửi link vào nhóm Zalo để cả nhóm vote nha!</p>
+        <p className="text-caption text-text-muted">
+          Gửi link vào nhóm Zalo để cả nhóm chọn ngày nha!
+        </p>
       </header>
       <ShareInvite
         origin={await requestOrigin()}

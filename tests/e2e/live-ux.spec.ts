@@ -6,11 +6,11 @@ const expect = baseExpect.configure({ timeout: 15_000 });
 
 async function createTrip(page: Page): Promise<string> {
   await page.goto("/tao");
-  await page.getByLabel("Tên kèo").fill("Vũng Tàu 2N1Đ");
+  await page.getByLabel("Tên chuyến đi").fill("Vũng Tàu 2N1Đ");
   await page.getByLabel("Tên của bạn").fill("Hùng");
   await page.getByRole("button", { name: "Tháng sau" }).click();
   await page.getByRole("button", { name: /^Ngày 14\// }).click();
-  await page.getByRole("button", { name: "Tạo kèo" }).click();
+  await page.getByRole("button", { name: "Tạo chuyến đi" }).click();
   await page.waitForURL(/\/chia-se$/);
   return page.url().split("/k/")[1].split("/")[0];
 }
@@ -20,7 +20,7 @@ async function join(page: Page, slug: string, name: string) {
   await page.getByRole("checkbox").first().click();
   await page.getByLabel("Tên của bạn").fill(name);
   await page.getByRole("button", { name: "Vào kèo" }).click();
-  await expect(page.getByText(new RegExp(`Bạn đang vote với tên\\s*${name}`))).toBeVisible();
+  await expect(page.getByText(new RegExp(`Bạn là\\s*${name}`))).toBeVisible();
 }
 
 // Cuộn vừa đủ để thấy phần tử (như trình duyệt làm khi focus), rồi kiểm mép trên, giữa, mép dưới không bị lớp khác đè.
@@ -73,6 +73,13 @@ test.describe("@live-ux lỗi từ test thật", () => {
     await expectNotCovered(hung.getByRole("link", { name: "Chốt kèo" }));
     await expectNotCovered(hung.getByRole("link", { name: "Sửa kèo" }));
 
+    // S6
+    await hung.goto(`/k/${slug}/chot`);
+    await hung.getByRole("button", { name: "Chốt kèo" }).click();
+    const reopen = hung.getByRole("button", { name: "Chọn lại ngày đi" });
+    await expectToastClear(hung, "Chốt kèo rồi!", [reopen]);
+    await expectNotCovered(reopen);
+
     await hung.goto(`/k/${slug}/chi-tieu/them`);
     await hung.getByLabel("Số tiền").fill("1000000");
     await hung.getByLabel("Cho việc gì").fill("Homestay");
@@ -84,14 +91,7 @@ test.describe("@live-ux lỗi từ test thật", () => {
     await expectNotCovered(hung.getByRole("listitem").filter({ hasText: "Khoa" }).last());
     await expectNotCovered(hung.getByRole("listitem").last());
 
-    // S6
-    await hung.goto(`/k/${slug}/chot`);
-    await hung.getByRole("button", { name: "Chốt kèo" }).click();
-    const reopen = hung.getByRole("button", { name: "Mở lại vote" });
-    await expectToastClear(hung, "Chốt kèo rồi!", [reopen]);
-    await expectNotCovered(reopen);
-
-    const debt = khoa.getByRole("region", { name: "Bạn đang nợ" });
+    const debt = khoa.getByRole("region", { name: "Bạn cần trả" });
     await khoa.goto(`/k/${slug}`);
     await expect(debt).toContainText("gửi Hùng · chờ Hùng nhập tài khoản");
     await expect(debt).not.toContainText("mã QR");
@@ -118,9 +118,9 @@ test.describe("@live-ux lỗi từ test thật", () => {
 
     // AC-04.10: "đổi" có cả sau khi chốt. Chưa nhập TK → đổi luôn, không hỏi.
     await khoa.goto(`/k/${slug}`);
-    await expect(khoa.getByText(/Bạn đang xem với tên\s*Khoa/)).toBeVisible();
-    await khoa.getByRole("button", { name: "đổi", exact: true }).click();
-    await expect(khoa.getByRole("button", { name: "Xem mình nợ bao nhiêu" })).toBeVisible();
+    await expect(khoa.getByText(/Bạn là\s*Khoa/)).toBeVisible();
+    await khoa.getByRole("button", { name: "Không phải bạn?" }).click();
+    await expect(khoa.getByRole("button", { name: "Xem mình cần trả bao nhiêu" })).toBeVisible();
     // AC-04.11: chạm được cả thẻ "Bạn là ai trong nhóm?", chọn xong ở lại S6.
     await khoa.getByRole("button", { name: /^Bạn là ai trong nhóm\?/ }).click();
     await khoa.getByRole("dialog").getByRole("button", { name: "Khoa" }).click();
@@ -133,23 +133,23 @@ test.describe("@live-ux lỗi từ test thật", () => {
     await other.getByRole("button", { name: "Chọn tên của bạn" }).click();
     await other.getByRole("dialog").getByRole("button", { name: "Hùng" }).click();
     await other.getByRole("button", { name: "Đúng, mình là Hùng" }).click();
-    await expect(other.getByRole("button", { name: "đổi", exact: true })).toBeVisible();
-    await expect(other.getByRole("button", { name: "sửa tên" })).toHaveCount(0); // AC-31.2
-    await other.getByRole("button", { name: "đổi", exact: true }).click();
-    const warning = other.getByRole("dialog", { name: "Đổi sang tên khác?" });
+    await expect(other.getByRole("button", { name: "Không phải bạn?" })).toBeVisible();
+    await expect(other.getByRole("button", { name: "Sửa tên" })).toHaveCount(0); // AC-31.2
+    await other.getByRole("button", { name: "Không phải bạn?" }).click();
+    const warning = other.getByRole("dialog", { name: "Chọn tên khác?" });
     await expect(warning).toContainText("phải đợi 24 giờ");
     await warning.getByRole("button", { name: "Thôi" }).click();
     await expect(warning).toHaveCount(0);
     await other.reload();
-    await expect(other.getByText(/Bạn đang xem với tên\s*Hùng/)).toBeVisible();
-    await other.getByRole("button", { name: "đổi", exact: true }).click();
-    await warning.getByRole("button", { name: "Đổi tên" }).click();
-    await expect(other.getByRole("button", { name: "Xem mình nợ bao nhiêu" })).toBeVisible();
+    await expect(other.getByText(/Bạn là\s*Hùng/)).toBeVisible();
+    await other.getByRole("button", { name: "Không phải bạn?" }).click();
+    await warning.getByRole("button", { name: "Chọn tên khác" }).click();
+    await expect(other.getByRole("button", { name: "Xem mình cần trả bao nhiêu" })).toBeVisible();
 
     // AC-23.8: máy gốc của tên Hùng không bị khóa nên đổi luôn, không hỏi.
     await hung.goto(`/k/${slug}`);
-    await hung.getByRole("button", { name: "đổi", exact: true }).click();
-    await expect(hung.getByRole("button", { name: "Xem mình nợ bao nhiêu" })).toBeVisible();
+    await hung.getByRole("button", { name: "Không phải bạn?" }).click();
+    await expect(hung.getByRole("button", { name: "Xem mình cần trả bao nhiêu" })).toBeVisible();
   });
 
   test("mạng chậm: số phiếu đổi ngay khi chạm; 'đổi' báo đang xử lý và sheet không giữ tên cũ", async ({
@@ -159,7 +159,7 @@ test.describe("@live-ux lỗi từ test thật", () => {
     const page = await (await newDevice(browser)).newPage();
     const slug = await createTrip(page);
     await page.goto(`/k/${slug}`);
-    await expect(page.getByText("Bạn rủ · 0/1 đã vote")).toBeVisible();
+    await expect(page.getByText("Bạn rủ · 0/1 đã chọn")).toBeVisible();
 
     // Giữ Server Action lại: giao diện phải đổi trước khi server trả lời.
     let release = () => {};
@@ -173,19 +173,19 @@ test.describe("@live-ux lỗi từ test thật", () => {
     const option = page.getByRole("checkbox").first();
     await hold(page);
     await option.click();
-    await expect(option).toContainText("1 phiếu", { timeout: 2_000 });
-    await expect(page.getByText("Bạn rủ · 1/1 đã vote")).toBeVisible({ timeout: 2_000 });
+    await expect(option).toContainText("1 người chọn", { timeout: 2_000 });
+    await expect(page.getByText("Bạn rủ · 1/1 đã chọn")).toBeVisible({ timeout: 2_000 });
     const saving = page.getByText("Đang lưu…");
     await expect(saving).toBeVisible();
     release();
     await expect(saving).toBeHidden();
-    await expect(page.getByText(/Đã lưu vote/)).toHaveCount(0); // vote thường không hiện toast
-    await expect(option).toContainText("1 phiếu");
+    await expect(page.getByText(/Đã lưu lựa chọn/)).toHaveCount(0); // vote thường không hiện toast
+    await expect(option).toContainText("1 người chọn");
 
     const guest = await (await newDevice(browser)).newPage();
     await join(guest, slug, "Khoa");
     await hold(guest);
-    await guest.getByRole("button", { name: "đổi", exact: true }).click();
+    await guest.getByRole("button", { name: "Không phải bạn?" }).click();
     await expect(guest.getByRole("button", { name: "đang đổi…" })).toBeDisabled({ timeout: 2_000 });
     release();
     await expect(guest.getByText("Lần đầu chạm sẽ hỏi tên bạn.")).toBeVisible();

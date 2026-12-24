@@ -6,6 +6,7 @@ export type ErrorCode =
   | "NOT_MEMBER"
   | "FORBIDDEN"
   | "TRIP_CLOSED"
+  | "NOT_CLOSED"
   | "NAME_TAKEN"
   | "NAME_IN_USE_ELSEWHERE"
   | "LIMIT_REACHED"
@@ -29,7 +30,8 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   TRIP_NOT_FOUND: "Không tìm thấy kèo này. Kiểm tra lại link trong Zalo.",
   NOT_MEMBER: "Chọn tên của bạn trước nhé.",
   FORBIDDEN: "Bạn không làm được việc này.",
-  TRIP_CLOSED: "Kèo đã chốt, không vote được nữa.",
+  TRIP_CLOSED: "Kèo đã chốt, không chọn được nữa.",
+  NOT_CLOSED: "Kèo chưa chốt. Chốt kèo xong mới ghi chi tiêu được.",
   NAME_TAKEN: "Tên này đã có trong kèo.",
   NAME_IN_USE_ELSEWHERE: "Tên này đang được dùng trên một máy khác. Đây là bạn trên máy mới?",
   LIMIT_REACHED: "Đã đến giới hạn của kèo.",

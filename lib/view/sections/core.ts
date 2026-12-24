@@ -43,6 +43,8 @@ export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
           ? nameOf(notePin.actor_member_id)
           : null,
       photoAlbumUrl: closed ? trip.photo_album_url : null,
+      canAddExpense: false,
+      tabsOpen: false,
       countdown: null,
     },
     viewer: {

@@ -55,13 +55,13 @@ test.describe("@recap ảnh tổng kết hai kiểu", () => {
     await spyCanvas(page);
     await fakeShareSheet(page, "AbortError");
     await page.goto("/tao");
-    await page.getByLabel("Tên kèo").fill(TITLE);
+    await page.getByLabel("Tên chuyến đi").fill(TITLE);
     await page.getByLabel("Tên của bạn").fill("Hùng");
     await page.getByRole("button", { name: "Tháng sau" }).click();
     await page.getByRole("button", { name: /^Ngày 14\// }).click();
-    await page.getByRole("button", { name: "+ Thêm chỗ (không bắt buộc)" }).click();
-    await page.getByLabel("Tên chỗ 1").fill("Homestay Biển Xanh");
-    await page.getByRole("button", { name: "Tạo kèo" }).click();
+    await page.getByRole("button", { name: "+ Thêm chỗ ở (không bắt buộc)" }).click();
+    await page.getByLabel("Tên chỗ ở 1").fill("Homestay Biển Xanh");
+    await page.getByRole("button", { name: "Tạo chuyến đi" }).click();
     await page.waitForURL(/\/chia-se$/);
     const slug = page.url().split("/k/")[1].split("/")[0];
     const join = async (name: string) => {
@@ -71,7 +71,7 @@ test.describe("@recap ảnh tổng kết hai kiểu", () => {
       await guest.getByRole("checkbox").first().click();
       await guest.getByLabel("Tên của bạn").fill(name);
       await guest.getByRole("button", { name: "Vào kèo" }).click();
-      await expect(guest.getByText("Bạn đang vote với tên")).toBeVisible();
+      await expect(guest.getByText(/^Bạn là /)).toBeVisible();
       await device.close();
     };
     await Promise.all(OTHERS.slice(0, 5).map(join));

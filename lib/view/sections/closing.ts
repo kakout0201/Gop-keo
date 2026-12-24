@@ -39,7 +39,7 @@ function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(", ")} và ${names[names.length - 1]}`;
 }
 
-// S5 (AC-06.1): "Còn Khoa chưa vote. Chốt luôn cũng được, Khoa vẫn xem được kết quả." Không nhắc chính người xem.
+// S5 (AC-06.1): "Còn Khoa chưa chọn. Chốt luôn cũng được, Khoa vẫn xem được kết quả." Không nhắc chính người xem.
 export function closingNote(view: TripView): string | null {
   const names = view.voteSummary.notVotedIds
     .filter((id) => id !== view.viewer.memberId)
@@ -47,7 +47,7 @@ export function closingNote(view: TripView): string | null {
     .filter((name): name is string => !!name);
   if (!names.length) return null;
   const who = names.length === 1 ? names[0] : "mọi người";
-  return `Còn ${joinNames(names)} chưa vote. Chốt luôn cũng được, ${who} vẫn xem được kết quả.`;
+  return `Còn ${joinNames(names)} chưa chọn. Chốt luôn cũng được, ${who} vẫn xem được kết quả.`;
 }
 
 // S6 thẻ ghim (AC-06.2): ngày, chỗ (kèm giá), ai đi = mọi thành viên (kể cả người vào sau khi chốt).

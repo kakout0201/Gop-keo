@@ -223,9 +223,10 @@ export function DebtCard({
           </dl>
         </>
       ) : (
-        <div className="flex flex-col gap-1 rounded-input bg-surface-muted px-3 py-3">
+        <div className="flex flex-col gap-3">
           <p>
-            {data.toName} chưa nhập tài khoản. Bạn có thể nhắc {data.toName}.
+            {data.toName} chưa nhập tài khoản nên chưa có mã để quét. Nhắc {data.toName} nhập, rồi
+            quay lại đây.
           </p>
           <button
             type="button"
@@ -235,9 +236,9 @@ export function DebtCard({
                 await copyText(accountReminder(data.toName, tripTitle, data.amountVnd, link)),
               );
             }}
-            className="min-h-11 self-start text-left font-extrabold text-primary-text underline"
+            className="flex min-h-14 items-center justify-center rounded-full bg-primary px-4 text-center text-body font-extrabold text-on-primary"
           >
-            {reminded ? "✓ Đã copy, dán vào Zalo" : `Copy tin nhắc ${data.toName}`}
+            {reminded ? "✓ Đã copy, dán vào Zalo" : `Nhắc ${data.toName} nhập tài khoản`}
           </button>
         </div>
       )}
@@ -251,10 +252,15 @@ export function DebtCard({
         type="button"
         onClick={mark}
         disabled={pending}
-        className="flex min-h-14 items-center justify-center rounded-full bg-primary px-4 text-center text-body font-extrabold text-on-primary disabled:opacity-60"
+        className={`flex min-h-14 items-center justify-center rounded-full px-4 text-center text-body font-extrabold disabled:opacity-60 ${
+          data.account ? "bg-primary text-on-primary" : "border-[1.5px] border-border-strong"
+        }`}
       >
         {pending ? "Đang lưu…" : buttonLabel}
       </button>
+      <p className="text-center text-caption text-text-muted">
+        Bấm khi bạn đã trả tiền mặt hoặc đã chuyển khoản. App không tự chuyển tiền.
+      </p>
     </section>
   );
 }

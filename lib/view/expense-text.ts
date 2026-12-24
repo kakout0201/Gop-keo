@@ -113,7 +113,7 @@ export function historyChanges(
   for (const id of fixedIds) {
     const b = fixedOf(before, id);
     const a = fixedOf(after, id);
-    if (a !== b) changes.push(`Số riêng của ${nameOf(id)}: ${text(b)} → ${text(a)}`);
+    if (a !== b) changes.push(`Phần riêng của ${nameOf(id)}: ${text(b)} → ${text(a)}`);
   }
   return changes;
 }

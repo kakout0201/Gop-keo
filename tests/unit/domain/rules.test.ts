@@ -55,18 +55,24 @@ describe("tin soạn sẵn (PRD R11)", () => {
     }
   });
   it("tin mời và nhắc vote (S2, S3)", () => {
-    expect(inviteText("fun", "Hùng", "Vũng Tàu 2N1Đ", "L")).toBe(
+    expect(inviteText("fun", "Hùng", "Vũng Tàu 2N1Đ", "L", "dates")).toBe(
       "Hùng rủ đi Vũng Tàu 2N1Đ nè! Chạm link chọn ngày bạn đi được, không cần đăng ký: L",
     );
-    for (const style of ["polite", "short"] as const) {
-      const text = inviteText(style, "Hùng", "Vũng Tàu 2N1Đ", "L");
-      expect(text).toMatch(/Vũng Tàu 2N1Đ.*: L$/);
-      expect(text).not.toMatch(/(^|\s)(nè|nha)/u);
+    const has = { dates: "chọn ngày", places: "chọn nơi đi và ngày", closed: "xem ngày đi" };
+    for (const kind of ["dates", "places", "closed"] as const) {
+      for (const style of ["fun", "polite", "short"] as const) {
+        const text = inviteText(style, "Hùng", "Vũng Tàu 2N1Đ", "L", kind);
+        expect(text).toMatch(/Vũng Tàu 2N1Đ.*: L$/);
+        expect(text).toContain(has[kind]);
+        if (kind === "closed") expect(text).not.toContain("chọn"); // US-36: không còn gì để chọn
+        if (style !== "fun") expect(text).not.toMatch(/(^|\s)(nè|nha)/u);
+      }
     }
-    expect(voteReminder(["Khoa"], "Vũng Tàu 2N1Đ", "L")).toBe(
+    expect(voteReminder(["Khoa"], "Đi Tết", "L", "places")).toContain("chưa chọn nơi đi và ngày");
+    expect(voteReminder(["Khoa"], "Vũng Tàu 2N1Đ", "L", "dates")).toBe(
       "Còn Khoa chưa chọn ngày cho kèo Vũng Tàu 2N1Đ nè! Chạm link chọn ngày bạn đi được, 1 phút thôi: L",
     );
-    expect(() => voteReminder([], "x", "L")).toThrow(RangeError);
+    expect(() => voteReminder([], "x", "L", "dates")).toThrow(RangeError);
     expect(() => groupReminder({ ...base, debtors: [], kind: "pay", style: "short" })).toThrow(
       RangeError,
     );

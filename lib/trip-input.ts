@@ -9,15 +9,13 @@ import {
   TripTitle,
   Vnd,
 } from "@/lib/schemas";
+import { nameKey } from "@/lib/domain/text";
+import { countDays, MAX_PLACES, MAX_PLACES_EACH, MAX_TRIP_DAYS } from "@/lib/domain/trip-options";
 
 // Ngày hôm nay theo giờ Việt Nam (UTC+7), dạng YYYY-MM-DD.
 export function todayVn(now = new Date()): string {
   return new Date(now.getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
 }
-
-const DAY_MS = 86_400_000;
-const days = (start: string, end: string) =>
-  Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / DAY_MS);
 
 const DateRange = z
   .object({
@@ -26,11 +24,12 @@ const DateRange = z
     start: IsoDate,
     end: IsoDate,
   })
-  .refine((r) => days(r.start, r.end) >= 0, "Ngày kết thúc phải sau ngày bắt đầu")
-  .refine((r) => days(r.start, r.end) <= 13, "Mỗi lựa chọn dài tối đa 14 ngày");
+  .refine((r) => countDays(r) >= 1, "Ngày kết thúc phải sau ngày bắt đầu")
+  .refine((r) => countDays(r) <= MAX_TRIP_DAYS, "Mỗi lựa chọn dài tối đa 14 ngày");
 
 const PlaceInput = z.object({
   name: PlaceName,
+  destination: Destination.nullable().default(null), // nơi đi của chỗ ở; null = kèo một nơi
   pricePerNightVnd: Vnd.min(1000, "Giá chỗ ở tối thiểu 1.000 ₫")
     .max(1_000_000_000, "Giá chỗ ở tối đa 1 tỷ đồng")
     .nullable(),
@@ -41,15 +40,51 @@ const PlaceInput = z.object({
     .nullable(),
 });
 
-// 04-contracts §3.1 createTrip (PRD R2: tối đa 10 lựa chọn ngày, không chọn ngày đã qua, không chồng nhau; 0–6 chỗ).
+// 04-contracts §3.1 createTrip (PRD R2: tối đa 10 lựa chọn ngày, không chọn ngày đã qua, không chồng nhau; 0–6 chỗ mỗi nơi).
 export const CreateTripInput = z
   .object({
     title: TripTitle,
     creatorName: MemberName,
     dateRanges: z.array(DateRange).min(1, "Chọn ít nhất 1 ngày").max(10, "Tối đa 10 lựa chọn ngày"),
-    places: z.array(PlaceInput).max(6, "Tối đa 6 chỗ ở"),
+    places: z.array(PlaceInput).max(MAX_PLACES, `Tối đa ${MAX_PLACES} chỗ ở`),
+    closed: z.boolean().default(false), // US-36: nhóm đã hẹn xong, tạo ra là kèo đã chốt
+    members: z.array(MemberName).max(19, "Nhóm tối đa 20 người").default([]), // R13: tên chép từ nhóm cũ
   })
-  .superRefine((data, ctx) => checkOverlap(data.dateRanges, ctx, todayVn()));
+  .superRefine((data, ctx) => {
+    checkOverlap(data.dateRanges, ctx, todayVn());
+    checkPlaces(data, ctx);
+    if (data.closed && (data.dateRanges.length > 1 || data.dateRanges[0]?.destination)) {
+      const message = "Đã chốt ngày rồi thì chỉ giữ một lựa chọn ngày";
+      ctx.addIssue({ code: "custom", path: ["dateRanges"], message });
+    }
+    if (data.closed && data.places.length > 1) {
+      const message = "Đã chốt ngày rồi thì chỉ ghi một chỗ ở";
+      ctx.addIssue({ code: "custom", path: ["places"], message });
+    }
+    const seen = new Set([nameKey(data.creatorName)]);
+    for (const name of data.members) {
+      const key = nameKey(name);
+      if (seen.has(key)) {
+        const message = `Nhóm đã có ${name}. Bạn sửa tên mình hoặc bỏ chọn ${name} nhé`;
+        ctx.addIssue({ code: "custom", path: ["creatorName"], message });
+      }
+      seen.add(key);
+    }
+  });
+
+// Kèo nhiều nơi: chỗ ở phải thuộc một nơi đang có. Kèo một nơi: chỗ ở không ghi nơi đi.
+function checkPlaces(
+  data: { dateRanges: { destination: string | null }[]; places: { destination: string | null }[] },
+  ctx: z.RefinementCtx,
+): void {
+  const where = new Set(data.dateRanges.map((r) => r.destination));
+  const add = (message: string) => ctx.addIssue({ code: "custom", path: ["places"], message });
+  if (data.places.some((p) => !where.has(p.destination))) add("Có chỗ ở chưa rõ thuộc nơi đi nào");
+  for (const d of where) {
+    if (data.places.filter((p) => p.destination === d).length > MAX_PLACES_EACH)
+      add(d ? `${d}: tối đa ${MAX_PLACES_EACH} chỗ ở` : `Tối đa ${MAX_PLACES_EACH} chỗ ở`);
+  }
+}
 
 // Các khoảng ngày của cùng một nơi không chồng nhau; hai nơi thì trùng ngày được (dùng chung cho tạo và sửa kèo).
 function checkOverlap(
@@ -93,6 +128,11 @@ export const UpdateTripInput = z
     slug: Slug,
     title: TripTitle,
     dateRanges: z.array(DateRange).min(1, "Chọn ít nhất 1 ngày").max(10, "Tối đa 10 lựa chọn ngày"),
-    places: z.array(PlaceInput.extend({ id: Id.optional() })).max(6, "Tối đa 6 chỗ ở"),
+    places: z
+      .array(PlaceInput.extend({ id: Id.optional() }))
+      .max(MAX_PLACES, `Tối đa ${MAX_PLACES} chỗ ở`),
   })
-  .superRefine((data, ctx) => checkOverlap(data.dateRanges, ctx, null));
+  .superRefine((data, ctx) => {
+    checkOverlap(data.dateRanges, ctx, null);
+    checkPlaces(data, ctx);
+  });

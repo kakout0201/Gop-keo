@@ -14,7 +14,9 @@ async function createTripAsHung(page: Page): Promise<string> {
   await page.getByRole("button", { name: "Tháng sau" }).click();
   await page.getByRole("button", { name: /^Ngày 14\// }).click();
   await page.getByRole("button", { name: /^Ngày 15\// }).click();
-  await expect(page.getByText(/Đã chọn: 14–15\/\d+/)).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "Ngày đã chọn" }).getByText(/14–15\/\d+/),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Tạo chuyến đi" }).click();
   await page.waitForURL(/\/k\/[A-Za-z0-9]{16}\/chia-se$/);
   const slug = page.url().split("/k/")[1].split("/")[0];
@@ -45,7 +47,7 @@ test.describe("@slice02b tạo kèo và vote", () => {
     const page = await tuan.newPage();
     await page.goto(`/k/${slug}`);
     await expect(page.getByRole("heading", { name: "Vũng Tàu 2N1Đ" })).toBeVisible();
-    await expect(page.getByText("0/1 người đã chọn")).toBeVisible();
+    await expect(page.getByText("1/1 người đã chọn")).toBeVisible();
     await expect(page).toHaveTitle("Hùng rủ đi Vũng Tàu 2N1Đ"); // thẻ xem trước khi dán vào Zalo (D2)
     await expect(page.getByText("Lần đầu chạm sẽ hỏi tên bạn. Không cần mật khẩu.")).toBeVisible();
     expect((await tuan.cookies()).some((c) => c.name === "gk_device")).toBe(false); // AC-03.1
@@ -66,11 +68,7 @@ test.describe("@slice02b tạo kèo và vote", () => {
 
     // Kèo chưa chốt: chỉ có màn chọn ngày, không có thanh tab (R2).
     await hungPage.goto(`/k/${slug}`);
-    await expect(
-      hungPage
-        .getByText(/Bạn rủ · 1\/2 đã chọn · còn Hùng/)
-        .or(hungPage.getByText(/Bạn rủ · 1\/2 đã chọn/)),
-    ).toBeVisible();
+    await expect(hungPage.getByText("Bạn rủ · 2/2 đã chọn")).toBeVisible();
     await expect(hungPage.getByRole("navigation", { name: "Trang kèo" })).toHaveCount(0);
 
     // Chạm lại để bỏ phiếu (1 chạm).
@@ -139,7 +137,7 @@ test.describe("@slice02b tạo kèo và vote", () => {
     await hung.setOffline(true);
     await page.getByRole("checkbox").first().click();
     await expect(page.getByText("Mất kết nối, chưa lưu được. Bạn thử lại nhé.")).toBeVisible();
-    await expect(page.getByRole("checkbox").first()).toHaveAttribute("aria-checked", "false");
+    await expect(page.getByRole("checkbox").first()).toHaveAttribute("aria-checked", "true");
     await hung.setOffline(false);
     await hung.close();
   });

@@ -1,149 +1,211 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { createTrip, updateTrip } from "@/lib/actions/trip";
-import { AmountSuggestions } from "@/components/AmountSuggestions";
-import { groupDigits, parseVndText } from "@/lib/domain/money";
-import { Calendar, summarizeRanges, toRanges } from "@/components/Calendar";
+import { monthOf, summarizeRanges, type Month } from "@/components/Calendar";
+import { Chip } from "@/components/Chip";
+import { DateOptionPicker } from "@/components/DateOptionPicker";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { PlaceFields, placeError, type PlaceDraft } from "@/components/PlaceFields";
 import { useHydrated } from "@/components/useHydrated";
+import { parseVndText } from "@/lib/domain/money";
+import {
+  MAX_PLACES,
+  MAX_PLACES_EACH,
+  titleFromPlaces,
+  type DateRange,
+} from "@/lib/domain/trip-options";
 
-// Một nơi đi và các ngày của nó. Kèo chỉ chọn ngày = đúng một DestDraft, không gửi tên.
+// Một nơi đi: tên, các lựa chọn ngày, chỗ ở. Kèo "Đã biết đi đâu" = nơi đầu tiên, không gửi tên.
 // `old`: lựa chọn đang có (sửa kèo), gửi lại id để giữ lượt chọn khi đổi tên nơi đi.
 type DestDraft = {
-  key: number; // bỏ một nơi thì lịch của nơi khác không nhận nhầm tháng đang mở
+  key: number; // bỏ một nơi thì lịch của nơi khác không nhận nhầm trạng thái
   name: string;
-  days: Set<string>;
+  ranges: DateRange[];
   old: { id: string; start: string }[];
+  places: PlaceDraft[];
+  month: Month; // tháng đang xem
+  singleDays: boolean; // "Đi trong ngày"
 };
-type PlaceDraft = { id?: string; name: string; price: string; url: string };
 
 // Chế độ sửa (S1, US-08): dữ liệu kèo hiện tại; không có ô "Tên của bạn".
 export type EditTrip = {
   slug: string;
   title: string;
   multi: boolean; // chọn giữa nhiều nơi đi
-  dests: { name: string; days: string[]; old: { id: string; start: string }[] }[];
-  places: { id: string; name: string; pricePerNightVnd: number | null; url: string | null }[];
+  dests: {
+    name: string;
+    options: { id: string; start: string; end: string }[];
+    places: { id: string; name: string; pricePerNightVnd: number | null; url: string | null }[];
+  }[];
 };
 let lastKey = 0;
-const emptyDest = (): DestDraft => ({ key: ++lastKey, name: "", days: new Set(), old: [] });
-const emptyPlace = (): PlaceDraft => ({ name: "", price: "", url: "" });
+const emptyDest = (month: Month): DestDraft => ({
+  key: ++lastKey,
+  name: "",
+  ranges: [],
+  old: [],
+  places: [],
+  month,
+  singleDays: false,
+});
 const input =
   "h-12 w-full rounded-input border-[1.5px] border-border-strong bg-surface px-4 text-body outline-none focus:border-primary";
 const label = "text-caption font-extrabold";
+const CHECK = "Kiểm tra lại các ô được đánh dấu nhé.";
 
-// S1 Tạo kèo (US-01): tên kèo, tên mình, ngày (lịch nhiều ngày), 0–6 chỗ. Lỗi giữ nguyên dữ liệu đã nhập.
-// Có `edit` → chế độ sửa kèo (US-08): bỏ ngày/chỗ thì lựa chọn và lượt chọn của nó mất.
-// `from` (slice 08, "Tạo kèo mới với nhóm này"): tên của tôi ở kèo cũ để điền sẵn, và tên những người còn lại.
-export function CreateTripForm({
+// S1 Tạo kèo (US-01, US-33, US-36): biết đi đâu chưa, tên, ngày, chỗ ở. Lỗi giữ nguyên dữ liệu đã nhập.
+// Có `edit` → chế độ sửa kèo (US-08): bỏ nơi, ngày hay chỗ ở thì lượt chọn của nó mất.
+// `myName`: tên gần nhất máy này đã dùng. `oldGroup`: những người còn lại của kèo cũ (R13), chỉ là tên.
+type Props = { minDate: string; edit?: EditTrip; myName?: string; oldGroup?: string[] };
+
+// Next giữ form cùng state khi rời trang. Sửa dở rồi bỏ, hoặc đã tạo xong: lần sau phải là form mới, không thì lưu nhầm bản
+// thiếu nơi đi hay ngày. Đang tạo dở mà lỡ rời trang thì vẫn giữ những gì đã nhập.
+export function CreateTripForm(props: Props) {
+  const [round, setRound] = useState(0);
+  const created = useRef(false);
+  const editing = !!props.edit;
+  useEffect(
+    () => () => {
+      if (!editing && !created.current) return;
+      created.current = false;
+      setRound((n) => n + 1);
+    },
+    [editing],
+  );
+  return <Form key={round} {...props} onCreated={() => (created.current = true)} />;
+}
+
+function Form({
   minDate,
   edit,
-  from,
-}: {
-  minDate: string;
-  edit?: EditTrip;
-  from?: { myName: string; others: string[] };
-}) {
+  myName = "",
+  oldGroup = [],
+  onCreated,
+}: Props & { onCreated: () => void }) {
   const router = useRouter();
-  const [title, setTitle] = useState(edit?.title ?? "");
-  const [name, setName] = useState(from?.myName ?? "");
   const [multi, setMulti] = useState(edit?.multi ?? false);
+  const [title, setTitle] = useState(edit?.title ?? "");
+  const [groupTitle, setGroupTitle] = useState(edit?.title ?? ""); // "Tên chung của kèo" khi nhiều nơi
+  const [name, setName] = useState(myName);
+  const [staying, setStaying] = useState<ReadonlySet<string>>(new Set()); // người nhóm cũ không đi chuyến này
+  const [fixed, setFixed] = useState(false); // "Đã chốt ngày đi rồi"
   const [dests, setDests] = useState<DestDraft[]>(
     () =>
-      edit?.dests.map((d) => ({ ...emptyDest(), ...d, days: new Set(d.days) })) ?? [emptyDest()],
+      edit?.dests.map((d) => ({
+        ...emptyDest(monthOf(d.options[0]?.start ?? minDate)),
+        name: d.name,
+        ranges: d.options.map(({ start, end }) => ({ start, end })),
+        old: d.options,
+        singleDays: d.options.length > 1 && d.options.every((o) => o.start === o.end),
+        places: d.places.map((p) => ({
+          id: p.id,
+          name: p.name,
+          price: p.pricePerNightVnd === null ? "" : String(p.pricePerNightVnd),
+          url: p.url ?? "",
+        })),
+      })) ?? [emptyDest(monthOf(minDate))],
   );
-  const [openDest, setOpenDest] = useState(0); // mỗi lúc chỉ mở lịch của một nơi cho đỡ dài
-  const [places, setPlaces] = useState<PlaceDraft[]>(
-    edit?.places.map((p) => ({
-      id: p.id,
-      name: p.name,
-      price: p.pricePerNightVnd === null ? "" : String(p.pricePerNightVnd),
-      url: p.url ?? "",
-    })) ?? [],
-  );
-  const [editingPlaces, setEditingPlaces] = useState(false);
+  const [openDest, setOpenDest] = useState(0); // mỗi lúc chỉ mở một nơi cho đỡ dài
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [pending, startTransition] = useTransition();
   const busy = useRef(false); // chạm đúp: lần hai không được tạo thêm kèo
   const ready = useHydrated();
 
-  const editDest = (i: number, change: (d: DestDraft) => DestDraft) =>
-    setDests((ds) => ds.map((d, j) => (j === i ? change(d) : d)));
-  const toggle = (i: number, day: string) =>
-    editDest(i, (d) => {
-      const days = new Set(d.days);
-      if (!days.delete(day)) days.add(day);
-      return { ...d, days };
-    });
+  const closed = fixed && !multi && !edit;
+  const editDest = (i: number, change: Partial<DestDraft>) =>
+    setDests((ds) => ds.map((d, j) => (j === i ? { ...d, ...change } : d)));
+  const isUsed = (d: DestDraft) =>
+    !!d.name.trim() || d.ranges.length > 0 || d.places.some((p) => p.name.trim());
+  const autoTitle = titleFromPlaces(dests.map((d) => d.name.trim()).filter(Boolean));
+
+  const pickMulti = (next: boolean) => {
+    setMulti(next);
+    setFieldErrors({});
+    setError(null);
+    setOpenDest(0);
+    // Tên đã gõ ở ô "Đi đâu?" thường chính là nơi đi: khỏi gõ lại.
+    if (next && !dests[0].name.trim()) editDest(0, { name: title.trim().slice(0, 40) });
+  };
+
+  // Lỗi kiểm được ngay ở máy, kèm nơi đi cần mở ra để sửa.
+  const findProblem = (
+    used: DestDraft[],
+  ): { field: string; message: string; at?: DestDraft } | null => {
+    for (const d of used) {
+      const message = placeError(d.places);
+      if (message) return { field: "places", message, at: d };
+    }
+    if (!multi) return null;
+    // Mở lại kèo thì các ngày cùng tên gộp về một nơi: ghi hai lần là mất lượt chọn.
+    const nameOf = (d: DestDraft) => d.name.trim().replace(/\s+/g, " ").toLocaleLowerCase("vi");
+    for (const [i, d] of used.entries()) {
+      const where = d.name.trim();
+      if (!where)
+        return { field: "dateRanges", message: "Có nơi chưa ghi tên, bạn ghi giúp nhé", at: d };
+      if (!d.ranges.length)
+        return { field: "dateRanges", message: `Chọn ngày cho ${where} nhé`, at: d };
+      if (used.slice(0, i).some((o) => nameOf(o) === nameOf(d)))
+        return {
+          field: "dateRanges",
+          message: `${where} bị ghi hai lần, bạn gộp ngày vào một chỗ nhé`,
+          at: d,
+        };
+    }
+    if (!edit && used.length < 2)
+      return {
+        field: "dateRanges",
+        message: "Ghi ít nhất 2 nơi. Chỉ đi một nơi thì chọn “Đã biết đi đâu” ở trên",
+      };
+    return null;
+  };
 
   const submit = () => {
     if (busy.current) return;
     setError(null);
     setFieldErrors({});
-    const unnamed = places.some((p) => !p.name.trim() && (p.price.trim() || p.url.trim()));
-    const badPrice = places.some((p) => p.price.trim() && parseVndText(p.price) === null);
-    if (unnamed || badPrice) {
-      setFieldErrors({
-        places: [
-          unnamed
-            ? "Có chỗ ở đã nhập giá hoặc link mà chưa có tên"
-            : "Giá mỗi đêm chưa đúng, nhập như 2.800.000",
-        ],
-      });
-      setEditingPlaces(true);
-      setError("Kiểm tra lại các ô được đánh dấu nhé.");
+    const used = multi ? dests.filter(isUsed) : dests.slice(0, 1);
+    const problem = findProblem(used);
+    if (problem) {
+      setFieldErrors({ [problem.field]: [problem.message] });
+      if (problem.at) setOpenDest(dests.indexOf(problem.at));
+      setError(CHECK);
       return;
     }
-    const used = multi ? dests.filter((d) => d.name.trim() || d.days.size) : dests.slice(0, 1);
-    const half = multi ? used.find((d) => !d.name.trim() || !d.days.size) : undefined;
-    if (half) {
-      setFieldErrors({
-        dateRanges: [
-          half.name.trim()
-            ? `Chọn ngày cho ${half.name.trim()} nhé`
-            : "Có nơi đã chọn ngày mà chưa ghi tên",
-        ],
-      });
-      setOpenDest(dests.indexOf(half));
-      setError("Kiểm tra lại các ô được đánh dấu nhé.");
-      return;
-    }
-    // Mở lại kèo thì các ngày cùng tên gộp về một nơi: ghi hai lần sẽ bị nối ngày và mất lượt chọn.
-    const nameOf = (d: DestDraft) => d.name.trim().replace(/\s+/g, " ").toLocaleLowerCase("vi");
-    const twice = multi
-      ? used.find((d, i) => used.findIndex((o) => nameOf(o) === nameOf(d)) < i)
-      : undefined;
-    if (twice) {
-      setFieldErrors({
-        dateRanges: [`${twice.name.trim()} bị ghi hai lần, bạn gộp ngày vào một chỗ nhé`],
-      });
-      setOpenDest(dests.indexOf(twice));
-      setError("Kiểm tra lại các ô được đánh dấu nhé.");
-      return;
-    }
-    const dateRanges = used.flatMap((d) =>
-      toRanges(d.days).map((r) => ({
-        ...r,
-        id: d.old.find((o) => o.start === r.start)?.id,
-        destination: multi ? d.name : null,
-      })),
-    );
-    const filled = places.filter((p) => p.name.trim());
-    const placeInput = filled.map((p) => ({
-      ...(p.id ? { id: p.id } : {}),
-      name: p.name,
-      pricePerNightVnd: parseVndText(p.price) || null, // bỏ trống hoặc toàn số 0 = chưa có giá
-      url: p.url.trim() ? p.url.trim() : null,
-    }));
+    const trip = {
+      title: multi ? groupTitle.trim() || autoTitle : title,
+      dateRanges: used.flatMap((d) =>
+        d.ranges.map((r) => ({
+          ...r,
+          id: d.old.find((o) => o.start === r.start)?.id,
+          destination: multi ? d.name : null,
+        })),
+      ),
+      places: used.flatMap((d) =>
+        d.places
+          .filter((p) => p.name.trim())
+          .map((p) => ({
+            ...(p.id ? { id: p.id } : {}),
+            destination: multi ? d.name : null,
+            name: p.name,
+            pricePerNightVnd: parseVndText(p.price) || null, // bỏ trống hoặc toàn số 0 = chưa có giá
+            url: p.url.trim() || null,
+          })),
+      ),
+    };
     busy.current = true;
     startTransition(async () => {
       const result = await (
         edit
-          ? updateTrip({ slug: edit.slug, title, dateRanges, places: placeInput })
-          : createTrip({ title, creatorName: name, dateRanges, places: placeInput })
+          ? updateTrip({ slug: edit.slug, ...trip })
+          : createTrip({
+              ...trip,
+              creatorName: name,
+              closed,
+              members: oldGroup.filter((n) => !staying.has(n)),
+            })
       ).catch(() => null);
       busy.current = false;
       if (!result) {
@@ -155,19 +217,14 @@ export function CreateTripForm({
         return;
       }
       if (result.ok) {
+        onCreated();
         router.push(
           edit ? `/k/${edit.slug}` : `/k/${(result.data as { slug: string }).slug}/chia-se`,
         );
         return;
       }
-      const fields = (result.error.details?.fieldErrors ?? {}) as Record<string, string[]>;
-      setFieldErrors(fields);
-      if (fields.places) setEditingPlaces(true); // câu lỗi của chỗ nằm trong khung đang thu gọn
-      setError(
-        result.error.code === "VALIDATION"
-          ? "Kiểm tra lại các ô được đánh dấu nhé."
-          : result.error.message,
-      );
+      setFieldErrors((result.error.details?.fieldErrors ?? {}) as Record<string, string[]>);
+      setError(result.error.code === "VALIDATION" ? CHECK : result.error.message);
     });
   };
 
@@ -175,6 +232,36 @@ export function CreateTripForm({
     fieldErrors[key]?.length ? (
       <p className="text-caption text-danger">{fieldErrors[key][0]}</p>
     ) : null;
+
+  const datePicker = (i: number) => (
+    <DateOptionPicker
+      key={`dates-${dests[i].key}`}
+      ranges={dests[i].ranges}
+      onChange={(ranges) => editDest(i, { ranges })}
+      one={closed}
+      singleDays={dests[i].singleDays}
+      onSingleDays={(singleDays) => editDest(i, { singleDays })}
+      minDate={minDate}
+      month={dests[i].month}
+      onMonth={(month) => editDest(i, { month })}
+    />
+  );
+  const placeFields = (i: number) => {
+    const others = multi ? dests.reduce((n, d, j) => (j === i ? n : n + d.places.length), 0) : 0;
+    return (
+      <PlaceFields
+        key={`places-${dests[i].key}`}
+        places={dests[i].places}
+        onChange={(places) => editDest(i, { places })}
+        max={closed ? 1 : Math.min(MAX_PLACES_EACH, MAX_PLACES - others)}
+        where={multi ? dests[i].name.trim() || undefined : undefined}
+        error={fieldErrors.places?.[0]}
+      />
+    );
+  };
+  const dropped = multi
+    ? []
+    : dests.slice(1).flatMap((d, i) => (isUsed(d) ? [d.name.trim() || `Nơi đi ${i + 2}`] : []));
 
   return (
     <form
@@ -184,26 +271,28 @@ export function CreateTripForm({
         submit();
       }}
     >
-      <label className="flex flex-col gap-1.5">
-        <span className={label}>Tên chuyến đi</span>
-        <input
-          className={input}
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="VD: Vũng Tàu 2N1Đ"
-          maxLength={60}
-        />
-        {fieldError("title")}
-      </label>
-      {from && from.others.length > 0 ? (
-        <div className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-3">
-          <p className="font-extrabold">Rủ lại nhóm cũ: {from.others.join(", ")}</p>
-          <p className="text-caption text-text-muted">
-            Tạo xong, gửi link vào đúng nhóm Zalo cũ. Ai đã chọn tên ở kèo trước thì mở link sẽ thấy
-            tên mình điền sẵn.
-          </p>
-        </div>
-      ) : null}
+      <fieldset className="flex flex-wrap gap-2">
+        <legend className={`${label} mb-1.5`}>Nhóm biết đi đâu chưa?</legend>
+        <Chip type="radio" name="situation" on={!multi} onChange={() => pickMulti(false)}>
+          Đã biết đi đâu
+        </Chip>
+        <Chip type="radio" name="situation" on={multi} onChange={() => pickMulti(true)}>
+          Đang phân vân nhiều nơi
+        </Chip>
+      </fieldset>
+      {multi ? null : (
+        <label className="flex flex-col gap-1.5">
+          <span className={label}>Đi đâu? / Tên chuyến đi</span>
+          <input
+            className={input}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="VD: Đà Lạt 3N2Đ, Nhậu ốc thứ 7"
+            maxLength={60}
+          />
+          {fieldError("title")}
+        </label>
+      )}
       {edit ? null : (
         <label className="flex flex-col gap-1.5">
           <span className={label}>Tên của bạn</span>
@@ -215,198 +304,158 @@ export function CreateTripForm({
             maxLength={30}
             autoComplete="given-name"
           />
+          {myName ? (
+            <span className="text-caption text-text-muted">Sửa nếu không phải bạn</span>
+          ) : null}
           {fieldError("creatorName")}
         </label>
       )}
-      {multi ? (
-        <fieldset className="flex flex-col gap-3">
-          <legend className={`${label} mb-1.5`}>
-            Các nơi đang phân vân, mỗi nơi có ngày riêng
-          </legend>
-          {dests.map((dest, i) =>
-            i === openDest ? (
-              <div
-                key={dest.key}
-                className="flex flex-col gap-2 rounded-card border border-primary-line bg-surface p-3"
-              >
-                <input
-                  className={input}
-                  aria-label={`Nơi đi ${i + 1}`}
-                  placeholder="VD: Đà Lạt"
-                  value={dest.name}
-                  maxLength={40}
-                  onChange={(e) => editDest(i, (d) => ({ ...d, name: e.target.value }))}
-                />
-                <DatePicker days={dest.days} onToggle={(day) => toggle(i, day)} minDate={minDate} />
-                <button
-                  type="button"
-                  className="min-h-11 self-start font-bold text-primary-text underline"
-                  onClick={() => {
-                    // Còn một nơi thì quay về chỉ chọn ngày, giữ ngày đã chọn.
-                    if (dests.length === 1) setMulti(false);
-                    else setDests((ds) => ds.filter((_, j) => j !== i));
-                    setOpenDest(0);
-                  }}
-                >
-                  {dests.length === 1 ? "Không ghi nơi đi" : "Bỏ nơi này"}
-                </button>
-              </div>
-            ) : (
-              <button
-                key={dest.key}
-                type="button"
-                onClick={() => setOpenDest(i)}
-                className="flex min-h-14 items-center justify-between gap-3 rounded-card border border-border bg-surface px-4 py-2 text-left"
-              >
-                <span>
-                  <b>{dest.name.trim() || `Nơi đi ${i + 1}`}</b>
-                  <span className="block text-caption text-text-muted">
-                    {summarizeRanges(toRanges(dest.days)) || "Chưa chọn ngày nào"}
-                  </span>
-                </span>
-                <span className="shrink-0 font-extrabold text-primary-text">Sửa</span>
-              </button>
-            ),
-          )}
-          {dests.length < 6 ? (
-            <button
-              type="button"
-              className="min-h-12 rounded-full border-[1.5px] border-border-strong font-bold"
-              onClick={() => {
-                setDests((ds) => [...ds, emptyDest()]);
-                setOpenDest(dests.length);
-              }}
+      {oldGroup.length > 0 ? (
+        <fieldset className="flex flex-wrap gap-2 rounded-card border border-border bg-surface px-4 pt-1 pb-3">
+          <legend className={`${label} px-1`}>Rủ lại nhóm cũ</legend>
+          <p className="w-full text-caption text-text-muted">
+            Ai không đi chuyến này thì chạm để bỏ. Người còn lại có tên sẵn trong kèo, mở link là
+            chạm vào tên mình.
+          </p>
+          {oldGroup.map((n) => (
+            <Chip
+              key={n}
+              type="checkbox"
+              on={!staying.has(n)}
+              onChange={() =>
+                setStaying((prev) => {
+                  const next = new Set(prev);
+                  if (!next.delete(n)) next.add(n);
+                  return next;
+                })
+              }
             >
-              + Thêm nơi khác
-            </button>
-          ) : null}
-          {fieldError("dateRanges")}
+              {n}
+            </Chip>
+          ))}
+          {fieldError("members")}
         </fieldset>
+      ) : null}
+      {multi ? (
+        <>
+          <fieldset className="flex flex-col gap-3">
+            <legend className={`${label} mb-1.5`}>
+              Các nơi đang phân vân, mỗi nơi có ngày và chỗ ở riêng
+            </legend>
+            {dests.map((dest, i) =>
+              i === openDest ? (
+                <div
+                  key={dest.key}
+                  className="flex flex-col gap-3 rounded-card border border-primary-line bg-surface p-3"
+                >
+                  <input
+                    className={input}
+                    aria-label={`Nơi đi ${i + 1}`}
+                    placeholder="VD: Đà Lạt"
+                    value={dest.name}
+                    maxLength={40}
+                    onChange={(e) => editDest(i, { name: e.target.value })}
+                  />
+                  {datePicker(i)}
+                  {placeFields(i)}
+                  {dests.length > 1 ? (
+                    <button
+                      type="button"
+                      className="min-h-11 self-start font-bold text-primary-text underline"
+                      onClick={() => {
+                        setDests((ds) => ds.filter((_, j) => j !== i));
+                        setOpenDest(0);
+                      }}
+                    >
+                      Bỏ nơi này
+                    </button>
+                  ) : null}
+                </div>
+              ) : (
+                <button
+                  key={dest.key}
+                  type="button"
+                  onClick={() => setOpenDest(i)}
+                  className="flex min-h-14 items-center justify-between gap-3 rounded-card border border-border bg-surface px-4 py-2 text-left"
+                >
+                  <span>
+                    <b>{dest.name.trim() || `Nơi đi ${i + 1}`}</b>
+                    <span className="block text-caption text-text-muted">
+                      {summarizeRanges(dest.ranges) || "Chưa chọn ngày nào"}
+                      {dest.places.some((p) => p.name.trim())
+                        ? ` · ${dest.places.filter((p) => p.name.trim()).length} chỗ ở`
+                        : ""}
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-extrabold text-primary-text">Sửa</span>
+                </button>
+              ),
+            )}
+            {dests.length < 6 ? (
+              <button
+                type="button"
+                className="min-h-12 rounded-full border-[1.5px] border-border-strong font-bold"
+                onClick={() => {
+                  setDests((ds) => [...ds, emptyDest(ds[openDest].month)]);
+                  setOpenDest(dests.length);
+                }}
+              >
+                + Thêm nơi khác
+              </button>
+            ) : null}
+            {fieldError("dateRanges")}
+          </fieldset>
+          <label className="flex flex-col gap-1.5">
+            <span className={label}>Tên chung của kèo</span>
+            <input
+              className={input}
+              value={groupTitle}
+              onChange={(e) => setGroupTitle(e.target.value)}
+              placeholder="VD: Du lịch Tết Dương"
+              maxLength={60}
+            />
+            {groupTitle.trim() || !autoTitle ? null : (
+              <span className="text-caption text-text-muted">
+                Để trống thì kèo tên là “{autoTitle}”.
+              </span>
+            )}
+            {fieldErrors.title?.length ? (
+              <p className="text-caption text-danger">
+                {fieldErrors.title[0].replace("Tên chuyến đi", "Tên chung của kèo")}
+              </p>
+            ) : null}
+          </label>
+        </>
       ) : (
-        <div className="flex flex-col gap-1.5">
-          <span className={label}>Ngày đề xuất · chạm để chọn, chọn nhiều cũng được</span>
-          <DatePicker days={dests[0].days} onToggle={(day) => toggle(0, day)} minDate={minDate} />
-          {fieldError("dateRanges")}
-          <button
-            type="button"
-            onClick={() => setMulti(true)}
-            className="min-h-11 self-start text-left font-bold text-primary-text underline"
-          >
-            Nhóm đang phân vân nhiều nơi?
-          </button>
-        </div>
-      )}
-
-      {editingPlaces ? (
-        <fieldset className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3">
-          <legend className={`${label} px-1`}>Chỗ ở (không bắt buộc)</legend>
-          {multi ? (
+        <>
+          <fieldset className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3">
+            <legend className={`${label} px-1`}>Ngày đi</legend>
+            {edit ? null : (
+              <div role="radiogroup" aria-label="Ngày đi" className="flex flex-wrap gap-2">
+                <Chip type="radio" name="fixed" on={!fixed} onChange={() => setFixed(false)}>
+                  Đưa ngày cho nhóm chọn
+                </Chip>
+                <Chip type="radio" name="fixed" on={fixed} onChange={() => setFixed(true)}>
+                  Đã chốt ngày đi rồi
+                </Chip>
+              </div>
+            )}
+            {closed ? (
+              <p className="text-caption text-text-muted">
+                Tạo xong là lên lịch trình và ghi chi tiêu được luôn, không cần bình chọn.
+              </p>
+            ) : null}
+            {datePicker(0)}
+            {fieldError("dateRanges")}
+          </fieldset>
+          {placeFields(0)}
+          {dropped.length ? (
             <p className="text-caption text-text-muted">
-              Chỗ ở thuộc nơi nào thì ghi kèm tên nơi đó. Chưa rõ thì để trống, chốt nơi đi rồi
-              tính.
+              {edit ? "Lưu xong thì" : "Kèo này"} không có {dropped.join(", ")}. Muốn giữ thì chọn
+              lại “Đang phân vân nhiều nơi”.
             </p>
           ) : null}
-          {places.map((place, i) => (
-            <div
-              key={i}
-              className="flex flex-col gap-2 border-b border-border pb-3 last:border-b-0"
-            >
-              <input
-                className={input}
-                aria-label={`Tên chỗ ở ${i + 1}`}
-                placeholder="VD: Homestay Biển Xanh"
-                value={place.name}
-                maxLength={80}
-                onChange={(e) =>
-                  setPlaces((ps) =>
-                    ps.map((p, j) => (j === i ? { ...p, name: e.target.value } : p)),
-                  )
-                }
-              />
-              <span aria-hidden="true" className="text-caption text-text-muted">
-                Giá mỗi đêm
-              </span>
-              <input
-                className={input}
-                aria-label={`Giá mỗi đêm chỗ ở ${i + 1}`}
-                placeholder="VD: 2.800.000 (không bắt buộc)"
-                inputMode="numeric"
-                value={place.price}
-                onChange={(e) =>
-                  setPlaces((ps) =>
-                    ps.map((p, j) => (j === i ? { ...p, price: e.target.value } : p)),
-                  )
-                }
-                onBlur={() => {
-                  // Hiện đúng số sẽ lưu ("2800k" → 2.800.000). Toàn số 0 = chưa có giá: xóa trắng cho khỏi tưởng đã nhập.
-                  const value = parseVndText(place.price);
-                  if (value !== null)
-                    setPlaces((ps) =>
-                      ps.map((p, j) =>
-                        j === i ? { ...p, price: value ? groupDigits(String(value)) : "" } : p,
-                      ),
-                    );
-                }}
-              />
-              <AmountSuggestions
-                text={place.price}
-                max={1_000_000_000}
-                onPick={(value) =>
-                  setPlaces((ps) =>
-                    ps.map((p, j) => (j === i ? { ...p, price: groupDigits(String(value)) } : p)),
-                  )
-                }
-              />
-              <input
-                className={input}
-                aria-label={`Link chỗ ở ${i + 1}`}
-                placeholder="https://... (không bắt buộc)"
-                inputMode="url"
-                value={place.url}
-                onChange={(e) =>
-                  setPlaces((ps) => ps.map((p, j) => (j === i ? { ...p, url: e.target.value } : p)))
-                }
-              />
-              <button
-                type="button"
-                className="min-h-11 self-start font-bold text-primary-text underline"
-                onClick={() => setPlaces((ps) => ps.filter((_, j) => j !== i))}
-              >
-                Bỏ chỗ ở này
-              </button>
-            </div>
-          ))}
-          {places.length < 6 ? (
-            <button
-              type="button"
-              className="min-h-11 rounded-full border-[1.5px] border-border-strong font-bold"
-              onClick={() => setPlaces((ps) => [...ps, emptyPlace()])}
-            >
-              + Thêm chỗ ở
-            </button>
-          ) : null}
-          {fieldError("places")}
-        </fieldset>
-      ) : (
-        <button
-          type="button"
-          onClick={() => {
-            setEditingPlaces(true);
-            if (places.length === 0) setPlaces([emptyPlace()]);
-          }}
-          className="flex min-h-14 items-center justify-between rounded-card border border-dashed border-border-strong px-4 text-left"
-        >
-          {places.length ? (
-            <>
-              <span>
-                <b>Chỗ ở:</b> {places.length} chỗ
-              </span>
-              <span className="font-extrabold text-primary-text">Sửa</span>
-            </>
-          ) : (
-            <span className="font-bold">+ Thêm chỗ ở (không bắt buộc)</span>
-          )}
-        </button>
+        </>
       )}
 
       {error ? <ErrorBanner message={error} /> : null}
@@ -418,31 +467,5 @@ export function CreateTripForm({
         {edit ? (pending ? "Đang lưu…" : "Lưu thay đổi") : pending ? "Đang tạo…" : "Tạo chuyến đi"}
       </button>
     </form>
-  );
-}
-
-function DatePicker({
-  days,
-  onToggle,
-  minDate,
-}: {
-  days: ReadonlySet<string>;
-  onToggle: (day: string) => void;
-  minDate: string;
-}) {
-  const ranges = toRanges(days);
-  return (
-    <>
-      <Calendar selected={days} onToggle={onToggle} minDate={minDate} />
-      <p className="text-body">
-        {ranges.length ? (
-          <>
-            Đã chọn: <b>{summarizeRanges(ranges)}</b>
-          </>
-        ) : (
-          <span className="text-text-muted">Chưa chọn ngày nào</span>
-        )}
-      </p>
-    </>
   );
 }

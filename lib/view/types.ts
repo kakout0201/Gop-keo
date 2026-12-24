@@ -61,6 +61,7 @@ export type TripView = {
   }[];
   placeOptions: {
     id: string;
+    destination: string | null; // kèo nhiều nơi: thuộc nơi đi nào; null ở kèo nhiều nơi = kèo cũ, chưa rõ
     name: string;
     pricePerNightVnd: number | null;
     url: string | null;

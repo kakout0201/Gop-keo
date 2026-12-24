@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { CloseTripForm } from "@/components/CloseTripForm";
 import { formatVnd } from "@/lib/domain/money";
-import { closingNote, defaultClosingChoice } from "@/lib/view/sections/closing";
+import { closingNote, defaultDate, defaultPlaceId } from "@/lib/view/sections/closing";
 import { getTripView } from "@/lib/view/get-trip-view";
 
 // S5 Chốt kèo (P07). Chỉ người tạo, khi kèo đang vote; người khác hoặc kèo đã chốt → về trang kèo.
@@ -18,13 +18,13 @@ export default async function ClosePage({ params }: PageProps<"/k/[slug]/chot">)
         // Sửa kèo xong mở lại thì chọn sẵn lại từ đầu; phiếu mới tới thì giữ lựa chọn người chốt đang bấm.
         key={[
           multi,
-          ...view.dateOptions.map((o) => o.id),
-          ...view.placeOptions.map((o) => o.id),
+          ...view.dateOptions.map((o) => `${o.id}${o.destination ?? ""}`),
+          ...view.placeOptions.map((o) => `${o.id}${o.destination ?? ""}`),
         ].join()}
         slug={slug}
         subline={`${view.trip.title} · ${votedCount}/${memberCount} đã chọn`}
         note={closingNote(view)}
-        defaults={defaultClosingChoice(view)}
+        defaultDateId={defaultDate(view).id}
         dates={view.dateOptions.map((o) => ({
           id: o.id,
           title: o.destination ?? o.label,
@@ -33,6 +33,8 @@ export default async function ClosePage({ params }: PageProps<"/k/[slug]/chot">)
           short: [o.destination, o.label.split(" ").pop()].filter(Boolean).join(" "),
           votes: o.voterIds.length,
           top: o.leading,
+          destination: o.destination,
+          placeId: defaultPlaceId(view, o.destination),
         }))}
         multi={multi}
         places={view.placeOptions.map((o) => ({
@@ -42,6 +44,7 @@ export default async function ClosePage({ params }: PageProps<"/k/[slug]/chot">)
           detail: o.pricePerNightVnd !== null ? `${formatVnd(o.pricePerNightVnd)}/đêm` : undefined,
           votes: o.voterIds.length,
           top: o.leading,
+          destination: o.destination,
         }))}
       />
     </main>

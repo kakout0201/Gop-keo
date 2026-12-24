@@ -1,27 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import type { DateRange } from "@/lib/domain/trip-options";
 
 const WEEK = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 const pad = (n: number) => String(n).padStart(2, "0");
 const isoDay = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
 
-// Lịch tháng chọn nhiều ngày (S1, G12: sang được tháng sau). Ngày trước `minDate` không chọn mới được.
+export type Month = { y: number; m: number };
+export function monthOf(day: string): Month {
+  const [y, m] = day.split("-").map(Number);
+  return { y, m };
+}
+
+// Lịch tháng (S1, G12: sang được tháng sau). Dải nhiều ngày: hai đầu là chấm đậm, ở giữa tô nhạt. Ngày trước `minDate`
+// không chọn mới được. Tháng do form giữ, để thêm nơi đi khác thì lịch vẫn ở tháng vừa xem.
 export function Calendar({
-  selected,
-  onToggle,
+  ranges,
+  anchor,
+  onTap,
   minDate,
+  month: view,
+  onMonth,
 }: {
-  selected: ReadonlySet<string>;
-  onToggle: (day: string) => void;
+  ranges: DateRange[];
+  anchor: string | null; // ngày đi đang chờ chạm ngày về
+  onTap: (day: string) => void;
   minDate: string;
+  month: Month;
+  onMonth: (month: Month) => void;
 }) {
-  // Mở ở tháng của ngày đã chọn sớm nhất (chế độ sửa kèo), không thì tháng của minDate. Lùi được tới tháng sớm hơn trong hai.
-  const firstSelected = [...selected].sort()[0];
-  const floor = firstSelected && firstSelected < minDate ? firstSelected : minDate;
-  const [minY, minM] = floor.split("-").map(Number);
-  const [startY, startM] = (firstSelected ?? minDate).split("-").map(Number);
-  const [view, setView] = useState({ y: startY, m: startM });
+  const firstDay = ranges[0]?.start;
+  const { y: minY, m: minM } = monthOf(firstDay && firstDay < minDate ? firstDay : minDate);
   const first = new Date(Date.UTC(view.y, view.m - 1, 1));
   const daysInMonth = new Date(Date.UTC(view.y, view.m, 0)).getUTCDate();
   const offset = (first.getUTCDay() + 6) % 7; // T2 là cột đầu
@@ -30,14 +39,13 @@ export function Calendar({
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
   const canGoBack = view.y > minY || (view.y === minY && view.m > minM);
-  const move = (delta: number) =>
-    setView((v) => {
-      const total = v.y * 12 + (v.m - 1) + delta;
-      return { y: Math.floor(total / 12), m: (total % 12) + 1 };
-    });
+  const move = (delta: number) => {
+    const total = view.y * 12 + (view.m - 1) + delta;
+    onMonth({ y: Math.floor(total / 12), m: (total % 12) + 1 });
+  };
 
   return (
-    <div className="rounded-card border border-border bg-surface p-3">
+    <div>
       <div className="flex items-center justify-between">
         <button
           type="button"
@@ -91,23 +99,35 @@ export function Calendar({
         {cells.map((day, i) => {
           if (day === null) return <span key={`blank-${i}`} />;
           const iso = isoDay(view.y, view.m, day);
-          const on = selected.has(iso);
+          const range = ranges.find((r) => r.start <= iso && iso <= r.end);
           const past = iso < minDate;
+          const isEnd = range && (range.start === iso || range.end === iso);
+          const band =
+            range && range.start !== range.end
+              ? `bg-primary-soft ${range.start === iso ? "rounded-l-full" : ""} ${range.end === iso ? "rounded-r-full" : ""}`
+              : "";
           return (
-            <button
-              key={iso}
-              type="button"
-              // Ngày đã qua không chọn mới được, nhưng ngày đã chọn (kèo cũ) vẫn bỏ được (US-08).
-              disabled={past && !on}
-              aria-pressed={on}
-              aria-label={`Ngày ${day}/${view.m}`}
-              onClick={() => onToggle(iso)}
-              className={`mx-auto flex size-11 items-center justify-center rounded-full text-body ${
-                on ? "bg-primary font-extrabold text-on-primary" : past ? "text-border-strong" : ""
-              }`}
-            >
-              {day}
-            </button>
+            <span key={iso} className={band}>
+              <button
+                type="button"
+                // Ngày đã qua không chọn mới được, nhưng ngày đã chọn (kèo cũ) vẫn bỏ được (US-08).
+                disabled={past && !range}
+                aria-pressed={!!range}
+                aria-label={`Ngày ${day}/${view.m}`}
+                onClick={() => onTap(iso)}
+                className={`mx-auto flex h-11 w-full max-w-11 items-center justify-center rounded-full text-body ${
+                  isEnd
+                    ? "bg-primary font-extrabold text-on-primary"
+                    : range
+                      ? "font-extrabold"
+                      : past
+                        ? "text-border-strong"
+                        : ""
+                } ${iso === anchor ? "outline-2 outline-offset-2 outline-primary" : ""}`}
+              >
+                {day}
+              </button>
+            </span>
           );
         })}
       </div>
@@ -115,25 +135,8 @@ export function Calendar({
   );
 }
 
-// Ngày đã chọn → các khoảng liên tiếp (mỗi khoảng tối đa 14 ngày) cho createTrip.
-export function toRanges(days: Iterable<string>): { start: string; end: string }[] {
-  const sorted = [...days].sort();
-  const ranges: { start: string; end: string }[] = [];
-  const next = (iso: string) =>
-    new Date(Date.parse(`${iso}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-  for (const day of sorted) {
-    const last = ranges[ranges.length - 1];
-    const length = last
-      ? (Date.parse(`${last.end}T00:00:00Z`) - Date.parse(`${last.start}T00:00:00Z`)) / 86_400_000
-      : 0;
-    if (last && next(last.end) === day && length < 13) last.end = day;
-    else ranges.push({ start: day, end: day });
-  }
-  return ranges;
-}
-
 // "14–15, 21–22, 28–29/11"; qua tháng: "28–29/11, 5–6/12", khoảng qua tháng "30/11–1/12".
-export function summarizeRanges(ranges: { start: string; end: string }[]): string {
+export function summarizeRanges(ranges: DateRange[]): string {
   const parts: string[] = [];
   let group: string[] = [];
   let groupMonth = "";

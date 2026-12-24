@@ -14,6 +14,8 @@ beforeAll(async () => {
   sql = connectLocalDb();
   trip = await createTrip(sql, ["Hùng", "Linh", "Tuấn", "Thảo"]);
   [{ slug }] = await sql<{ slug: string }[]>`select slug from trips where id = ${trip.tripId}`;
+  // Helper tạo mọi người trong một transaction, cùng giờ với kèo (= tên có sẵn, R13). Linh là người vào sau.
+  await sql`update members set created_at = created_at + interval '1 second' where id = ${trip.memberIds[1]}`;
   // Gắn một token biết trước cho thiết bị của người tạo để giả lập "máy của Hùng".
   creatorToken = randomBytes(32).toString("base64url");
   await sql`update devices set token_hash = ${hashToken(creatorToken)} where id = ${trip.deviceId}`;

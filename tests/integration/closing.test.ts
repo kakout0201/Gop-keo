@@ -141,7 +141,7 @@ describe("reopenVoting (US-07, AC-07.1)", () => {
   it("mở lại → voting, gỡ ngày/chỗ đã chốt, phiếu cũ còn nguyên, vote tiếp được; sự kiện trip_reopened", async () => {
     const t = track(await tripByAction(sql));
     asCreator(t);
-    await setVote({ slug: t.slug, kind: "date", optionId: t.dateOptionIds[0], on: true });
+    await setVote({ slug: t.slug, kind: "date", optionId: t.dateOptionIds[1], on: false });
     await setVote({ slug: t.slug, kind: "place", optionId: t.placeOptionIds[1], on: true });
     await closeTrip({
       slug: t.slug,

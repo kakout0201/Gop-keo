@@ -17,7 +17,7 @@ const place = { name: "Biển", pricePerNightVnd: null, url: null };
 describe("câu lỗi ở màn Tạo kèo", () => {
   it("để trống", () => {
     expect(errors({ title: " ", creatorName: "", dateRanges: [], places: [] })).toEqual({
-      title: ["Tên kèo không được để trống"],
+      title: ["Tên chuyến đi không được để trống"],
       creatorName: expect.arrayContaining(["Tên của bạn không được để trống"]),
       dateRanges: ["Chọn ít nhất 1 ngày"],
     });
@@ -64,5 +64,46 @@ describe("câu lỗi ở màn Tạo kèo", () => {
     expect(dates(at(" "))).toEqual(["Tên nơi đi không được để trống"]);
     expect(dates(at("a".repeat(41)))).toEqual(["Tên nơi đi tối đa 40 ký tự"]);
     expect(dates(range(1), range(1))).toEqual(["Các khoảng ngày bị chồng nhau"]);
+  });
+
+  it("chỗ ở phải thuộc một nơi đang có; tối đa 6 chỗ mỗi nơi, 10 chỗ cả kèo (v1.5)", () => {
+    const at = (destination: string | null, i = 1) => ({ ...range(i), destination });
+    const places = (dateRanges: object[], where: (string | null)[]) =>
+      errors({
+        title: "a",
+        creatorName: "a",
+        dateRanges,
+        places: where.map((destination) => ({ ...place, destination })),
+      }).places;
+    const two = [at("Đà Lạt"), at("Vũng Tàu")];
+    const each = (a: number, b: number) => [
+      ...Array.from({ length: a }, () => "Đà Lạt"),
+      ...Array.from({ length: b }, () => "Vũng Tàu"),
+    ];
+    expect(places(two, each(6, 4))).toBeUndefined();
+    expect(places(two, each(7, 0))).toEqual(["Đà Lạt: tối đa 6 chỗ ở"]);
+    expect(places(two, each(6, 5))).toEqual(["Tối đa 10 chỗ ở"]);
+    for (const bad of [[null], ["Đà Nẵng"]])
+      expect(places(two, bad)).toEqual(["Có chỗ ở chưa rõ thuộc nơi đi nào"]);
+    expect(places([range(1)], ["Đà Lạt"])).toEqual(["Có chỗ ở chưa rõ thuộc nơi đi nào"]);
+    expect(places([range(1)], Array(7).fill(null))).toEqual(["Tối đa 6 chỗ ở"]);
+  });
+
+  it("đã chốt ngày: đúng 1 khoảng, tối đa 1 chỗ ở; tên chép không trùng người tạo (US-36, R13)", () => {
+    const make = (over: object) =>
+      errors({ title: "a", creatorName: "Hùng", dateRanges: [range(1)], places: [], ...over });
+    const fixed = (over: object) => make({ closed: true, ...over });
+    expect(fixed({ places: [place] })).toEqual({});
+    expect(fixed({ dateRanges: [range(1), range(3)] }).dateRanges).toHaveLength(1);
+    expect(fixed({ dateRanges: [{ ...range(1), destination: "Đà Lạt" }] }).dateRanges).toHaveLength(
+      1,
+    );
+    expect(fixed({ places: [place, place] }).places).toHaveLength(1);
+    expect(make({ members: ["Linh", "Tuấn"] })).toEqual({});
+    expect(make({ members: ["hung."] }).creatorName?.[0]).toContain("Nhóm đã có hung.");
+    expect(make({ members: ["Linh", "linh"] }).creatorName).toHaveLength(1);
+    expect(make({ members: Array.from({ length: 20 }, (_, i) => `N${i}`) }).members).toEqual([
+      "Nhóm tối đa 20 người",
+    ]);
   });
 });

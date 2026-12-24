@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { inviteText, type InviteStyle } from "@/lib/domain/reminders";
+import { INVITE_TO, inviteText, type InviteKind, type InviteStyle } from "@/lib/domain/reminders";
 import { AvatarStack, type AvatarMember } from "@/components/MemberAvatar";
 import { copyText } from "@/components/CopyButton";
 import { Toast } from "@/components/Toast";
@@ -21,12 +21,14 @@ export function ShareInvite({
   title,
   creatorName,
   joined,
+  kind,
 }: {
   origin: string;
   slug: string;
   title: string;
   creatorName: string;
   joined: AvatarMember[];
+  kind: InviteKind;
 }) {
   const [toast, setToast] = useState<string | null>(null);
   const link = `${origin}/k/${slug}`;
@@ -34,7 +36,7 @@ export function ShareInvite({
   const [edited, setEdited] = useState<string | null>(null);
   // Bản vừa bị thay khi đổi mẫu, để lấy lại (AC-02.6).
   const [replaced, setReplaced] = useState<{ style: InviteStyle; text: string } | null>(null);
-  const template = inviteText(style, creatorName, title, link);
+  const template = inviteText(style, creatorName, title, link, kind);
   const message = edited ?? template;
   // Chữ dính liền sau link ("…/k/abcxyz") cũng làm hỏng link.
   const hasLink = message
@@ -132,7 +134,7 @@ export function ShareInvite({
           <>
             <AvatarStack members={joined} />
             <span className="text-body">
-              <b>{joined.length} người đã vào kèo</b>
+              <b>Trong kèo đã có thêm {joined.length} người</b>
               <br />
               <span className="text-caption text-text-muted">
                 {joined.map((m) => m.name).join(", ")}
@@ -141,7 +143,7 @@ export function ShareInvite({
           </>
         ) : (
           <span className="text-body text-text-muted">
-            Đã có bạn ({creatorName}) · Gửi link để mọi người vào chọn ngày nhé!
+            Đã có bạn ({creatorName}) · Gửi link để mọi người vào {INVITE_TO[kind]} nhé!
           </span>
         )}
       </section>

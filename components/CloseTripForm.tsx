@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { closeTrip } from "@/lib/actions/trip";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { placeFits } from "@/lib/view/sections/closing";
 import { pickCount } from "@/lib/view/vote-text";
 
 export type CloseOption = {
@@ -16,7 +17,10 @@ export type CloseOption = {
   top: boolean; // "★ Nhiều người chọn nhất"
 };
 
+type InPlace = CloseOption & { destination: string | null };
+
 // S5 Chốt kèo (P07, US-06): chọn đúng 1 ngày và 1 chỗ (nếu có), chọn sẵn nhiều phiếu nhất.
+// Kèo nhiều nơi: chỉ hiện chỗ ở của nơi đang chọn (R2), đổi nơi thì chọn lại chỗ ở.
 export function CloseTripForm({
   slug,
   subline,
@@ -24,30 +28,38 @@ export function CloseTripForm({
   dates,
   places,
   multi,
-  defaults,
+  defaultDateId,
 }: {
   slug: string;
   subline: string;
   note: string | null;
-  dates: CloseOption[];
-  places: CloseOption[];
+  dates: (InPlace & { placeId: string | null })[]; // placeId: chỗ ở chọn sẵn cho nơi này
+  places: InPlace[];
   multi: boolean; // chọn giữa nhiều nơi: được chốt mà chưa chọn chỗ ở
-  defaults: { dateOptionId: string; placeOptionId: string | null };
+  defaultDateId: string;
 }) {
   const router = useRouter();
-  const [dateId, setDateId] = useState(defaults.dateOptionId);
-  const [placeId, setPlaceId] = useState(defaults.placeOptionId);
+  const [dateId, setDateId] = useState(defaultDateId);
+  const chosenDate = dates.find((d) => d.id === dateId);
+  const [placeId, setPlaceId] = useState(chosenDate?.placeId ?? null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const chosenDate = dates.find((d) => d.id === dateId);
-  const chosenPlace = places.find((p) => p.id === placeId);
+  const here = places.filter((p) => placeFits(p, chosenDate?.destination ?? null));
+  const chosenPlace = here.find((p) => p.id === placeId);
+  const pickDate = (id: string) => {
+    const next = dates.find((d) => d.id === id)!;
+    if (next.destination !== chosenDate?.destination) setPlaceId(next.placeId);
+    setDateId(id);
+  };
 
   const submit = () =>
     startTransition(async () => {
       setError(null);
-      const result = await closeTrip({ slug, dateOptionId: dateId, placeOptionId: placeId }).catch(
-        () => null,
-      );
+      const result = await closeTrip({
+        slug,
+        dateOptionId: dateId,
+        placeOptionId: chosenPlace?.id ?? null,
+      }).catch(() => null);
       if (!result) {
         setError("Mất kết nối, chưa chốt được. Bạn thử lại nhé.");
         return;
@@ -101,16 +113,16 @@ export function CloseTripForm({
         name="date"
         options={dates}
         value={dateId}
-        onChange={setDateId}
+        onChange={pickDate}
       />
-      {places.length ? (
+      {here.length ? (
         <OptionGroup
-          legend="Chỗ ở"
+          legend={
+            here.some((p) => p.destination) ? `Chỗ ở tại ${chosenDate?.destination}` : "Chỗ ở"
+          }
           name="place"
           options={
-            multi
-              ? [...places, { id: "", title: "Chưa chọn chỗ ở", short: "", top: false }]
-              : places
+            multi ? [...here, { id: "", title: "Chưa chọn chỗ ở", short: "", top: false }] : here
           }
           value={placeId ?? ""}
           onChange={(id) => setPlaceId(id || null)}

@@ -1,5 +1,5 @@
 import { expect as baseExpect, test, type Locator, type Page } from "@playwright/test";
-import { newDevice } from "./helpers";
+import { clearVotes, newDevice } from "./helpers";
 
 // Lỗi từ đợt test thật 2026-12-15 (docs/HANDOFF.md vòng #1), chạy ở cả 360px và 390px.
 const expect = baseExpect.configure({ timeout: 15_000 });
@@ -159,6 +159,8 @@ test.describe("@live-ux lỗi từ test thật", () => {
     const page = await (await newDevice(browser)).newPage();
     const slug = await createTrip(page);
     await page.goto(`/k/${slug}`);
+    await expect(page.getByText("Bạn rủ · 1/1 đã chọn")).toBeVisible(); // ngày mình đưa ra thì coi như mình đi được
+    await clearVotes(page, slug);
     await expect(page.getByText("Bạn rủ · 0/1 đã chọn")).toBeVisible();
 
     // Giữ Server Action lại: giao diện phải đổi trước khi server trả lời.

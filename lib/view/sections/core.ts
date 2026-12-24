@@ -65,7 +65,11 @@ export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
       hasVoted: false,
       hasPayoutAccount: false,
       isNew: isNewMember(
-        { joinedAt: m.created_at, isCreator: m.id === trip.creator_member_id },
+        {
+          joinedAt: m.created_at,
+          // Tên có sẵn từ lúc tạo kèo (chép từ nhóm cũ, R13) không phải tên lạ mới vào.
+          isCreator: m.id === trip.creator_member_id || m.created_at === trip.created_at,
+        },
         ctx.now,
       ),
     })),

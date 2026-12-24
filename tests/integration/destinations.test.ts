@@ -25,7 +25,12 @@ const at = (destination: string | null, from: number, to = from + 1) => ({
   start: futureDate(from),
   end: futureDate(to),
 });
-const place = { name: "Homestay (Vũng Tàu)", pricePerNightVnd: null, url: null };
+const place = {
+  name: "KS Bãi Sau",
+  destination: "Vũng Tàu",
+  pricePerNightVnd: null,
+  url: null,
+};
 
 async function multiTrip() {
   newDevice();
@@ -47,21 +52,19 @@ const shown = async (slug: string) =>
   (await getTripView(slug))!.dateOptions.map((o) => [o.destination, o.start, o.voterIds.length]);
 
 describe("chọn nơi đi kèm ngày (US-33)", () => {
-  it("hai nơi trùng ngày: hai lựa chọn riêng, xếp theo ngày rồi tên; phiếu tính riêng", async () => {
+  it("hai nơi trùng ngày: hai lựa chọn riêng, đúng thứ tự nhập; người tạo được tính đã chọn; phiếu tính riêng", async () => {
     const t = await multiTrip();
-    await setVote({ slug: t.slug, kind: "date", optionId: t.idOf("Đà Lạt"), on: true });
+    await setVote({ slug: t.slug, kind: "date", optionId: t.idOf("Đà Lạt"), on: false });
     expect(await shown(t.slug)).toEqual([
-      ["Đà Lạt", futureDate(10), 1],
-      ["Vũng Tàu", futureDate(10), 0],
-      ["Đà Nẵng", futureDate(15), 0],
+      ["Vũng Tàu", futureDate(10), 1],
+      ["Đà Lạt", futureDate(10), 0],
+      ["Đà Nẵng", futureDate(15), 1],
     ]);
   });
 
   it("sửa kèo: đổi chéo tên hai nơi cùng ngày vẫn giữ phiếu theo id; bỏ một nơi thì phiếu của nó mất", async () => {
     const t = await multiTrip();
-    for (const name of ["Đà Lạt", "Đà Nẵng"]) {
-      await setVote({ slug: t.slug, kind: "date", optionId: t.idOf(name), on: true });
-    }
+    await setVote({ slug: t.slug, kind: "date", optionId: t.idOf("Vũng Tàu"), on: false });
     const r = await updateTrip({
       slug: t.slug,
       title: "Đi chơi Tết",
@@ -74,9 +77,9 @@ describe("chọn nơi đi kèm ngày (US-33)", () => {
     });
     expect(r).toEqual({ ok: true, data: { ok: true } });
     expect(await shown(t.slug)).toEqual([
+      ["Vũng Tàu", futureDate(10), 1],
       ["Đà Lạt", futureDate(10), 0],
       ["Nha Trang", futureDate(10), 0],
-      ["Vũng Tàu", futureDate(10), 1],
     ]);
   });
 
@@ -90,8 +93,8 @@ describe("chọn nơi đi kèm ngày (US-33)", () => {
     const first = { ...at("Vũng Tàu", 10), id: t.dateOptionIds[0] };
     expect((await save([first, at("Đà Lạt", 10)])).ok).toBe(true);
     expect(await shown(t.slug)).toEqual([
-      ["Đà Lạt", futureDate(10), 0],
       ["Vũng Tàu", futureDate(10), 1],
+      ["Đà Lạt", futureDate(10), 0],
     ]);
     expect((await save([{ ...first, destination: null }])).ok).toBe(true);
     expect(await shown(t.slug)).toEqual([[null, futureDate(10), 1]]);

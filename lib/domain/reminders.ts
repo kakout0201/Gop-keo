@@ -45,24 +45,41 @@ export function accountReminder(
 
 // Màn S2, S3 (không phải màn tiền): giọng bạn bè; mẫu "Lịch sự" không dùng "nè/nha".
 export type InviteStyle = "fun" | "polite" | "short";
+// Người mở link sẽ làm gì: chọn ngày, chọn nơi đi và ngày (US-33), hay chỉ vào xem vì đã chốt sẵn (US-36).
+export type InviteKind = "dates" | "places" | "closed";
+export const INVITE_TO: Record<InviteKind, string> = {
+  dates: "chọn ngày",
+  places: "chọn nơi đi và ngày",
+  closed: "xem kèo",
+};
 
 export function inviteText(
   style: InviteStyle,
   senderName: string,
   tripTitle: string,
   link: string,
+  kind: InviteKind,
 ): string {
+  if (kind === "closed") {
+    if (style === "polite")
+      return `${senderName} mời cả nhóm vào kèo ${tripTitle}. Mở link để xem ngày đi và lịch trình, không cần đăng ký: ${link}`;
+    if (style === "short") return `Kèo ${tripTitle}, xem ngày đi và lịch trình tại đây: ${link}`;
+    return `${senderName} rủ đi ${tripTitle} nè! Chạm link xem ngày đi và lịch trình, không cần đăng ký: ${link}`;
+  }
+  const pick = INVITE_TO[kind];
   if (style === "polite")
-    return `${senderName} mời cả nhóm chọn ngày cho kèo ${tripTitle}. Mở link để chọn, không cần đăng ký: ${link}`;
-  if (style === "short") return `Kèo ${tripTitle}, chọn ngày bạn đi được tại đây: ${link}`;
-  return `${senderName} rủ đi ${tripTitle} nè! Chạm link chọn ngày bạn đi được, không cần đăng ký: ${link}`;
+    return `${senderName} mời cả nhóm ${pick} cho kèo ${tripTitle}. Mở link để chọn, không cần đăng ký: ${link}`;
+  if (style === "short") return `Kèo ${tripTitle}, ${pick} bạn đi được tại đây: ${link}`;
+  return `${senderName} rủ đi ${tripTitle} nè! Chạm link ${pick} bạn đi được, không cần đăng ký: ${link}`;
 }
 
 export function voteReminder(
   notVotedNames: readonly string[],
   tripTitle: string,
   link: string,
+  kind: "dates" | "places",
 ): string {
   if (notVotedNames.length === 0) throw new RangeError("Cần ít nhất 1 người chưa chọn");
-  return `Còn ${notVotedNames.join(", ")} chưa chọn ngày cho kèo ${tripTitle} nè! Chạm link chọn ngày bạn đi được, 1 phút thôi: ${link}`;
+  const pick = INVITE_TO[kind];
+  return `Còn ${notVotedNames.join(", ")} chưa ${pick} cho kèo ${tripTitle} nè! Chạm link ${pick} bạn đi được, 1 phút thôi: ${link}`;
 }

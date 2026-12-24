@@ -74,6 +74,7 @@ thiết bị đó với một **thành viên** của kèo. Một thiết bị ch
 | US-33 | Là người tạo mà nhóm còn phân vân nhiều nơi, tôi đưa ra từng nơi kèm ngày riêng (Vũng Tàu 8–10/1, Đà Lạt 9–10/1), cả nhóm chọn một lần là ra cả nơi đi và ngày. | S1, S3, S5, S6 | Should |
 | US-34 | Là người thấy một lịch trình hay trên TikTok, Facebook, tôi dán link vào đầu tab Lịch trình cho cả nhóm xem. | S12 | Should |
 | US-35 | Là người đã nghĩ sẵn cả ngày, tôi ghi nhiều việc một lúc, mỗi dòng một việc, có giờ hay không cũng được. | S12 | Should |
+| US-36 | Là người tạo mà nhóm đã hẹn xong trên Zalo (hoặc đang ngồi ăn), tôi ghi luôn ngày đi, kèo mở sẵn Lịch trình, Chi tiêu, Trả tiền, không phải bày ra bình chọn. | S1, S2, S6 | Must |
 
 ### D. Không làm ở v1
 Giữ toàn bộ "Không làm" của brief (không app cài đặt, không đăng ký/OTP, không giữ tiền hay đối soát
@@ -110,20 +111,34 @@ ngân hàng, không chat, không đặt phòng/bản đồ, không ngoại tệ/
 
 ### R2. Vote và chốt
 - Giá chỗ ở không bắt buộc, tối thiểu 1.000 ₫/đêm. Bỏ trống hoặc gõ toàn số 0 = chưa có giá, không hiện giá.
-- Mỗi khoảng ngày liên tiếp được chọn ở lịch là **một lựa chọn ngày** (14 và 15 → "T7–CN 14–15/11"),
-  tối đa 10 lựa chọn ngày, mỗi lựa chọn dài tối đa 14 ngày, không chọn ngày trong quá khứ.
-- **Phân vân nhiều nơi (v1.4, US-33).** Người tạo bấm "Nhóm đang phân vân nhiều nơi?" thì mỗi lựa chọn là **nơi đi + khoảng ngày**.
+- **Một lựa chọn ngày** = ngày đi + ngày về (v1.5). "Đi nhiều ngày" (mặc định): chạm ngày đi rồi chạm ngày về, app tô cả dải; chỉ chạm một
+  ngày là đi trong ngày đó. "Đi trong ngày": mỗi ngày chạm là một lựa chọn riêng, nên T7 16/1 và CN 17/1 là hai lựa chọn. App **không tự gộp**
+  ngày liền nhau. Chạm vào một lựa chọn, hoặc bấm "Bỏ" ở danh sách dưới lịch, thì bỏ nó. Khoảng mới trùm lên lựa chọn cũ thì thay lựa chọn cũ.
+  Tối đa 10 lựa chọn ngày, mỗi lựa chọn dài tối đa 14 ngày, không chọn ngày trong quá khứ.
+- **Hai tình huống ở S1 (v1.5).** "Đã biết đi đâu" (mặc định): hỏi "Đi đâu? / Tên chuyến đi" một lần. "Đang phân vân nhiều nơi": mỗi nơi một thẻ
+  gồm tên, ngày và chỗ ở của nơi đó; "Tên chung của kèo" để trống thì app ghép tên các nơi ("Vũng Tàu, Đà Lạt hay Đà Nẵng"; dài quá 60 ký tự thì
+  "Vũng Tàu hay 2 nơi khác"). Đổi qua lại không mất gì đã nhập.
+- **Đã chốt ngày đi rồi (v1.5, US-36).** Chỉ ở "Đã biết đi đâu": chọn đúng 1 khoảng ngày và 0–1 chỗ ở, tạo xong kèo **đã chốt** ngay, mở đủ 4 tab.
+  Người tạo vẫn "Chọn lại ngày đi" được như mọi kèo đã chốt.
+- **Phân vân nhiều nơi (v1.4, US-33).** Người tạo chọn "Đang phân vân nhiều nơi" thì mỗi lựa chọn là **nơi đi + khoảng ngày**.
   Tên nơi 1–40 ký tự, tối đa 6 nơi, vẫn tối đa 10 lựa chọn. Hai nơi được trùng ngày; cùng một nơi thì không. Đã ghi tên thì nơi nào cũng
-  phải có tên. Đổi tên nơi giữ nguyên phiếu; bỏ nơi thì phiếu của nó mất. Chốt một lựa chọn là chốt cả nơi đi và ngày; chỗ ở lúc này
-  không bắt buộc ("Chưa chọn chỗ ở" chọn sẵn), vì chỗ ở đã đưa ra có thể thuộc nơi khác. Kèo chỉ đi một nơi thì không đổi gì.
+  phải có tên. Đổi tên nơi giữ nguyên phiếu; bỏ nơi thì phiếu của nó mất. Chốt một lựa chọn là chốt cả nơi đi và ngày.
+  Thứ tự nơi đi ở mọi màn là thứ tự người tạo nhập (v1.5).
+- **Chỗ ở thuộc nơi đi (v1.5).** Kèo nhiều nơi: mỗi chỗ ở thuộc đúng một nơi đi, tối đa 6 chỗ mỗi nơi và 10 chỗ cả kèo; đổi tên nơi thì chỗ ở đi
+  theo và giữ lượt chọn; bỏ nơi thì chỗ ở của nó mất. S3 gom ngày và chỗ ở theo từng nơi. S5 chỉ hiện chỗ ở của nơi đang chọn, cùng "Chưa chọn
+  chỗ ở"; server từ chối chốt chỗ ở của nơi khác. Chỗ ở của kèo tạo trước v1.5 chưa rõ thuộc nơi nào thì hiện riêng và chốt với nơi nào cũng được;
+  sửa kèo thì app gắn vào nơi có tên nằm trong tên chỗ ở, không thấy thì vào nơi đầu tiên.
+- **Lượt chọn của người tạo (v1.5).** Tạo kèo xong, người tạo được tính là đã chọn mọi ngày (mọi nơi) mình vừa đưa ra; chạm để bỏ. Không tự chọn
+  chỗ ở. Lựa chọn thêm sau ở "Sửa kèo" thì không tự chọn.
 - Vote nhiều lựa chọn được, chạm lại để bỏ. Lưu ngay mỗi lần chạm.
 - "Đã vote" = có ít nhất 1 phiếu (ngày hoặc chỗ). Dòng đầu: "4/7 người đã chọn · bạn chưa chọn".
 - Trên màn hình không dùng chữ "vote", "phiếu", "số dư", "nợ": dùng "chọn", "N người chọn", "cần trả", "được nhận lại" (v1.4, để ai
   chưa dùng app bao giờ, kể cả người lớn tuổi, cũng hiểu). "Vote"/"phiếu" trong tài liệu này là tên gọi kỹ thuật.
-- "★ Nhiều người chọn nhất" gắn cho mọi lựa chọn có số phiếu cao nhất (> 0) trong nhóm ngày hoặc nhóm chỗ; hòa thì
-  gắn cả hai.
+- "★ Nhiều người chọn nhất" gắn cho mọi lựa chọn có số phiếu cao nhất (> 0) trong nhóm ngày hoặc nhóm chỗ (kèo nhiều nơi: nhóm chỗ của
+  từng nơi); hòa thì gắn cả hai. Cả nhóm bằng phiếu nhau, hoặc chỉ có một lựa chọn, thì không gắn (v1.5).
 - Chỉ người tạo chốt kèo. Chọn đúng 1 ngày; chọn 1 chỗ nếu kèo có chỗ (trừ kèo nhiều nơi). Mặc định: nhiều phiếu nhất, hòa thì
-  ngày sớm hơn / chỗ được thêm trước.
+  lựa chọn đứng trước (ngày sớm hơn, nơi hay chỗ được thêm trước). Kèo nhiều nơi: chỗ ở nhiều phiếu nhất của nơi đang chọn, chưa ai chọn thì
+  "Chưa chọn chỗ ở".
 - "Ai đi" trên thẻ chốt = tất cả thành viên của kèo (kể cả người vào sau khi chốt).
 - Sau khi chốt: không vote được nữa; vẫn vào kèo (chọn tên) và ghi chi tiêu được.
 - **App theo giai đoạn (v1.4).** Chưa chốt: chỉ có màn chọn ngày, không có thanh tab; khoản chi đầu tiên chưa ghi được
@@ -315,9 +330,12 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
 ### R13. Tạo kèo mới với nhóm này (v1.1, slice 08, US-26)
 - S6 (kèo đã chốt), máy đã chọn tên: link "Tạo kèo mới với nhóm này" → `/tao?tu=<slug>`.
 - `/tao?tu=<slug>`: chỉ khi máy này là thành viên kèo cũ thì ô "Tên của bạn" điền sẵn tên của mình ở kèo cũ và hiện
-  "Rủ lại nhóm cũ: {tên những người còn lại}" + "Tạo xong, gửi link vào đúng nhóm Zalo cũ…". Không phải thành viên
+  "Rủ lại nhóm cũ" với một chip cho mỗi người còn lại, chọn sẵn tất cả, bỏ chọn ai không đi. Không phải thành viên
   thì bỏ qua `tu`, không báo gì, không lộ tên.
-- Không tạo sẵn thành viên ở kèo mới, không chép số tài khoản, không gắn máy vào tên của ai (không đổi DB).
+- **Người được chọn có tên sẵn trong kèo mới (v1.5)**, nên chia tiền và phân việc được ngay. Chỉ chép **tên**: không máy nào được gắn vào tên
+  (`created_by_device_id` null, không có `member_devices`), không chép số tài khoản. Bạn bè mở link rồi chạm tên mình; như mọi tên có sẵn, máy đó
+  đợi 24 giờ mới nhập được tài khoản nhận tiền (R12). Người có sẵn từ đầu không mang nhãn "mới"; khi có máy nhận tên lần đầu thì hoạt động ghi "đã vào kèo".
+- `/tao` không có `tu`: ô "Tên của bạn" điền sẵn tên gần nhất máy này đã dùng, kèm "Sửa nếu không phải bạn" (v1.5).
 - Bất kỳ kèo nào: máy chưa chọn tên ở kèo đó mà đã từng chọn tên ở kèo khác → ô "Tên của bạn" trong hộp "Bạn là ai?"
   điền sẵn tên gần nhất máy đó đã dùng (sửa được). Chỉ là gợi ý của chính máy đó.
 
@@ -389,8 +407,8 @@ trống/đang tải/lỗi theo nội dung wireframe, vẽ lại theo tokens.
 | Mã | Màn | Đường dẫn | Trống / tải / lỗi |
 |---|---|---|---|
 | — | Trang chủ | `/` | "Rủ nhóm đi chơi, xong chia tiền không cần tính tay.", 3 bước có hình (Cùng chọn · Ghi ai trả tiền gì · Quét mã trả nhau), nút "Tạo chuyến đi", "Miễn phí, không cần đăng ký." |
-| S1 | Tạo kèo / sửa kèo | `/tao`, `/k/[slug]/sua` | Nút quay khi gửi; lỗi giữ nguyên dữ liệu đã nhập |
-| S2 | Chia sẻ link | `/k/[slug]/chia-se` | Chưa ai vào: "Đã có bạn ({người tạo}) · Gửi link để mọi người vào chọn ngày nhé!" |
+| S1 | Tạo kèo / sửa kèo | `/tao`, `/k/[slug]/sua` | Nút `<` về trang chủ / trang kèo; nút quay khi gửi; lỗi giữ nguyên dữ liệu đã nhập |
+| S2 | Chia sẻ link | `/k/[slug]/chia-se` | Chưa ai vào: "Đã có bạn ({người tạo}) · Gửi link để mọi người vào chọn ngày nhé!" (nhiều nơi: "chọn nơi đi và ngày"; đã chốt: "xem kèo") |
 | S3 | Tab Kèo, đang chọn ngày | `/k/[slug]` | Khung xương khi tải; lỗi mạng: banner + "Thử lại" |
 | S4 | Bạn là ai? (bottom sheet) | trên S3, S6, S10 | Lỗi lưu: giữ sheet, báo lỗi |
 | S5 | Chốt kèo | `/k/[slug]/chot` | Chưa ai vote: vẫn chốt được, mặc định lựa chọn đầu |

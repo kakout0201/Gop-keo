@@ -5,6 +5,7 @@ import { setVote } from "@/lib/actions/votes";
 import { DEVICE_COOKIE } from "@/lib/device";
 import { getTripView } from "@/lib/view/get-trip-view";
 import { connectLocalDb, type Sql } from "./helpers/db";
+import { fingerprint } from "./helpers/fingerprint";
 import { cookieValue, newDevice, randomIp, putCookie } from "./helpers/request";
 import { asCreator, cleanupTrip, futureDate, tripByAction, type TestTrip } from "./helpers/trips";
 
@@ -41,6 +42,12 @@ describe("createTrip (US-01)", () => {
     expect(link.claimed_via).toBe("created");
     expect(t.dateOptionIds).toHaveLength(2);
     expect(t.placeOptionIds).toHaveLength(2);
+    // Người tạo được tính là đi được mọi ngày mình đưa ra, không tự chọn chỗ ở (v1.5).
+    const view = (await getTripView(t.slug))!;
+    expect(view.dateOptions.map((o) => o.voterIds)).toEqual([[t.creatorId], [t.creatorId]]);
+    expect(view.placeOptions.map((o) => o.voterIds)).toEqual([[], []]);
+    expect(view.voteSummary).toMatchObject({ votedCount: 1, memberCount: 1 });
+    expect(view.me?.dots.keo).toBe(false);
     const events = await sql`select kind from trip_events where trip_id = ${t.tripId}`;
     expect(events.map((e) => e.kind)).toEqual(["trip_created"]);
   });
@@ -203,6 +210,7 @@ describe("setVote (US-04, I-5)", () => {
       (await setVote({ slug: t.slug, kind: "date", optionId: t.dateOptionIds[0], on: true })).ok,
     ).toBe(true);
     await setVote({ slug: t.slug, kind: "place", optionId: t.placeOptionIds[1], on: true });
+    await setVote({ slug: t.slug, kind: "date", optionId: t.dateOptionIds[1], on: false });
     const view = await getTripView(t.slug);
     expect(view!.dateOptions[0]).toMatchObject({ voterIds: [t.creatorId], leading: true });
     expect(view!.dateOptions[1]).toMatchObject({ voterIds: [], leading: false });
@@ -225,15 +233,16 @@ describe("setVote (US-04, I-5)", () => {
     expect(closed.ok ? "ok" : closed.error.code).toBe("TRIP_CLOSED");
   });
 
-  it("chấm đỏ tab Kèo khi đã chọn tên mà chưa vote; '★ Đang dẫn' gắn cả hai khi hòa", async () => {
+  it("chấm đỏ tab Kèo khi đã chọn tên mà chưa vote; mọi ngày bằng phiếu thì không gắn '★ Đang dẫn'", async () => {
     const t = track(await tripByAction(sql));
-    asCreator(t);
+    newDevice();
+    expect((await joinAsNewMember({ slug: t.slug, displayName: "Linh" })).ok).toBe(true);
+    const leading = async () => (await getTripView(t.slug))!.dateOptions.map((o) => o.leading);
     expect((await getTripView(t.slug))!.me?.dots.keo).toBe(true);
+    expect(await leading()).toEqual([false, false]);
     await setVote({ slug: t.slug, kind: "date", optionId: t.dateOptionIds[0], on: true });
-    await setVote({ slug: t.slug, kind: "date", optionId: t.dateOptionIds[1], on: true });
-    const view = await getTripView(t.slug);
-    expect(view!.dateOptions.map((o) => o.leading)).toEqual([true, true]);
-    expect(view!.placeOptions.map((o) => o.leading)).toEqual([false, false]);
+    expect((await getTripView(t.slug))!.me?.dots.keo).toBe(false);
+    expect(await leading()).toEqual([true, false]);
   });
 });
 
@@ -249,6 +258,7 @@ describe("I-11 IDOR — id của kèo khác", () => {
     });
     expect(claim.ok ? "ok" : claim.error.code).toBe("TRIP_NOT_FOUND");
     asCreator(a);
+    const before = [await fingerprint(sql, a.tripId), await fingerprint(sql, b.tripId)];
     const vote = await setVote({
       slug: a.slug,
       kind: "date",
@@ -256,8 +266,6 @@ describe("I-11 IDOR — id của kèo khác", () => {
       on: true,
     });
     expect(vote.ok ? "ok" : vote.error.code).toBe("TRIP_NOT_FOUND");
-    const [votes] =
-      await sql`select count(*)::int as n from date_votes where trip_id in (${a.tripId}, ${b.tripId})`;
-    expect(votes.n).toBe(0);
+    expect([await fingerprint(sql, a.tripId), await fingerprint(sql, b.tripId)]).toEqual(before);
   });
 });

@@ -18,18 +18,26 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 - **Thao tác 1 giây & chống lỡ tay** `feat/fast-inputs-and-bank-picker` (không đổi DB): chip + ô tìm ngân hàng, gợi ý số tiền,
   giữ link và tin mời đã sửa ở S2, Toast dưới tiêu đề. PR #24 đã merge, production `39a01fa` smoke 4/4.
 
+### v1.5 — Cải tổ trang Tạo chuyến đi & UX từ đợt kiểm thử A–Z (2026-12-24)
+- **PR 1** `feat/create-trip-v15` (US-36, R2, R13): `/tao` hỏi tình huống trước (đã biết đi đâu / phân vân nhiều nơi), tạo kèo đã chốt
+  ngày ngay, hai ngày liền kề là hai lựa chọn, chỗ ở gắn với nơi đi, người tạo coi như đã chọn, chép tên nhóm cũ. Có migration
+  `20261224154334_place_destination_and_closed_trip.sql`: code mới đọc cột mới nên phải `db push` **trước** khi merge; code đang chạy
+  vẫn đúng sau khi push. **Chờ chủ dự án `db push`.**
+- **PR 2** (không đổi DB): câu chữ, ô nhập và cảnh báo ở S2, S7, S8, S9, Lịch trình. Nối tiếp nhánh PR 1.
+- **Chưa kiểm chứng:** người chưa dùng bao giờ có hiểu hai câu hỏi đầu trang `/tao` không cần giải thích.
+
 ### v1.4 — Dễ hiểu cho người chưa dùng app bao giờ (2026-12-24)
 - Chủ dự án duyệt 3 PR, giao Claude Code quyết định chính; app miễn phí nên **không** dùng AI đọc bill/lịch trình.
 - **PR 1** `feat/easy-to-understand`: app theo giai đoạn (chưa chốt chỉ có màn chọn ngày, khoản chi đầu tiên chờ chốt; R2), câu chữ
   không còn "vote / phiếu / số dư / nợ", "Chia đều" / "Chia không đều", trang chủ 3 bước, S8 hiện số còn lại, "Nhắc … nhập tài khoản" là
   nút chính. Có migration `20261224104916_expense_after_closing.sql` (chỉ `create or replace`, cùng chữ ký): merge và deploy trước,
   `db push` sau (code cũ không có câu báo cho `NOT_CLOSED`); chưa push thì chỉ có giao diện chặn, gọi thẳng action vẫn ghi được.
-  PR #29 đã merge, production `6e39869` smoke 4/4; **chưa `db push`**.
+  PR #29 đã merge, production `6e39869` smoke 4/4.
 - **PR 2** `feat/vote-destination` (US-33): chọn nơi đi kèm ngày của từng nơi. Có migration `20261224122251_vote_destination.sql`: code
-  mới đọc cột mới nên phải `db push` **trước** khi merge; code đang chạy vẫn đúng sau khi push. PR #30 đã mở.
+  mới đọc cột mới nên phải `db push` **trước** khi merge; code đang chạy vẫn đúng sau khi push. PR #30 đã merge.
 - **PR 3** `feat/plan-bulk-link` (US-34, US-35), nối tiếp nhánh PR 2: ghim link lịch trình tham khảo, ghi nhiều việc một lúc. Có migration
-  `20261224124055_plan_link_and_bulk.sql`, cũng phải `db push` **trước** khi merge. Nhánh này có đủ 3 migration chưa đẩy: đứng ở đây
-  chạy `npx supabase db push` một lần, rồi merge PR 2, sau đó PR 3. Trước khi đẩy, bản preview của hai PR báo lỗi vì thiếu cột.
+  `20261224124055_plan_link_and_bulk.sql`, cũng phải `db push` **trước** khi merge. PR #31 đã merge. Đã `db push` cả 3 migration
+  (15/15), production `2faf74a` smoke 4/4.
 - **Chưa kiểm chứng:** người lớn tuổi, người chưa dùng bao giờ tự dùng không cần hướng dẫn.
 
 ### v1.3 — Vá theo người dùng thật & lịch trình (2026-12-24)

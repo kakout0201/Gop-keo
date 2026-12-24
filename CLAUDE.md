@@ -128,6 +128,11 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
   (`leftTexts`). Bù trừ là ghi "đã xong" trong khi họ vẫn phải chuyển.
 - (v1.4) Ẩn một màn theo giai đoạn thì soát mọi thứ chỉ có ở màn đó (hoạt động R12, banner và chấm đỏ, toast): phải có chỗ khác để thấy.
 - (v1.4) Hàm SQL trả mã lỗi mới: deploy code trước rồi mới `db push`, vì code cũ không có câu báo cho mã đó.
+- (v1.5) Form sửa phải có `key` theo **toàn bộ nội dung** đang sửa (`JSON.stringify(edit)`), không chỉ id: đổi tên thì id giữ nguyên, form
+  ẩn giữ tên cũ và lần lưu sau ghi đè tên mới.
+- (v1.5) Thêm thành viên không qua `app_join_as_new_member` thì vẫn phải có hoạt động khi máy đầu tiên nhận tên: không có là nhận nhầm tên
+  người khác mà cả nhóm không thấy (R12).
+- (v1.5) Dữ liệu cũ thiếu cột mới (chỗ ở chưa rõ nơi): không chọn sẵn thay người dùng, để trống cho họ chọn.
 
 ## Cộng tác với Antigravity
 - File bàn giao chung: `docs/HANDOFF.md` (đọc khi bắt đầu phiên làm việc sửa lỗi/nâng cấp cùng Antigravity).

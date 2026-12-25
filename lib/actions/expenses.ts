@@ -91,6 +91,8 @@ async function loadExpense(tripId: string, expenseId: string) {
     : null;
 }
 
+const MEMBER_GONE = "Có tên không còn trong kèo. Kiểm tra lại phần chia rồi bấm lưu lần nữa.";
+
 // Phần chia theo thứ tự vào kèo; null nếu có id không thuộc kèo (→ TRIP_NOT_FOUND, không tiết lộ kèo khác);
 // { error } nếu số riêng không khớp số tiền (R3a).
 function sharesFor(
@@ -140,7 +142,7 @@ export async function createExpense(input: unknown): Promise<ActionResult<{ expe
     const ctx = await loadTripContext(data.slug);
     if (!ctx) return fail("TRIP_NOT_FOUND");
     const shares = sharesFor(await loadMembers(ctx.trip.id), data);
-    if (!shares) return fail("TRIP_NOT_FOUND");
+    if (!shares) return fail("TRIP_NOT_FOUND", MEMBER_GONE);
     if (!ctx.deviceId || !ctx.memberId) return fail("NOT_MEMBER");
     if (!can("createExpense", permissionCtx(ctx))) return fail("FORBIDDEN");
 
@@ -171,7 +173,7 @@ export async function updateExpense(
     const expense = await loadExpense(ctx.trip.id, data.expenseId);
     if (!expense) return fail("TRIP_NOT_FOUND");
     const shares = sharesFor(await loadMembers(ctx.trip.id), data);
-    if (!shares) return fail("TRIP_NOT_FOUND");
+    if (!shares) return fail("TRIP_NOT_FOUND", MEMBER_GONE);
     if (!ctx.deviceId || !ctx.memberId) return fail("NOT_MEMBER");
     if (!can("editExpense", { ...permissionCtx(ctx), expense })) {
       return fail("FORBIDDEN", FORBIDDEN_MESSAGE);

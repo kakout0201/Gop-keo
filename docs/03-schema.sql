@@ -189,9 +189,9 @@ declare
   v_sum bigint;
   v_count int;
 begin
-  select amount_vnd into v_amount from public.expenses where id = v_expense_id;
+  select amount_vnd into v_amount from public.expenses where id = v_expense_id and deleted_at is null;
   if v_amount is null then
-    return null;  -- khoản chi đã bị xóa cứng (cascade)
+    return null;  -- khoản chi đã xóa (mềm, hoặc cứng do cascade)
   end if;
   select coalesce(sum(amount_vnd), 0), count(*) into v_sum, v_count
     from public.expense_shares where expense_id = v_expense_id;
@@ -280,6 +280,7 @@ create index payments_trip_idx on public.payments (trip_id, created_at) where vo
 -- kind: trip_created | trip_updated | trip_closed | trip_reopened | trip_pin_updated | member_joined
 --       | member_new_device | expense_created | expense_updated | expense_deleted
 --       | payment_recorded | payment_voided | payment_disputed | account_saved | account_deleted
+--       | member_removed (v1.5.1: { name, memberId }; actor null = tự xóa). Xóa tên thì sự kiện cũ của người đó có actor = null, payload.actorId = id cũ.
 -- payload: before/after của khoản chi (tiêu đề, số tiền, người trả, phần chia); account_saved có
 --          bankBin, bankName, isChange; trip_pin_updated chỉ có note, album (true = phần đó vừa đổi). KHÔNG BAO GIỜ chứa số TK, tên chủ TK, IP, token.
 -- ---------------------------------------------------------------------------
@@ -289,7 +290,7 @@ create table public.trip_events (
   actor_member_id  uuid,
   kind             text not null check (kind in (
                      'trip_created','trip_updated','trip_closed','trip_reopened','trip_pin_updated',
-                     'member_joined','member_new_device',
+                     'member_joined','member_new_device','member_removed',
                      'expense_created','expense_updated','expense_deleted',
                      'payment_recorded','payment_voided','payment_disputed',
                      'account_saved','account_deleted')),

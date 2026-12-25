@@ -2,6 +2,7 @@ import { findBank } from "@/lib/domain/banks";
 import { explainMyShare } from "@/lib/domain/explain";
 import { canEditPayoutAccount } from "@/lib/domain/permissions";
 import { progress } from "@/lib/domain/progress";
+import { nameKey } from "@/lib/domain/text";
 import { recentWarning } from "@/lib/domain/warnings";
 import type { PayoutAccountRow, TripBundle } from "@/lib/db/load-trip";
 import type { ViewContext } from "@/lib/view/context";
@@ -30,7 +31,7 @@ export function applyPayments(view: TripView, bundle: TripBundle, ctx: ViewConte
   view.me.receivedVnd = toReceive.reduce((sum, l) => sum + l.paidVnd, 0);
 
   const mine = accountOf.get(me);
-  view.me.payoutAccount = mine ? toView(mine, ctx.now) : null;
+  view.me.payoutAccount = mine ? toView(mine, bundle, ctx.now) : null;
   view.me.breakdown =
     money.expenses.length > 0 ? explainMyShare(me, money.expenses, money.payments) : null;
   view.me.canEditPayoutAccount = ctx.viewerLink
@@ -42,7 +43,7 @@ export function applyPayments(view: TripView, bundle: TripBundle, ctx: ViewConte
 
   for (const line of toPay) {
     const account = accountOf.get(line.toId);
-    if (account) view.accounts[line.toId] = toView(account, ctx.now);
+    if (account) view.accounts[line.toId] = toView(account, bundle, ctx.now);
   }
 
   // R10 Q9: còn dòng phải chuyển, hoặc được nợ mà chưa nhập tài khoản.
@@ -51,7 +52,20 @@ export function applyPayments(view: TripView, bundle: TripBundle, ctx: ViewConte
   view.me.dots.traTien = stillToPay || owedWithoutAccount;
 }
 
-function toView(row: PayoutAccountRow, now: Date): PayoutAccountView {
+// Xóa "Linh" rồi lập "Linh" khác (hoặc đổi tên khác thành "Linh") thì tài khoản của tên đó phải có cảnh báo (R12.5).
+function nameReusedAt(memberId: string, bundle: TripBundle): string | null {
+  const key = nameKey(bundle.members.find((m) => m.id === memberId)?.display_name ?? "");
+  const same = (kind: string, field: string) =>
+    bundle.events.filter((e) => e.kind === kind && nameKey(String(e.payload[field])) === key);
+  const removed = same("member_removed", "name");
+  if (!removed.length) return null;
+  return [...removed, ...same("member_renamed", "to")]
+    .map((e) => e.created_at)
+    .sort()
+    .at(-1)!;
+}
+
+function toView(row: PayoutAccountRow, bundle: TripBundle, now: Date): PayoutAccountView {
   return {
     memberId: row.member_id,
     bankBin: row.bank_bin,
@@ -63,6 +77,7 @@ function toView(row: PayoutAccountRow, now: Date): PayoutAccountView {
         changedAt: row.changed_at,
         savedFromClaimedDevice: row.saved_from_claimed_device,
         updatedAt: row.updated_at,
+        nameReusedAt: nameReusedAt(row.member_id, bundle),
       },
       now,
     ),

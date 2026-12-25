@@ -25,6 +25,7 @@ export default async function ExpensesPage({ params }: PageProps<"/k/[slug]/chi-
         slug={slug}
         banner={view.me.unseenChanges}
         members={view.members.map((m) => ({ id: m.id, name: m.name }))}
+        removed={view.removedMembers}
         viewerId={viewerId}
       />
     ) : null;

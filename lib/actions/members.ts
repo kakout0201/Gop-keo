@@ -50,6 +50,8 @@ export async function claimMember(
           { memberId: data.memberId },
         );
       }
+      if (result.code === "TRIP_NOT_FOUND")
+        return fail("TRIP_NOT_FOUND", "Tên này không còn trong kèo. Bạn chọn tên khác nhé.");
       return fail(result.code);
     }
     revalidatePath(`/k/${data.slug}`, "layout");
@@ -112,6 +114,41 @@ export async function renameMember(input: unknown): Promise<ActionResult<{ ok: t
     return ok({ ok: true as const });
   });
 }
+
+// US-37: xóa tên bấm nhầm hoặc người không đi nữa. Người tạo kèo, hoặc máy đã tạo ra tên đó; dính tiền thì không xóa.
+export async function removeMember(input: unknown): Promise<ActionResult<{ ok: true }>> {
+  const Input = z.object({ slug: Slug, memberId: Id });
+  return runAction("removeMember", Input, input, async (data) => {
+    const ctx = await loadTripContext(data.slug);
+    if (!ctx) return fail("TRIP_NOT_FOUND");
+    if (!ctx.deviceId || !ctx.memberId) return fail("NOT_MEMBER");
+    const result = await callRpc("app_remove_member", {
+      p_trip_id: ctx.trip.id,
+      p_device_id: ctx.deviceId,
+      p_member_id: data.memberId,
+    });
+    if (!result.ok) {
+      if (result.code === "TRIP_NOT_FOUND")
+        return fail("TRIP_NOT_FOUND", "Tên này không còn trong kèo.");
+      const message = REMOVE_BLOCKED[String(result.reason)]?.(String(result.name));
+      return message ? fail("FORBIDDEN", message) : fail(result.code);
+    }
+    revalidatePath(`/k/${data.slug}`, "layout");
+    return ok({ ok: true as const });
+  });
+}
+
+// Lý do app_remove_member không cho xóa → câu báo.
+const REMOVE_BLOCKED: Record<string, (name: string) => string> = {
+  CREATOR: () => "Không xóa được tên người tạo kèo.",
+  NEW_DEVICE: () => "Máy mới cần đợi 24 giờ mới xóa được tên người khác. Bạn dùng máy cũ nhé.",
+  IN_EXPENSE: (name) => `Cần bỏ ${name} khỏi các khoản chi trước khi xóa khỏi kèo.`,
+  PAYMENT: (name) => `${name} đã có giao dịch chuyển tiền nên không xóa được.`,
+  WROTE_EXPENSE: (name) =>
+    `${name} đã ghi, sửa hoặc trả một khoản chi nên không xóa được, để giữ đúng lịch sử tiền.`,
+  HAS_ACCOUNT: (name) =>
+    `${name} đã nhập tài khoản nhận tiền. ${name} cần xóa tài khoản trước, rồi mới xóa tên được.`,
+};
 
 // "· đổi": bỏ gắn tên trên máy này (không tạo cookie).
 export async function releaseClaim(input: unknown): Promise<ActionResult<{ released: true }>> {

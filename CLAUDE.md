@@ -140,6 +140,9 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
 - (v1.5.1) Máy còn dưới 1 GB RAM trống thì E2E đỏ vì hết giờ chờ: chạy `--workers=2`, và chạy lại riêng file đỏ trước khi sửa code.
 - (v1.5.1) Bảng mở bằng state ở trang mà dữ liệu có thể đổi từ trang khác (đã chọn tên ở tab khác): điều kiện mở phải kèm dữ liệu
   (`open={picking && !me}`), hoặc đóng trong cleanup.
+- (v1.5.1) Không chạy `test:int` và E2E cùng lúc: test IDOR đếm toàn bảng `devices`, `rate_limit_hits` trên cùng DB local nên đỏ oan.
+- (v1.5.1) `router.refresh()` trong transition giữ `pending` bật tới khi tải lại xong: nút "Thôi" chỉ khóa theo ref bận (chờ server), không theo `pending`.
+- (v1.5.1) Xóa được thành viên thì mọi form đang mở phải tự bỏ id đã mất (`ExpenseForm`): id cũ gửi lên là bị từ chối mãi.
 
 ## Cộng tác với Antigravity
 - File bàn giao chung: `docs/HANDOFF.md` (đọc khi bắt đầu phiên làm việc sửa lỗi/nâng cấp cùng Antigravity).

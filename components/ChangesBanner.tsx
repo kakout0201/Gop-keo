@@ -13,11 +13,13 @@ export function ChangesBanner({
   slug,
   banner,
   members,
+  removed,
   viewerId,
 }: {
   slug: string;
   banner: ExpenseChangesBanner;
   members: { id: string; name: string }[];
+  removed: { id: string; name: string }[]; // tên đã xóa khỏi kèo
   viewerId: string;
 }) {
   const router = useRouter();
@@ -25,7 +27,7 @@ export function ChangesBanner({
   const [error, setError] = useState<string | null>(null);
   // Mốc đã bấm "Đã hiểu" trên máy này: ẩn ngay, không chờ tải lại trang.
   const [seenUpTo, setSeenUpTo] = useState(0);
-  const nameOf = (id: string) => members.find((m) => m.id === id)?.name ?? "Ai đó";
+  const nameOf = (id: string) => [...members, ...removed].find((m) => m.id === id)?.name ?? "Ai đó";
 
   const changed = new Set(banner.others.flatMap((g) => g.memberIds));
   const unchanged = members.filter((m) => m.id !== viewerId && !changed.has(m.id));

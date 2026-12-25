@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { claimMember, joinAsNewMember } from "@/lib/actions/members";
 import { BottomSheet } from "@/components/BottomSheet";
@@ -35,6 +36,7 @@ export function WhoAreYouSheet({
 }) {
   const [newName, setNewName] = useState(suggestedName);
   const [confirm, setConfirm] = useState<Confirm>(null);
+  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   // Đóng khi đang ở câu "Bạn là X này à?" thì lần mở sau vẫn bắt đầu từ danh sách tên (Q5, R12).
@@ -62,6 +64,7 @@ export function WhoAreYouSheet({
         setConfirm({ kind: "otherDevice", memberId, name, message: result.error.message });
         return;
       }
+      if (result.error.code === "TRIP_NOT_FOUND") router.refresh(); // tên vừa bị xóa: bỏ khỏi bảng
       setError(result.error.message);
     });
 

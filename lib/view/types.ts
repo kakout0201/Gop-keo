@@ -50,6 +50,7 @@ export type TripView = {
     hasPayoutAccount: boolean;
     isNew: boolean;
   }[];
+  removedMembers: { id: string; name: string }[]; // tên đã xóa khỏi kèo (US-37), để lịch sử khoản chi vẫn ghi đúng tên
   dateOptions: {
     id: string;
     destination: string | null; // null = kèo chỉ chọn ngày

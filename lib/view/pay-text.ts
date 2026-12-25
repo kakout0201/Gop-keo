@@ -26,6 +26,8 @@ export function leftTexts(
 // R12.2 (AC-23.4, AC-23.6).
 export function accountWarningText(name: string, warning: RecentWarning): string | null {
   if (!warning) return null;
+  if (warning.reason === "name_reused")
+    return `Tên ${name} từng bị xóa rồi thêm lại vào kèo, hãy hỏi lại ${name} trong Zalo trước khi chuyển.`;
   const at = formatTime(warning.at);
   return warning.reason === "changed"
     ? `${name} vừa đổi tài khoản nhận tiền lúc ${at}, hãy hỏi lại ${name} trong Zalo trước khi chuyển.`

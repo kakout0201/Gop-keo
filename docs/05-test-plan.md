@@ -142,6 +142,12 @@ Mỗi test tạo kèo riêng (slug ngẫu nhiên), không phụ thuộc thứ t�
 | I-57 | **Tạo kèo đã chốt (US-36):** `closed`, đủ tab, ghi khoản chi được ngay; 2 ngày / 2 chỗ / kèm nơi đi → `VALIDATION`, không tạo kèo; mở lại được |
 | I-58 | **Chép nhóm cũ (R13), R12:** thành viên có sẵn không máy gốc, không `member_devices`, không tài khoản; máy lạ chạm tên → `savePayoutAccount` `NEW_DEVICE_COOLDOWN`; trùng tên người tạo → `VALIDATION` |
 | I-59 | **Tương thích ngược (v1.5):** gọi `app_create_trip` / `app_update_trip` theo tham số cũ vẫn chạy; mỗi hàm chỉ có một chữ ký |
+| I-60 | **Xóa tên (US-37):** hết lượt chọn, máy đó phải chọn tên lại, việc được giao để trống, dồn thứ tự, hoạt động; xóa lần nữa → `TRIP_NOT_FOUND`; tên dùng lại được |
+| I-61 | **Tự xóa tên:** máy đã tạo ra tên xóa tên đang dùng, hoặc tên cũ sau khi đã chọn tên khác |
+| I-62 | **Dính tiền:** người trả, người được chia, lần chuyển (kể cả đã hoàn tác), đã ghi khoản chi, có tài khoản → chặn, DB không đổi; khoản đã xóa mềm → gỡ được; lịch sử khoản chi giữ nguyên |
+| I-63 | **IDOR, R12:** kèo khác qua action và gọi thẳng RPC, tên người tạo, máy mới nhận tên người tạo → bị chặn, DB hai kèo không đổi |
+| I-64 | **Đủ 20 người:** xóa rồi thêm nhiều lần vẫn vào được, người thứ 21 bị chặn; xóa cùng lúc với ghi khoản chi → chỉ một bên thành công |
+| I-65 | **Xóa tên, R12:** xóa rồi lập lại cùng tên (gõ thẳng hoặc đổi tên) → thẻ trả tiền cảnh báo `name_reused`; hoạt động cũ của người đó vẫn ghi đúng tên |
 | I-50 | **Sửa tên, R12:** máy lạ nhận tên người khác → sửa tên `FORBIDDEN`, DB không đổi, không lập được tên giả |
 | I-51 | **Giai đoạn (R2, v1.4):** chưa chốt → `createExpense` `NOT_CLOSED`, DB không đổi, máy lạ vẫn `NOT_MEMBER`; đã chốt → ok; mở lại mà đã có khoản → ok |
 | I-29 | **Quyền hàm SQL:** liệt kê mọi hàm schema `public` (`pg_proc`), gọi `rpc` bằng anon key → tất cả bị từ chối; `has_function_privilege('anon'/'authenticated', f, 'execute')` = false; `service_role` = true |
@@ -177,6 +183,7 @@ Vai: **N** = người ngoài (không cookie, **và** cookie của thành viên k
 | `updateTripPin` | `NOT_MEMBER` | — (mọi thành viên được) | ok (thành viên thường) |
 | `savePlanItem`, `addPlanItems`, `setPlanItemDone`, `deletePlanItem`, `setPlanUrl` | `NOT_MEMBER` | — (mọi thành viên được) | ok (thành viên thường) |
 | `renameMember` | `NOT_MEMBER` | `FORBIDDEN` (máy lạ nhận tên người khác) | ok |
+| `removeMember` | `NOT_MEMBER` | `FORBIDDEN` (thành viên thường xóa tên người khác) | ok × 2 vai: người tạo; máy đã tạo ra tên |
 | `claimMember` | ok với tên chưa có máy; `NAME_IN_USE_ELSEWHERE` với tên đã có máy khi chưa xác nhận | — | ok (đã xác nhận) |
 | `joinAsNewMember` | ok; `NAME_TAKEN` khi trùng | — | ok |
 | `releaseClaim` | `NOT_MEMBER` | — | ok |

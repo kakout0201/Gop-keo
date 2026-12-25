@@ -142,8 +142,9 @@ type TransferLine = {
 
 type PayoutAccountView = { memberId: string; bankBin: string; bankName: string;
                            accountNumber: string; accountName: string;
-                           recentWarning: null | { reason: "changed" | "new_device"; at: string } };
+                           recentWarning: null | { reason: "changed" | "new_device" | "name_reused"; at: string } };
                            // R12.2: "changed" nếu changed_at < 48h; else "new_device" nếu lưu từ máy claimed < 48h
+                           // else "name_reused" nếu tên từng bị xóa rồi có lại, tính 48h từ lần lưu TK hoặc lần dùng lại tên
                            // của chính mình: accountNumber trả về đầy đủ; S11 tự rút gọn "···2222"
 
 type ExpenseChangesBanner = {
@@ -258,6 +259,16 @@ z.object({ slug: Slug }) → { ok: true }
 z.object({ slug: Slug, displayName: MemberName }) → { ok: true }
 ```
 Lỗi: `NOT_MEMBER`, `FORBIDDEN` (không phải máy đã tạo tên, R12), `NAME_TAKEN` (trùng người khác), `VALIDATION`. Event `member_renamed` `{from, to}`; tên không đổi thì không ghi event.
+
+**`removeMember`** — US-37 (R1, R12, v1.5.1) · người tạo kèo, hoặc máy đã tạo ra tên đó → `app_remove_member`
+```ts
+z.object({ slug: Slug, memberId: Id }) → { ok: true }
+```
+Lỗi: `NOT_MEMBER`; `TRIP_NOT_FOUND` (tên không còn, hoặc của kèo khác); `FORBIDDEN` kèm câu riêng theo `reason` của hàm SQL: `CREATOR`,
+`NEW_DEVICE` (máy nhận tên người tạo chưa đủ 24 giờ), `IN_EXPENSE`, `PAYMENT`, `WROTE_EXPENSE`, `HAS_ACCOUNT`; không `reason` = không đủ quyền.
+Trong một giao dịch, sau khóa: gỡ phần chia ở khoản đã xóa mềm, `trip_events.actor_member_id` → null (giữ id trong `payload.actorId`), xóa thành viên (máy gắn, lượt chọn, mốc đã
+xem theo cascade; việc được giao → trống), dồn `join_order`, ghi event `member_removed` `{name, memberId}`.
+`TripView.removedMembers` = `{id, name}[]` lấy từ các event này, để lịch sử khoản chi vẫn ghi đúng tên.
 
 ### 3.3 Vote — `lib/actions/votes.ts`
 

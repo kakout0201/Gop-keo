@@ -75,6 +75,7 @@ thiết bị đó với một **thành viên** của kèo. Một thiết bị ch
 | US-34 | Là người thấy một lịch trình hay trên TikTok, Facebook, tôi dán link vào đầu tab Lịch trình cho cả nhóm xem. | S12 | Should |
 | US-35 | Là người đã nghĩ sẵn cả ngày, tôi ghi nhiều việc một lúc, mỗi dòng một việc, có giờ hay không cũng được. | S12 | Should |
 | US-36 | Là người tạo mà nhóm đã hẹn xong trên Zalo (hoặc đang ngồi ăn), tôi ghi luôn ngày đi, kèo mở sẵn Lịch trình, Chi tiêu, Trả tiền, không phải bày ra bình chọn. | S1, S2, S6 | Must |
+| US-37 | Là người tạo kèo, tôi xóa được tên bạn bè bấm nhầm hoặc người không đi nữa, để không bị đếm dư người và chia tiền sai. | S3, S6 | Should |
 
 ### D. Không làm ở v1
 Giữ toàn bộ "Không làm" của brief (không app cài đặt, không đăng ký/OTP, không giữ tiền hay đối soát
@@ -104,6 +105,12 @@ ngân hàng, không chat, không đặt phòng/bản đồ, không ngoại tệ/
 - "Sửa tên" cạnh "Không phải bạn?" (v1.3): sửa tên của chính mình, theo cùng luật tên và luật trùng tên ở trên; hoạt động ghi "Tuán đổi tên
   thành Tuấn". Phiếu, khoản chi, tài khoản gắn theo thành viên nên giữ nguyên. Chỉ hiện và chỉ
   làm được ở **máy đã tạo tên** (R12): nếu không, máy lạ nhận tên "Hùng" có thể đổi tên đó đi rồi lập "Hùng" giả để né 24 giờ.
+- **Xóa tên khỏi kèo (v1.5.1, US-37):** cho tên bấm nhầm hoặc người không đi nữa. Người tạo kèo xóa ở cuối S3 / S6 ("Xóa tên khỏi kèo", chọn
+  tên trong bảng); máy đã tạo ra tên tự xóa ở cuối bảng "Sửa tên". Hỏi lại trước khi xóa, vì ngày và chỗ ở người đó đã chọn mất luôn. Tên người
+  tạo kèo không ai xóa được. **Dính tiền thì không xóa:** đang là người trả hay được chia ở một khoản chi (báo "Cần bỏ Linh khỏi các khoản chi
+  trước khi xóa khỏi kèo"), đã có lần chuyển tiền (kể cả đã hoàn tác), đã ghi hoặc sửa khoản chi, hoặc đang có tài khoản nhận tiền. Khoản
+  chi đã xóa mà còn phần của người đó thì gỡ phần đó, lịch sử vẫn ghi đủ tên và số. Hoạt động ghi "Hùng xóa tên Linh khỏi kèo"; các dòng hoạt
+  động cũ của người đó vẫn còn, vẫn ghi đúng tên. Thứ tự vào kèo dồn lại nên xóa rồi thêm bao nhiêu lần vẫn đủ 20 chỗ.
 - Máy chưa chọn tên: đầu S3 và S6 có dòng "Bạn chưa chọn tên · Chọn tên của bạn", mở "Bạn là ai?" chỉ để gắn tên
   (không thêm hay bỏ phiếu). Chọn xong thấy ngay phiếu cũ và quyền của tên đó, không cần tải lại trang.
 - Màu avatar theo thứ tự vào kèo, 7 màu trong tokens; (Q10) từ người thứ 8 lặp lại từ đầu.
@@ -276,6 +283,10 @@ Vì ai cũng chọn được tên người khác (Q5), kẻ xấu có thể ch�
 3. **Công khai:** mỗi lần lưu/xóa tài khoản ghi hoạt động mà ai cũng thấy: "Hùng vừa lưu tài khoản nhận tiền
    (MB Bank)", "Hùng vừa xóa tài khoản nhận tiền". Không bao giờ có số TK trong hoạt động.
 4. Người tạo kèo **không** sửa hay xóa được tài khoản của người khác (R9), nên câu báo không nhắc tới người tạo.
+5. **Xóa tên (US-37) không được thành đường vòng:** xóa "Linh" rồi lập "Linh" giả là có ngay một tên không bị chờ. Nên máy mới nhận tên người
+   tạo phải đợi 24 giờ mới xóa được tên người khác, và tên đang có tài khoản nhận tiền thì chính người đó phải xóa tài khoản trước. Tên từng bị xóa rồi có lại (gõ lại, hoặc đổi tên khác thành
+   tên đó) thì thẻ S10 cảnh báo 48 giờ kể từ lần lưu tài khoản hoặc lần dùng lại tên: "Tên Linh từng bị xóa rồi thêm lại vào kèo, hãy hỏi lại
+   Linh trong Zalo trước khi chuyển."
 
 ### R9. Quyền (Q3)
 | Việc | Ai làm được |
@@ -287,6 +298,7 @@ Vì ai cũng chọn được tên người khác (Q5), kẻ xấu có thể ch�
 | Thêm / sửa / xóa ghi chú và link album ảnh (R17) | Người đã chọn tên |
 | Thêm / sửa / tích xong / xóa mục lịch trình (R18) | Người đã chọn tên |
 | Sửa tên | Chính người đó, ở máy đã tạo tên |
+| Xóa tên khỏi kèo (trừ tên người tạo) | Người tạo kèo (máy mới chưa đủ 24 giờ thì chưa được, R12), hoặc máy đã tạo ra tên đó |
 | Sửa / xóa khoản chi | Người ghi khoản đó, người trả khoản đó, hoặc người tạo kèo |
 | Nhập / xóa tài khoản nhận tiền | Chính người đó, trừ máy mới chưa đủ 24 giờ (R12) |
 | Xem số TK | Người đã chọn tên **[Q4]** |

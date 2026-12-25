@@ -17,6 +17,7 @@ export function ViewerName({
   name,
   hasPayoutAccount,
   isOriginDevice,
+  removableId,
   disabled = false,
   onReleased,
 }: {
@@ -24,6 +25,7 @@ export function ViewerName({
   name: string;
   hasPayoutAccount: boolean;
   isOriginDevice: boolean;
+  removableId: string | null; // id của tên này nếu tự xóa được; null = người tạo kèo
   disabled?: boolean; // phiếu đang lưu: đổi tên lúc này thì phiếu rơi sang tên khác
   onReleased: () => void;
 }) {
@@ -52,7 +54,14 @@ export function ViewerName({
         Bạn là <b className="text-text">{name}</b> ·{" "}
         {isOriginDevice ? (
           <>
-            <RenameButton slug={slug} name={name} disabled={pending || disabled} /> ·{" "}
+            <RenameButton
+              slug={slug}
+              name={name}
+              disabled={pending || disabled}
+              removableId={removableId}
+              onRemoved={onReleased}
+            />{" "}
+            ·{" "}
           </>
         ) : null}
         <button
@@ -92,7 +101,12 @@ export function ViewerLine({
   slug: string;
   members: (AvatarMember & { id: string })[];
   suggestedName?: string;
-  me: { name: string; hasPayoutAccount: boolean; isOriginDevice: boolean } | null;
+  me: {
+    name: string;
+    hasPayoutAccount: boolean;
+    isOriginDevice: boolean;
+    removableId: string | null;
+  } | null;
 }) {
   const router = useRouter();
   const [picking, setPicking] = useState(false);

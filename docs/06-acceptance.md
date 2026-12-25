@@ -404,6 +404,19 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   mở kèo thấy thẻ "Đã chốt" và đủ 4 tab, thêm khoản chi được ngay.
 - **AC-36.2** Chọn hai khoảng ngày hoặc hai chỗ ở → báo tại ô, không tạo kèo; gọi thẳng action → `VALIDATION`.
 
+### US-37 Xóa tên khỏi kèo [R1, R12, v1.5.1]
+- **AC-37.1** Người tạo ở cuối S3 hoặc S6 bấm "Xóa tên khỏi kèo", chạm "Bấm Nhầm" → hỏi "Xóa tên Bấm Nhầm khỏi kèo?" và nói rõ ngày, chỗ ở người đó đã
+  chọn cũng mất. Đồng ý → mất tên, số người giảm, hoạt động ghi "Hùng xóa tên Bấm Nhầm khỏi kèo". Bảng không có tên người tạo. Thành viên thường
+  không thấy nút này.
+- **AC-37.2** Tên đang được chia tiền → "Cần bỏ Linh khỏi các khoản chi trước khi xóa khỏi kèo." ngay trong hộp hỏi, không xóa gì. Đã có lần chuyển
+  tiền → "Linh đã có giao dịch chuyển tiền nên không xóa được."
+- **AC-37.3** Ở máy đã tạo ra tên, "Sửa tên" có dòng "Không đi nữa? Xóa tên này khỏi kèo" → xóa xong mở "Bạn là ai trong nhóm?". Người tạo kèo không có dòng này.
+- **AC-37.4** Bỏ Linh khỏi khoản chi rồi xóa tên → lịch sử khoản đó vẫn ghi "Linh", không thành "Ai đó".
+- **AC-37.5** Xóa tên "Linh", máy khác vào kèo bằng tên "Linh" và nhập tài khoản → người phải chuyển cho Linh thấy cảnh báo "Tên Linh từng bị xóa rồi thêm lại
+  vào kèo…" trên thẻ trong 48 giờ.
+- **AC-37.6** Đang mở form khoản chi mà một tên bị xóa khỏi kèo → tên đó tự rời phần chia, số tiền đang gõ còn nguyên, lưu được. Chạm đúp vào tên trong
+  bảng chỉ mở hộp hỏi, không xóa luôn.
+
 ## D. Chung (mọi màn)
 - **AC-G.1** Chấm đỏ không bao giờ hiện trên tab đang mở (E3).
 - **AC-G.2** Ở 360px không có cuộn ngang; số tiền và ₫ không bị tách dòng.

@@ -28,6 +28,8 @@ async function run(
   if (!result.ok) {
     if (result.reason === "ITEM_GONE")
       return fail("TRIP_NOT_FOUND", "Mục này vừa bị người khác xóa.");
+    if (result.code === "TRIP_NOT_FOUND")
+      return fail("TRIP_NOT_FOUND", "Người lo việc này vừa bị xóa khỏi kèo. Bấm lưu lần nữa nhé.");
     if (result.code === "STALE")
       return fail("STALE", "Người khác vừa sửa mục này. Bấm lần nữa nếu bạn vẫn muốn theo ý mình.");
     if (result.code === "LIMIT_REACHED")

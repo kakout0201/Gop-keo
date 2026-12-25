@@ -20,7 +20,8 @@ export default async function EditExpensePage({ params }: PageProps<"/k/[slug]/c
   if (!expense) notFound();
   const events = rows.map(toExpenseEvent).filter((e) => e !== null);
 
-  const nameOf = (memberId: string) => view.members.find((m) => m.id === memberId)?.name ?? "Ai đó";
+  const nameOf = (memberId: string) =>
+    [...view.members, ...view.removedMembers].find((m) => m.id === memberId)?.name ?? "Ai đó";
   const viewerId = view.viewer.memberId;
   const editable = expense.canEdit && viewerId !== null;
 

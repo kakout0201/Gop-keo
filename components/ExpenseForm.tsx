@@ -95,6 +95,14 @@ export function ExpenseForm({
     ),
   );
   const [showFixed, setShowFixed] = useState((initial?.fixedShares.length ?? 0) > 0);
+  // Tên vừa bị xóa khỏi kèo (US-37) trong lúc form còn mở: bỏ khỏi phần chia, số đang gõ giữ nguyên.
+  const [known, setKnown] = useState(members);
+  if (known !== members) {
+    setKnown(members);
+    const gone = known.filter((k) => !members.some((m) => m.id === k.id)).map((k) => k.id);
+    if (gone.length > 0) setChosen(new Set([...chosen].filter((id) => !gone.includes(id))));
+    if (gone.includes(payerId)) setPayerId(viewerId);
+  }
   // Bản khoản chi mà form đang dựa vào: số trong form khác base tức là người dùng đang sửa dở.
   const [base, setBase] = useState(initial);
   const [errors, setErrors] = useState<FieldErrors>({});

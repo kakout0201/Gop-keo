@@ -201,6 +201,10 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
       .eq("payload->>note", "true")
       .limit(1)
       .returns<EventRow[]>(),
+    // Tên đã xóa (US-37) và tên đã đổi: lịch sử vẫn ghi đúng tên, và nhận ra tên bị xóa rồi lập lại (R12). Đọc riêng hai
+    // loại để đổi tên qua lại nhiều lần không đẩy lần xóa ra ngoài.
+    events().eq("kind", "member_removed").limit(EVENT_LIMIT).returns<EventRow[]>(),
+    events().eq("kind", "member_renamed").limit(EVENT_LIMIT).returns<EventRow[]>(),
     byTrip<{ member_id: string; expense_events_seen_id: number }>(
       "member_reads",
       "member_id, expense_events_seen_id",
@@ -226,6 +230,8 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
     recentEvents,
     expenseEvents,
     notePins,
+    removals,
+    renames,
     reads,
     planItems,
   ] = results.map((r) => r.data ?? []);
@@ -254,6 +260,8 @@ export async function loadTripBundle(slug: string): Promise<TripBundle | null> {
       recentEvents as EventRow[],
       expenseEvents as EventRow[],
       notePins as EventRow[],
+      removals as EventRow[],
+      renames as EventRow[],
     ),
     reads: reads as { member_id: string; expense_events_seen_id: number }[],
     planItems: planItems as PlanItemRow[],

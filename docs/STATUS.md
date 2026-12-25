@@ -23,7 +23,11 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 - **PR 1** `fix/ux-polish-v151` (không đổi DB): đã chuyển một phần rồi có khoản mới thì S10, "Xem chi tiết" và S11 ghi rõ số đã chuyển và
   số còn thiếu; `/tao`, `/sua` viền đỏ và cuộn tới ô sai đầu tiên; bỏ lặp "đi Đi"; "Không phải bạn?" mở luôn bảng chọn tên; lịch trình nhận
   "7.30", gợi ý cho "7h5". Sửa thêm lỗi có từ trước: người nhận từng chuyển ngược lại thì "Xem chi tiết" lệch số với thẻ S10.
-- **PR 2** `feat/remove-accidental-member` (US-37, có migration, `db push` **trước** khi merge): xóa tên bấm nhầm hoặc người không đi nữa.
+- **PR 2** `feat/remove-accidental-member` (US-37), nối tiếp nhánh PR 1. Có migration `20261225022657_remove_member.sql`: chủ dự án phải `db push`
+  **trước** khi merge; code đang chạy vẫn đúng sau khi push. Xóa tên bấm nhầm hoặc người không đi nữa: người tạo kèo ở S3, S6, hoặc chính
+  máy đã tạo ra tên. Claude Code quyết định thêm: chặn cả khi lần chuyển đã hoàn tác, người đó từng ghi khoản chi, hoặc đang có tài khoản
+  nhận tiền; máy mới nhận tên người tạo đợi 24 giờ; tên bị xóa rồi có lại thì thẻ trả tiền cảnh báo 48 giờ (R12).
+- **Chưa kiểm chứng:** điện thoại thật trong Zalo cho cả hai PR.
 
 ### v1.5 — Cải tổ trang Tạo chuyến đi & UX từ đợt kiểm thử A–Z (2026-12-24)
 - **PR 1** `feat/create-trip-v15` (US-36, R2, R13): `/tao` hỏi tình huống trước (đã biết đi đâu / phân vân nhiều nơi), tạo kèo đã chốt

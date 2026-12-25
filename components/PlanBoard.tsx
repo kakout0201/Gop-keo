@@ -345,7 +345,7 @@ function PlanForm({
             title,
             note,
             url,
-            assigneeId,
+            assigneeId: members.some((m) => m.id === assigneeId) ? assigneeId : null, // tên vừa bị xóa khỏi kèo
           }),
         );
       }}

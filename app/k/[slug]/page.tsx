@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ActivityList } from "@/components/ActivityList";
 import { JustClosedNote } from "@/components/JustClosedNote";
 import { PickNameButton } from "@/components/PickNameButton";
+import { RemoveMemberButton } from "@/components/RemoveMember";
 import { PinnedSummary } from "@/components/PinnedSummary";
 import { ProgressCard } from "@/components/ProgressCard";
 import { ReopenVoting } from "@/components/ReopenVoting";
@@ -20,6 +21,8 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
   const { slug } = await params;
   const view = await getTripView(slug);
   if (!view) notFound();
+
+  const others = view.members.filter((m) => m.id !== view.creatorMemberId);
 
   if (view.trip.status === "voting") {
     return (
@@ -42,6 +45,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
             >
               Sửa kèo
             </Link>
+            <RemoveMemberButton slug={slug} members={others} />
           </div>
         ) : null}
         {/* Tab Chi tiêu chưa mở thì đây là chỗ duy nhất thấy "vừa mở kèo trên máy khác" (R12) và khoản đã xóa (R9). */}
@@ -91,6 +95,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
                   name: me.name,
                   hasPayoutAccount: me.hasPayoutAccount,
                   isOriginDevice: view.viewer.isOriginDevice,
+                  removableId: view.viewer.isCreator ? null : me.id,
                 }
               : null
           }
@@ -209,7 +214,10 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
         </Link>
       )}
       {view.viewer.isCreator ? (
-        <ReopenVoting slug={slug} multi={view.dateOptions.some((o) => o.destination)} />
+        <>
+          <ReopenVoting slug={slug} multi={view.dateOptions.some((o) => o.destination)} />
+          <RemoveMemberButton slug={slug} members={others} />
+        </>
       ) : null}
       {me ? (
         <Link

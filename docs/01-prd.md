@@ -334,7 +334,7 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
   thì bỏ qua `tu`, không báo gì, không lộ tên.
 - **Người được chọn có tên sẵn trong kèo mới (v1.5)**, nên chia tiền và phân việc được ngay. Chỉ chép **tên**: không máy nào được gắn vào tên
   (`created_by_device_id` null, không có `member_devices`), không chép số tài khoản. Bạn bè mở link rồi chạm tên mình; như mọi tên có sẵn, máy đó
-  đợi 24 giờ mới nhập được tài khoản nhận tiền (R12). Người có sẵn từ đầu không mang nhãn "mới"; khi có máy nhận tên lần đầu thì hoạt động ghi "đã vào kèo".
+  đợi 24 giờ mới nhập được tài khoản nhận tiền (R12). Người có sẵn từ đầu không mang nhãn "mới"; khi có máy nhận tên lần đầu thì hoạt động ghi "Linh vào kèo".
 - `/tao` không có `tu`: ô "Tên của bạn" điền sẵn tên gần nhất máy này đã dùng, kèm "Sửa nếu không phải bạn" (v1.5).
 - Bất kỳ kèo nào: máy chưa chọn tên ở kèo đó mà đã từng chọn tên ở kèo khác → ô "Tên của bạn" trong hộp "Bạn là ai?"
   điền sẵn tên gần nhất máy đó đã dùng (sửa được). Chỉ là gợi ý của chính máy đó.

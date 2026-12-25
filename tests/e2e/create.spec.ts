@@ -52,6 +52,71 @@ test("@slice36 T7 và CN liền nhau là hai lựa chọn; dải 6 ngày chỉ c
   await expect(main.getByRole("checkbox", { checked: true })).toHaveCount(2);
 });
 
+test("@slice36 AC-01.12, AC-02.9: bấm lưu ở cuối form mà thiếu ô phía trên → viền đỏ, tự cuộn tới; tên 'Đi …' không lặp chữ", async ({
+  browser,
+}) => {
+  const page = await (await newDevice(browser)).newPage();
+  const main = page.locator("main:visible");
+  const submit = main.getByRole("button", { name: "Tạo chuyến đi" });
+  const title = main.getByLabel("Tên chuyến đi");
+  const name = main.getByLabel("Tên của bạn");
+  const expectMarked = async (input: typeof title) => {
+    await expect(input).toBeFocused();
+    await expect(input).toBeInViewport();
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await expect(input).toHaveCSS("border-color", "rgb(180, 35, 24)");
+  };
+
+  await page.goto("/tao");
+  await submit.click();
+  await expectMarked(title);
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expectNoSeriousA11y(page, submit);
+  await title.fill("Đi Đà Lạt");
+  await expect(title).not.toHaveAttribute("aria-invalid");
+  await submit.click();
+  await expectMarked(name);
+  await name.fill("Hùng");
+  await submit.click();
+  await expect(main.getByText("Chọn ít nhất 1 ngày")).toBeInViewport();
+
+  // Thiếu tên mà link chỗ ở cũng sai: báo cả hai, cuộn tới ô trên cùng. Sửa xong ô nào thì hết báo ô đó.
+  await main.getByRole("button", { name: "+ Thêm chỗ ở" }).click();
+  await main.getByLabel("Tên chỗ ở 1").fill("Nhà nghỉ B");
+  await main.getByLabel("Link chỗ ở 1").fill("example.com/b");
+  await title.fill("");
+  await submit.click();
+  await expectMarked(title);
+  await expect(main.getByLabel("Link chỗ ở 1")).toHaveAttribute("aria-invalid", "true");
+  await main.getByLabel("Link chỗ ở 1").fill("https://example.com/b");
+  await expect(main.getByText("Link chỗ ở cần bắt đầu bằng https://")).toHaveCount(0);
+  await main.getByRole("button", { name: "Bỏ chỗ ở này" }).click();
+  await title.fill("Đi Đà Lạt");
+
+  // Kèo nhiều nơi: nơi có ô sai đang thu gọn thì tự mở, đúng ô sai viền đỏ.
+  await main.getByRole("radio", { name: "Đang phân vân nhiều nơi" }).check();
+  await main.getByRole("button", { name: "Tháng sau" }).click();
+  await main.getByRole("button", { name: /^Ngày 14\// }).click();
+  await main.getByRole("button", { name: /^\+ Thêm chỗ ở tại/ }).click();
+  await main.getByLabel("Tên chỗ ở 1").fill("Homestay A");
+  await main.getByLabel("Link chỗ ở 1").fill("example.com/a");
+  await main.getByRole("button", { name: "+ Thêm nơi khác" }).click();
+  await main.getByRole("button", { name: /^Ngày 16\// }).click();
+  await submit.click();
+  await expectMarked(main.getByLabel("Link chỗ ở 1"));
+  await expect(main.getByLabel("Tên chỗ ở 1")).not.toHaveAttribute("aria-invalid");
+  await main.getByLabel("Link chỗ ở 1").fill("https://example.com/a");
+  await submit.click();
+  await expectMarked(main.getByLabel("Nơi đi 2"));
+  await expect(main.getByText("Có nơi chưa ghi tên, bạn ghi giúp nhé")).toBeInViewport();
+
+  await main.getByRole("radio", { name: "Đã biết đi đâu" }).check();
+  await submit.click();
+  await page.waitForURL(/\/chia-se$/);
+  await expect(main.getByLabel("Tin mời (sửa được)")).toHaveValue(/^Hùng rủ đi Đà Lạt nè!/);
+  await expect(page).toHaveTitle("Hùng rủ đi Đà Lạt");
+});
+
 test("@slice36 đã chốt ngày đi rồi: tạo xong đủ 4 tab, tin mời không rủ chọn ngày", async ({
   browser,
 }) => {

@@ -42,6 +42,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
   const mine = withOverrides(myVotes(view, meId), overrides);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pendingVote, setPendingVote] = useState<Pending>(null);
+  useEffect(() => () => setSheetOpen(false), []); // Next giữ trang đã rời cùng state
   const [toast, setToast] = useState<string | null>(null);
   const [saving, startTransition] = useTransition();
 
@@ -191,6 +192,8 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
             onReleased={() => {
               setClaimedName(null);
               setOverrides(new Map());
+              setPendingVote(null);
+              setSheetOpen(true); // đổi tên trong một bước (AC-04.10)
             }}
           />
         ) : claimedName ? null : (
@@ -290,7 +293,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
         slug={slug}
         members={view.members}
         suggestedName={view.viewer.suggestedName}
-        purpose="vote"
+        purpose={pendingVote ? "vote" : "identity"}
         onDone={(name) => {
           setSheetOpen(false);
           setClaimedName(name);

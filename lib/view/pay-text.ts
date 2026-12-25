@@ -38,7 +38,7 @@ export function disputeText(name: string, line: TransferLine): string | null {
   return `${name} báo chưa nhận được khoản bạn đánh dấu lúc ${clockTime(line.lastDispute.markedAt)}. Kiểm tra lại trong app ngân hàng rồi hỏi ${name} trong Zalo.`;
 }
 
-// US-22 (AC-22.2, AC-22.3).
+// US-22 (AC-22.2, AC-22.3, AC-22.4).
 export function breakdownTexts(
   breakdown: MyBreakdown,
   myPayLines: readonly TransferLine[],
@@ -66,6 +66,15 @@ export function breakdownTexts(
   )} = ${result}`;
   const transferLines = myPayLines
     .filter((l) => l.kind === "pay")
-    .map((l) => `Chuyển cho ${nameOf(l.toId)} ${formatVnd(l.planVnd)}`);
+    .map((l) => {
+      const whole = `Chuyển cho ${nameOf(l.toId)} ${formatVnd(l.planVnd)}`;
+      // Người nhận từng chuyển ngược lại cho mình thì còn phải chuyển nhiều hơn phần chia.
+      if (l.remainingVnd > l.planVnd)
+        return `${whole} + ${nameOf(l.toId)} đã chuyển bạn ${formatVnd(l.remainingVnd - l.planVnd)} = còn ${formatVnd(l.remainingVnd)}`;
+      if (l.paidVnd === 0) return whole;
+      return l.remainingVnd === 0
+        ? `${whole} · đã chuyển đủ`
+        : `${whole} − đã chuyển ${formatVnd(l.paidVnd)} = còn ${formatVnd(l.remainingVnd)}`;
+    });
   return { items, paidLine, totalLine, transferLines };
 }

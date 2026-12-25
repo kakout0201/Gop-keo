@@ -2,11 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActivityList } from "@/components/ActivityList";
 import { JustClosedNote } from "@/components/JustClosedNote";
-import { PickNameButton, PickNameLine } from "@/components/PickNameButton";
+import { PickNameButton } from "@/components/PickNameButton";
 import { PinnedSummary } from "@/components/PinnedSummary";
 import { ProgressCard } from "@/components/ProgressCard";
 import { ReopenVoting } from "@/components/ReopenVoting";
-import { ViewerName } from "@/components/ViewerName";
+import { ViewerLine } from "@/components/ViewerName";
 import { ViewMyDebtButton } from "@/components/ViewMyDebtButton";
 import { VoteBoard } from "@/components/VoteBoard";
 import { formatVnd } from "@/lib/domain/money";
@@ -81,20 +81,20 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
         <p className="text-caption text-text-muted">
           {who} rủ · {view.members.length} người
         </p>
-        {me ? (
-          <ViewerName
-            slug={slug}
-            name={me.name}
-            hasPayoutAccount={me.hasPayoutAccount}
-            isOriginDevice={view.viewer.isOriginDevice}
-          />
-        ) : (
-          <PickNameLine
-            slug={slug}
-            members={view.members}
-            suggestedName={view.viewer.suggestedName}
-          />
-        )}
+        <ViewerLine
+          slug={slug}
+          members={view.members}
+          suggestedName={view.viewer.suggestedName}
+          me={
+            me
+              ? {
+                  name: me.name,
+                  hasPayoutAccount: me.hasPayoutAccount,
+                  isOriginDevice: view.viewer.isOriginDevice,
+                }
+              : null
+          }
+        />
       </header>
       <JustClosedNote slug={slug} justClosed={justClosed} />
       <PinnedSummary view={view} />

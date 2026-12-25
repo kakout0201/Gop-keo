@@ -24,7 +24,9 @@ export function BreakdownSheet({
     <>
       <p className="text-caption text-text-muted">
         {manyPayers
-          ? "Nhiều người đã trả tiền chung. App tính gộp để bạn chuyển ít lần nhất."
+          ? `Nhiều người đã trả tiền chung. App tính gộp để bạn chuyển ít lần nhất.${
+              partPaid ? " Số này đã trừ phần bạn đã chuyển." : ""
+            }`
           : partPaid
             ? "Đây là phần còn lại của bạn, đã trừ số bạn đã chuyển."
             : "Đây là phần của bạn ở tất cả các khoản, cộng lại."}{" "}

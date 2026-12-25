@@ -37,6 +37,12 @@ export function WhoAreYouSheet({
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  // Đóng khi đang ở câu "Bạn là X này à?" thì lần mở sau vẫn bắt đầu từ danh sách tên (Q5, R12).
+  const close = () => {
+    setConfirm(null);
+    setError(null);
+    onClose();
+  };
 
   const claim = (memberId: string, name: string, confirmOtherDevice = false) =>
     startTransition(async () => {
@@ -90,7 +96,7 @@ export function WhoAreYouSheet({
     });
 
   return (
-    <BottomSheet open={open} onClose={onClose} labelledBy="who-are-you-title">
+    <BottomSheet open={open} onClose={close} labelledBy="who-are-you-title">
       <h2 id="who-are-you-title" className="text-title font-extrabold">
         Bạn là ai trong nhóm?
       </h2>

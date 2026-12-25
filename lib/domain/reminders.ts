@@ -43,6 +43,9 @@ export function accountReminder(
   return `${toName} ơi, kèo ${tripTitle} mình cần chuyển cho bạn ${formatVnd(amountVnd)}. Bạn nhập tài khoản nhận tiền ở đây để mình quét mã QR nhé: ${link}`;
 }
 
+// Tên kèo đứng sau "rủ đi": "Đi Đà Lạt" → "Đà Lạt", để không thành "rủ đi Đi Đà Lạt" (AC-02.9).
+export const afterDi = (tripTitle: string) => tripTitle.replace(/^\s*đi\s+(?=\S)/iu, "");
+
 // Màn S2, S3 (không phải màn tiền): giọng bạn bè; mẫu "Lịch sự" không dùng "nè/nha".
 export type InviteStyle = "fun" | "polite" | "short";
 // Người mở link sẽ làm gì: chọn ngày, chọn nơi đi và ngày (US-33), hay chỉ vào xem vì đã chốt sẵn (US-36).
@@ -64,13 +67,13 @@ export function inviteText(
     if (style === "polite")
       return `${senderName} mời cả nhóm vào kèo ${tripTitle}. Mở link để xem ngày đi và lịch trình, không cần đăng ký: ${link}`;
     if (style === "short") return `Kèo ${tripTitle}, xem ngày đi và lịch trình tại đây: ${link}`;
-    return `${senderName} rủ đi ${tripTitle} nè! Chạm link xem ngày đi và lịch trình, không cần đăng ký: ${link}`;
+    return `${senderName} rủ đi ${afterDi(tripTitle)} nè! Chạm link xem ngày đi và lịch trình, không cần đăng ký: ${link}`;
   }
   const pick = INVITE_TO[kind];
   if (style === "polite")
     return `${senderName} mời cả nhóm ${pick} cho kèo ${tripTitle}. Mở link để chọn, không cần đăng ký: ${link}`;
   if (style === "short") return `Kèo ${tripTitle}, ${pick} bạn đi được tại đây: ${link}`;
-  return `${senderName} rủ đi ${tripTitle} nè! Chạm link ${pick} bạn đi được, không cần đăng ký: ${link}`;
+  return `${senderName} rủ đi ${afterDi(tripTitle)} nè! Chạm link ${pick} bạn đi được, không cần đăng ký: ${link}`;
 }
 
 export function voteReminder(

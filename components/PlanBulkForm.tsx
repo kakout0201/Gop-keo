@@ -120,9 +120,7 @@ export function PlanBulkForm({
                 <span className="min-w-0 flex-1">
                   {i.title}
                   {i.badTime ? (
-                    <span className="block text-caption font-bold text-danger">
-                      Giờ chưa đúng nên sẽ lưu không có giờ
-                    </span>
+                    <span className="block text-caption font-bold text-danger">{i.badTime}</span>
                   ) : null}
                 </span>
               </li>

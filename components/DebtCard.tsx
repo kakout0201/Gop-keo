@@ -18,7 +18,8 @@ export type DebtCardData = {
   toId: string;
   toName: string;
   kind: "pay" | "refund";
-  amountVnd: number;
+  amountVnd: number; // còn phải chuyển
+  paidVnd: number; // > 0: đã chuyển một phần trước đó (AC-14.6)
   index: number; // 1-based
   total: number;
   note: string; // nội dung chuyển khoản
@@ -62,6 +63,11 @@ export function DebtCard({
       ? `Mình đã hoàn ${formatVnd(data.amountVnd)} cho ${data.toName}`
       : `Mình đã chuyển ${formatVnd(data.amountVnd)} cho ${data.toName}`;
 
+  const paidBefore =
+    data.paidVnd > 0
+      ? `Đã ${data.kind === "refund" ? "hoàn" : "chuyển"} ${formatVnd(data.paidVnd)} trước đó · còn thiếu`
+      : null;
+
   const mark = () =>
     startTransition(async () => {
       setError(null);
@@ -91,6 +97,7 @@ export function DebtCard({
           <span className="font-extrabold">{title}</span>
           <span className="text-caption text-text-muted">
             lần {data.index}/{data.total}
+            {paidBefore ? <span className="block">{paidBefore}</span> : null}
           </span>
         </span>
         <span className="font-extrabold whitespace-nowrap tabular-nums">
@@ -114,11 +121,14 @@ export function DebtCard({
         </p>
       </header>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-money font-extrabold whitespace-nowrap tabular-nums">
-          {formatVnd(data.amountVnd)}
-        </p>
+        <div>
+          {paidBefore ? <p className="text-caption text-text-muted">{paidBefore}</p> : null}
+          <p className="text-money font-extrabold whitespace-nowrap tabular-nums">
+            {formatVnd(data.amountVnd)}
+          </p>
+        </div>
         <span className="rounded-full bg-primary-soft px-3 py-1 text-caption font-extrabold whitespace-nowrap text-primary-text">
-          Chưa chuyển
+          {paidBefore ? "Chưa chuyển đủ" : "Chưa chuyển"}
         </span>
       </div>
 

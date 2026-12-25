@@ -262,7 +262,6 @@ test.describe("@slice05 trả tiền", () => {
     await main.getByRole("link", { name: "Quay lại Trả tiền" }).click();
     await page.getByRole("link", { name: "Kèo", exact: true }).click();
     await main.getByRole("button", { name: "Không phải bạn?" }).click();
-    await main.getByRole("button", { name: "Chọn tên của bạn" }).click();
     await main.getByRole("dialog").getByLabel("Tên của bạn").fill("Mai");
     await main.getByRole("dialog").getByRole("button", { name: "Vào kèo" }).click();
     await expect(main.getByText(/Bạn là\s*Mai/)).toBeVisible();

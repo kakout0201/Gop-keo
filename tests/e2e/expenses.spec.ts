@@ -374,6 +374,14 @@ test.describe("@slice07 nhập số riêng", () => {
       page.getByText(/^Các phần đã nhập cộng lại 500\.000\s₫, nhiều hơn số tiền 400\.000\s₫\.$/),
     ).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/chi-tieu/them$`));
+    // Gõ 0 = không tính người này: chỉ luôn cách làm đúng.
+    await page.getByLabel("Phần của Tuấn").fill("0");
+    await page.getByRole("button", { name: "Lưu khoản chi" }).click();
+    await expect(
+      page.getByText(
+        "Phần của Tuấn: phải lớn hơn 0 (không tính người này thì chạm bỏ tên ở mục Chia cho ai?)",
+      ),
+    ).toBeVisible();
 
     await page.getByLabel("Phần của Tuấn").fill("200000");
     await page.getByRole("button", { name: "Lưu khoản chi" }).click();

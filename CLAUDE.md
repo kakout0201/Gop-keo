@@ -137,6 +137,9 @@ Nguồn đúng: docs/01-prd.md … docs/06-acceptance.md và docs/plans/slice-XX
   khoản của người trước.
 - (v1.5) Test chờ chữ có thể khớp sớm (`/^Bạn là /` khớp cả "Bạn là ai?"), hoặc tải lại trang trước khi server lưu: xanh khi chạy lẻ, đỏ khi
   chạy cả bộ. Chờ đúng kết quả đã lưu (`voteAndSave`), không chạy lại cho qua.
+- (v1.5.1) Máy còn dưới 1 GB RAM trống thì E2E đỏ vì hết giờ chờ: chạy `--workers=2`, và chạy lại riêng file đỏ trước khi sửa code.
+- (v1.5.1) Bảng mở bằng state ở trang mà dữ liệu có thể đổi từ trang khác (đã chọn tên ở tab khác): điều kiện mở phải kèm dữ liệu
+  (`open={picking && !me}`), hoặc đóng trong cleanup.
 
 ## Cộng tác với Antigravity
 - File bàn giao chung: `docs/HANDOFF.md` (đọc khi bắt đầu phiên làm việc sửa lỗi/nâng cấp cùng Antigravity).

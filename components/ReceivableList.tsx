@@ -84,16 +84,23 @@ export function ReceivableList({
           }
         : {
             title: "Hoàn tác?",
-            body: `${confirm?.row.member.name ?? ""} sẽ quay lại "Chưa trả bạn".`,
+            body:
+              confirm && confirm.row.remainingVnd > 0
+                ? `Bỏ lần đã nhận ${formatVnd(confirm.row.last!.amountVnd)} từ ${confirm.row.member.name}.`
+                : `${confirm?.row.member.name ?? ""} sẽ quay lại "Chưa trả bạn".`,
             label: "Hoàn tác",
           };
 
   // Lần chuyển gần nhất của dòng (kể cả dòng mới trả một phần): "Hoàn tác" lần tôi tự ghi "Đã nhận",
-  // "Chưa nhận được" cho lần người trả tự đánh dấu (US-19, US-21).
-  const lastActions = (r: ReceivableRow) =>
-    r.last?.method === "received" && r.last.byMe ? (
+  // "Chưa nhận được" cho lần người trả tự đánh dấu (US-19, US-21). Còn thiếu thì ghi số của lần trước, không thì tưởng
+  // nút nói về khoản còn thiếu (AC-21.5).
+  const lastActions = (r: ReceivableRow) => {
+    const before = r.last && r.remainingVnd > 0 ? ` ${formatVnd(r.last.amountVnd)} lần trước` : "";
+    return r.last?.method === "received" && r.last.byMe ? (
       <div className="flex items-center justify-between gap-3">
-        <span className="text-caption text-text-muted">{myName} đánh dấu đã nhận</span>
+        <span className="text-caption text-text-muted">
+          {myName} đánh dấu đã nhận{before}
+        </span>
         <button
           type="button"
           onClick={() => setConfirm({ type: "undo", row: r })}
@@ -108,9 +115,10 @@ export function ReceivableList({
         onClick={() => setConfirm({ type: "dispute", row: r })}
         className="min-h-11 self-start font-extrabold text-danger underline"
       >
-        Chưa nhận được
+        Chưa nhận được{before}
       </button>
     ) : null;
+  };
 
   return (
     <>

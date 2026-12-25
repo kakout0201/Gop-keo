@@ -4,11 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { releaseClaim } from "@/lib/actions/members";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import type { AvatarMember } from "@/components/MemberAvatar";
+import { PickNameLine } from "@/components/PickNameButton";
 import { RenameButton } from "@/components/RenameButton";
 import { Toast } from "@/components/Toast";
+import { WhoAreYouSheet } from "@/components/WhoAreYouSheet";
 
 // Dòng "Bạn là X · Sửa tên · Không phải bạn?" ở S3 và S6 (AC-04.10). Đã nhập tài khoản nhận tiền ở máy không phải máy gốc của tên
-// thì báo trước thời gian chờ 24 giờ của R12 (AC-23.7); còn lại đổi luôn.
+// thì báo trước thời gian chờ 24 giờ của R12 (AC-23.7); còn lại đổi luôn. Bỏ tên xong, nơi dùng mở bảng chọn tên (onReleased).
 export function ViewerName({
   slug,
   name,
@@ -22,7 +25,7 @@ export function ViewerName({
   hasPayoutAccount: boolean;
   isOriginDevice: boolean;
   disabled?: boolean; // phiếu đang lưu: đổi tên lúc này thì phiếu rơi sang tên khác
-  onReleased?: () => void;
+  onReleased: () => void;
 }) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);
@@ -38,7 +41,7 @@ export function ViewerName({
         return;
       }
       setAsking(false); // đóng hộp ngay, không đợi refresh xong mới unmount (mạng chậm)
-      onReleased?.();
+      onReleased();
       router.refresh();
     });
   };
@@ -75,6 +78,43 @@ export function ViewerName({
         }}
       />
       <Toast message={asking ? null : error} onDone={() => setError(null)} />
+    </>
+  );
+}
+
+// Dòng tên ở S6. Giữ bảng chọn tên ở đây vì bỏ tên xong thì ViewerName bị thay bằng PickNameLine.
+export function ViewerLine({
+  slug,
+  members,
+  suggestedName,
+  me,
+}: {
+  slug: string;
+  members: (AvatarMember & { id: string })[];
+  suggestedName?: string;
+  me: { name: string; hasPayoutAccount: boolean; isOriginDevice: boolean } | null;
+}) {
+  const router = useRouter();
+  const [picking, setPicking] = useState(false);
+  return (
+    <>
+      {me ? (
+        <ViewerName slug={slug} {...me} onReleased={() => setPicking(true)} />
+      ) : (
+        <PickNameLine slug={slug} members={members} suggestedName={suggestedName} />
+      )}
+      <WhoAreYouSheet
+        open={picking && !me} // có tên rồi (chọn ở trang khác) thì không che trang nữa
+        onClose={() => setPicking(false)}
+        slug={slug}
+        members={members}
+        purpose="identity"
+        suggestedName={suggestedName}
+        onDone={() => {
+          setPicking(false);
+          router.refresh();
+        }}
+      />
     </>
   );
 }

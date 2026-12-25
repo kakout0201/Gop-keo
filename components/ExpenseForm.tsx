@@ -44,7 +44,11 @@ function parseAmount(text: string): { value: number | null; error?: string } {
 // Ô số riêng (R3a): như ô số tiền nhưng chỉ cần > 0.
 function parseFixed(text: string): { value: number | null; error?: string } {
   const p = parseAmount(text);
-  if (p.value === 0) return { value: null, error: "Số tiền phải lớn hơn 0" };
+  if (p.value === 0)
+    return {
+      value: null,
+      error: "Phải lớn hơn 0 (không tính người này thì chạm bỏ tên ở mục Chia cho ai?)",
+    };
   return p.value !== null && p.value >= 1 && p.value <= MAX_VND ? { value: p.value } : p;
 }
 
@@ -123,7 +127,7 @@ export function ExpenseForm({
       : null;
   const preview = computed && !("error" in computed) ? computed : null;
   const splitError = fixedError
-    ? `Phần của ${fixedError.m.name}: ${fixedError.error!.toLowerCase()}`
+    ? `Phần của ${fixedError.m.name}: ${fixedError.error![0].toLowerCase()}${fixedError.error!.slice(1)}`
     : computed && "error" in computed
       ? computed.error
       : null;

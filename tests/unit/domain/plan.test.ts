@@ -133,6 +133,12 @@ describe("parsePlanLines (US-35)", () => {
     ["7h30-9 Tham quan", "07:30", "7h30-9 Tham quan"],
     ["7h → 9h ăn", "07:00", "7h → 9h ăn"],
     ["7h~9h ăn", "07:00", "7h~9h ăn"],
+    ["7.30 Cà phê", "07:30", "Cà phê"],
+    ["7.30 Củ Chi", "07:30", "Củ Chi"],
+    ["2.30 chiều Đồng Nai", "14:30", "Đồng Nai"],
+    ["7.10 Ăn sáng", "07:10", "Ăn sáng"],
+    ["2.15 chiều đi chợ", "14:15", "đi chợ"],
+    ["7.30 - 9.00 Tham quan", "07:30", "7.30 - 9.00 Tham quan"],
     // Có giờ kết thúc: giữ cả dòng để không mất chữ.
     ["7h - 9h Tham quan", "07:00", "7h - 9h Tham quan"],
     ["14:00-15:30 Nghỉ", "14:00", "14:00-15:30 Nghỉ"],
@@ -153,15 +159,34 @@ describe("parsePlanLines (US-35)", () => {
     "🏖️ Tắm biển",
     "7h",
     "500.000 tiền cọc",
+    "7.300 tiền xe",
+    "1.5tr đặt cọc",
+    "2.50 triệu cọc",
+    "1.50 kg thịt",
+    "10.50% giảm giá",
+    "24.12 Noel",
+    "20.10 Tặng hoa mẹ",
+    "15.10 - 17.10 Đà Lạt",
+    "2.50 tỉ cọc",
+    "1.50 ký thịt",
+    "12.50$ vé",
+    "7.99 Ăn",
+    "15.10.2026 họp",
+    "7.5 Ăn",
+    "7.30 PM ăn tối",
   ])("không chắc là giờ đầu dòng thì để nguyên: %s", (line) =>
     expect(one(line)).toEqual([null, line]),
   );
 
   it("rõ ràng là giờ mà số sai thì đánh dấu để báo; chữ thường thì không", () => {
     const bad = (line: string) => parsePlanLines(line, true)[0].badTime;
-    for (const line of ["25h Ăn khuya", "7h99 Ăn sáng", "7:75 Ăn", "7h5 Ăn"])
-      expect(bad(line)).toBe(true);
-    for (const line of ["7h Ăn", "10g cà phê", "8h kém 15 xuất phát", "Ăn lúc 25h"])
+    for (const line of ["25h Ăn khuya", "7h99 Ăn sáng", "7:75 Ăn", "25h5 Ăn"])
+      expect(bad(line)).toBe("Giờ chưa đúng nên sẽ lưu không có giờ");
+    expect(bad("7h5 Ăn")).toBe("Giờ chưa rõ (gõ 7h05 hoặc 7h50), nên sẽ lưu không có giờ");
+    expect(bad("7:5 Ăn")).toBe("Giờ chưa rõ (gõ 7:05 hoặc 7:50), nên sẽ lưu không có giờ");
+    expect(bad("7h0 Ăn")).toBe("Giờ chưa rõ (gõ 7h00), nên sẽ lưu không có giờ");
+    expect(bad("7h8 Ăn")).toBe("Giờ chưa rõ (gõ 7h08), nên sẽ lưu không có giờ"); // 7h80 không có thật
+    for (const line of ["7h Ăn", "10g cà phê", "8h kém 15 xuất phát", "Ăn lúc 25h", "24.12 Noel"])
       expect(bad(line)).toBeUndefined();
     expect(parsePlanLines("25h Gọi xe", false)[0].badTime).toBeUndefined();
   });

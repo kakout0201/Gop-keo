@@ -167,8 +167,8 @@ describe("breakdownTexts (AC-22.2, AC-22.3)", () => {
         netTransferredVnd: 0,
       },
       [
-        line({ fromId: "t", toId: "h", planVnd: 190_000 }),
-        line({ fromId: "t", toId: "l", planVnd: 80_000 }),
+        line({ fromId: "t", toId: "h", planVnd: 190_000, remainingVnd: 190_000 }),
+        line({ fromId: "t", toId: "l", planVnd: 80_000, remainingVnd: 80_000 }),
         line({ fromId: "t", toId: "k", kind: "refund", planVnd: 5_000 }),
       ],
       nameOf,
@@ -181,6 +181,41 @@ describe("breakdownTexts (AC-22.2, AC-22.3)", () => {
       vnd("Chuyển cho Hùng 190.000 ₫"),
       vnd("Chuyển cho Linh 80.000 ₫"),
     ]);
+  });
+
+  it("đã chuyển một phần rồi có khoản mới: ghi rõ phép trừ; chuyển đủ thì nói đã đủ (AC-22.4)", () => {
+    const t = breakdownTexts(
+      {
+        items: [],
+        totalShareVnd: 400_000,
+        totalPaidVnd: 0,
+        balanceVnd: -400_000,
+        netTransferredVnd: 350_000,
+      },
+      [
+        line({ planVnd: 320_000, paidVnd: 270_000, remainingVnd: 50_000 }),
+        line({ toId: "l", planVnd: 80_000, paidVnd: 80_000, remainingVnd: 0 }),
+      ],
+      nameOf,
+    );
+    expect(t.transferLines).toEqual([
+      vnd("Chuyển cho Hùng 320.000 ₫ − đã chuyển 270.000 ₫ = còn 50.000 ₫"),
+      vnd("Chuyển cho Linh 80.000 ₫ · đã chuyển đủ"),
+    ]);
+    // Hùng từng chuyển ngược cho Khoa 100.000 ₫: thẻ S10 đòi 400.000 ₫ thì bảng cũng phải ra đúng số đó.
+    expect(
+      breakdownTexts(
+        {
+          items: [],
+          totalShareVnd: 0,
+          totalPaidVnd: 0,
+          netTransferredVnd: 0,
+          balanceVnd: -300_000,
+        },
+        [line({ planVnd: 300_000, paidVnd: 0, remainingVnd: 400_000 })],
+        nameOf,
+      ).transferLines,
+    ).toEqual([vnd("Chuyển cho Hùng 300.000 ₫ + Hùng đã chuyển bạn 100.000 ₫ = còn 400.000 ₫")]);
   });
 
   it("được nhận / không cần trả", () => {

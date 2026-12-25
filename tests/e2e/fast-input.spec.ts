@@ -170,6 +170,13 @@ test.describe("@fast thao tác 1 giây", () => {
     await expect(page.getByRole("radio", { name: "Vui vẻ" })).toBeChecked();
     await expect(restore).toHaveCount(0);
 
+    // AC-02.6: gõ tiếp thì hết "Lấy lại tin đã sửa", chữ vừa gõ không bị ghi đè.
+    await page.getByRole("radio", { name: "Lịch sự" }).click();
+    await expect(restore).toBeVisible();
+    await text.pressSequentially("!");
+    await expect(restore).toHaveCount(0);
+    await page.getByRole("radio", { name: "Vui vẻ" }).click();
+
     // AC-02.8: xóa trắng rồi chạm lại đúng mẫu đang chọn thì câu mẫu trở lại; 3 mẫu nằm trên một hàng.
     await text.fill("");
     await page.getByRole("radio", { name: "Vui vẻ" }).click();

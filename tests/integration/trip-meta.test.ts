@@ -62,6 +62,10 @@ it("tripMeta chỉ có tên kèo, người rủ, trạng thái; không tiền, k
   expect(texts(drawn.root)).toEqual(["Góp Kèo", "Hùng rủ đi", "Đà Lạt …", "Đang chọn ngày đi"]);
   expect(JSON.stringify(open)).not.toMatch(/876|₫|Tiền phòng/);
 
+  await sql`update trips set title = 'Đi Đà Lạt' where id = ${tripId}`; // AC-02.9: không lặp "rủ đi / Đi"
+  await OgImage({ params: Promise.resolve({ slug }) });
+  expect(texts(drawn.root).slice(1, 3)).toEqual(["Hùng rủ đi", "Đà Lạt"]);
+
   await closeInDb(sql, crew.trip);
   expect((await tripMeta(slug))!.status).toMatch(/^Đã chốt (T\d|CN)[^ ]* [\d–/]+$/);
   await sql`update date_options set destination = 'Đà Lạt 870k 🌲' where trip_id = ${tripId} and id = ${crew.trip.dateOptionIds[0]}`;

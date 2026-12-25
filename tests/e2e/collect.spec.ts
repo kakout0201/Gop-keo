@@ -84,6 +84,67 @@ async function setup(browser: Browser) {
 }
 
 test.describe("@slice06 người được nợ", () => {
+  test("AC-14.6, AC-21.5, AC-22.4: đã chuyển rồi có khoản mới → ghi rõ số đã chuyển và số còn thiếu", async ({
+    browser,
+  }) => {
+    test.setTimeout(240_000);
+    const { hung, tuan, khoa, slug } = await setup(browser);
+    await khoa.page.goto(`/k/${slug}/tra-tien`);
+    await debtCard(khoa.page)
+      .getByRole("button", { name: /Mình đã chuyển/ })
+      .click();
+    await expect(khoa.page.getByText(/Đã ghi nhận bạn chuyển cho\s*Hùng/)).toBeVisible();
+    // Khoản mới do Tuấn trả: nhiều người ứng tiền, Khoa thiếu thêm 50.000 ₫.
+    await tuan.page.goto(`/k/${slug}/chi-tieu/them`);
+    await tuan.page.getByLabel("Số tiền").fill("150000");
+    await tuan.page.getByLabel("Cho việc gì").fill("Taxi");
+    await tuan.page.getByRole("button", { name: "Lưu khoản chi" }).click();
+    await tuan.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
+
+    await khoa.page.goto(`/k/${slug}/tra-tien`);
+    const card = debtCard(khoa.page);
+    await expect(card.getByText("Đã chuyển 870.000 ₫ trước đó · còn thiếu")).toBeVisible();
+    await expect(card.getByText("Chưa chuyển đủ")).toBeVisible();
+    await expect(card.getByRole("button", { name: /Mình đã chuyển 50\.000\s₫/ })).toBeVisible();
+    await expect(
+      khoa.page.getByText(/chuyển ít lần nhất\. Số này đã trừ phần bạn đã chuyển\./),
+    ).toBeVisible();
+    await khoa.page.getByRole("button", { name: "Xem chi tiết" }).click();
+    const why = khoa.page.getByRole("dialog", { name: "Vì sao bạn chuyển số này?" });
+    await expect(
+      why.getByText("Chuyển cho Hùng 920.000 ₫ − đã chuyển 870.000 ₫ = còn 50.000 ₫"),
+    ).toBeVisible();
+    await expectNoSeriousA11y(khoa.page, why);
+
+    await hung.page.goto(`/k/${slug}/tra-tien`);
+    const dispute = unpaid(hung.page).getByRole("button", {
+      name: /^Chưa nhận được 870\.000\s₫ lần trước$/,
+    });
+    await expect(dispute).toBeVisible();
+    for (const { page } of [khoa, hung])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        page.viewportSize()!.width,
+      );
+    await dispute.click();
+    await expect(
+      hung.page.getByText("Bạn chưa thấy 870.000 ₫ từ Khoa trong tài khoản?"),
+    ).toBeVisible();
+    await hung.page.getByRole("button", { name: "Thôi" }).click();
+
+    // Lần do Hùng tự ghi "Đã nhận" cũng nói rõ số tiền.
+    const row = unpaid(hung.page).getByRole("listitem").filter({ hasText: "Khoa" });
+    await row.getByRole("button", { name: "Đã nhận" }).click();
+    await hung.page.getByRole("dialog").getByRole("button", { name: "Đã nhận" }).click();
+    await expect(paidList(hung.page).getByText("Khoa")).toBeVisible();
+    await tuan.page.goto(`/k/${slug}/chi-tieu/them`);
+    await tuan.page.getByLabel("Số tiền").fill("30000");
+    await tuan.page.getByLabel("Cho việc gì").fill("Nước");
+    await tuan.page.getByRole("button", { name: "Lưu khoản chi" }).click();
+    await tuan.page.waitForURL(new RegExp(`/k/${slug}/chi-tieu$`));
+    await hung.page.reload();
+    await expect(row.getByText(/^Hùng đánh dấu đã nhận 50\.000\s₫ lần trước$/)).toBeVisible();
+  });
+
   test("E2E 10 + 7: Khoa đánh dấu → Hùng 'Chưa nhận được' → Khoa thấy lý do; chấm đỏ không ở tab đang mở", async ({
     browser,
   }) => {

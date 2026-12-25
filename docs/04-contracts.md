@@ -278,7 +278,7 @@ z.object({ slug: Slug, kind: z.enum(["date", "place"]), optionId: Id, on: z.bool
 → { votedCount: number; memberCount: number }
 ```
 Lặp lại cùng giá trị là không lỗi (idempotent). Lỗi: `NOT_MEMBER` (client mở sheet "Bạn là ai?",
-chọn tên xong gọi lại `setVote`), `TRIP_CLOSED`.
+chọn tên xong gọi lại `setVote`), `TRIP_CLOSED`, `TRIP_NOT_FOUND` (kèo còn mà lựa chọn vừa bị bỏ: "Lựa chọn này vừa được đổi. Đã tải lại bảng mới.").
 
 ### 3.4 Chi tiêu — `lib/actions/expenses.ts`
 
@@ -313,12 +313,14 @@ ExpenseInput.extend({ expenseId: Id, expectedVersion: z.number().int().min(1) })
 Lỗi: `FORBIDDEN`, `STALE` (version khác → `details.current` là khoản chi hiện tại, có `fixedShares` từ v1.1), `VALIDATION`
 như `createExpense`. Thay toàn bộ
 `expense_shares`, `version + 1`. Event `expense_updated` (payload.before/after: title, amount, payer, category, shares).
+Khoản không còn → `TRIP_NOT_FOUND`, câu "Khoản chi này vừa được xóa.", `details.expenseGone = true` để form về danh sách; cùng mã nhưng do
+một người trong phần chia không còn trong kèo thì có câu riêng và không có `details`.
 
 **`deleteExpense`** — US-11 · như trên
 ```ts
 z.object({ slug: Slug, expenseId: Id, expectedVersion: z.number().int().min(1) }) → { ok: true }
 ```
-Xóa mềm. Event `expense_deleted`.
+Xóa mềm. Event `expense_deleted`. Khoản không còn → như `updateExpense`.
 
 **`markChangesSeen`** — nút "Đã hiểu" (P11) · thành viên
 ```ts

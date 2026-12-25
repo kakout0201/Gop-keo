@@ -63,6 +63,45 @@ async function moneyVersion(tripId: string): Promise<number> {
   return row.v;
 }
 
+describe("Khoản chi vừa bị người khác xóa (AC-11.11)", () => {
+  it("sửa hoặc xóa tiếp → TRIP_NOT_FOUND kèm đúng câu, không nói 'không tìm thấy kèo'", async () => {
+    const c = await crew(["Hùng", "Khoa"]);
+    actAs(c, "Hùng");
+    const input = {
+      slug: c.trip.slug,
+      title: "Bia",
+      amountVnd: 100_000,
+      payerId: c.id["Hùng"],
+      splitMemberIds: idsOf(c, ["Hùng", "Khoa"]),
+      fixedShares: [],
+      category: null,
+    };
+    const made = await createExpense(input);
+    if (!made.ok) throw new Error(made.error.code);
+    const target = { slug: c.trip.slug, expenseId: made.data.expenseId, expectedVersion: 1 };
+    // Người trong phần chia vừa bị xóa tên: khoản chi vẫn còn, không được báo là đã xóa.
+    const badMember = await updateExpense({
+      ...input,
+      ...target,
+      splitMemberIds: ["00000000-0000-4000-8000-000000000000"],
+    });
+    expect(badMember).toMatchObject({
+      error: { message: expect.stringContaining("Có tên không còn trong kèo") },
+    });
+    expect(code(await deleteExpense(target))).toBe("ok");
+    const gone = {
+      ok: false,
+      error: {
+        code: "TRIP_NOT_FOUND",
+        message: "Khoản chi này vừa được xóa.",
+        details: { expenseGone: true },
+      },
+    };
+    expect(await updateExpense({ ...input, ...target })).toEqual(gone);
+    expect(await deleteExpense(target)).toEqual(gone);
+  });
+});
+
 type Snap = {
   title: string;
   amountVnd: number;

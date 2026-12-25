@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AmountSuggestions } from "@/components/AmountSuggestions";
 import { groupDigits, parseVndText } from "@/lib/domain/money";
+import { MAX_PLACES } from "@/lib/domain/trip-options";
 
 export type PlaceDraft = { id?: string; name: string; price: string; url: string };
 const MAX_PRICE = 1_000_000_000;
@@ -54,6 +55,13 @@ export function PlaceFields({
   const [open, setOpen] = useState(false);
   const edit = (i: number, change: Partial<PlaceDraft>) =>
     onChange(places.map((p, j) => (j === i ? { ...p, ...change } : p)));
+
+  if (max <= 0 && places.length === 0)
+    return (
+      <p className="px-4 py-2 text-caption text-text-muted">
+        Đã đủ tối đa {MAX_PLACES} chỗ ở cho cả kèo
+      </p>
+    );
 
   if (!open && !error)
     return (

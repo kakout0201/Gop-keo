@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { savePayoutAccount } from "@/lib/actions/accounts";
-import { markChangesSeen, updateExpense } from "@/lib/actions/expenses";
+import { deleteExpense, markChangesSeen, updateExpense } from "@/lib/actions/expenses";
 import { markSent, voidPayment } from "@/lib/actions/payments";
 import { getTripView } from "@/lib/view/get-trip-view";
 import { connectLocalDb, type Sql } from "./helpers/db";
 import {
   actAs,
+  addExpense,
   BIA_5,
   BIA_6,
   crewByAction,
@@ -296,6 +297,37 @@ describe("getTripView — số TK (I-12, AC-12.3)", () => {
 });
 
 describe("Hoàn lại sau khi sửa (I-15, AC-18)", () => {
+  it("I-66 xóa hết khoản chi: người phải hoàn vẫn có phần giải thích; hoàn xong chỉ còn một dòng ở cả hai máy", async () => {
+    const crew = await crewByAction(sql, ["Hùng", "Khoa"]);
+    created.push(crew.trip.tripId);
+    const { slug } = crew.trip;
+    const expenseId = await addExpense(crew, {
+      by: "Hùng",
+      title: "Homestay",
+      amountVnd: 600_000,
+      payer: "Hùng",
+      split: ["Hùng", "Khoa"],
+    });
+    actAs(crew, "Khoa");
+    const paid = { slug, toMemberId: crew.id["Hùng"], kind: "pay", expectedAmountVnd: 300_000 };
+    expect(code(await markSent(paid))).toBe("ok");
+    actAs(crew, "Hùng");
+    expect(code(await deleteExpense({ slug, expenseId, expectedVersion: 1 }))).toBe("ok");
+    const owing = (await viewAs(crew, "Hùng"))!;
+    expect(owing.expenses).toEqual([]);
+    expect(owing.me!.toPay).toMatchObject([{ kind: "refund", remainingVnd: 300_000 }]);
+    expect(owing.me!.breakdown).toMatchObject({ items: [], balanceVnd: 0 });
+    const back = { slug, toMemberId: crew.id["Khoa"], kind: "refund", expectedAmountVnd: 300_000 };
+    expect(code(await markSent(back))).toBe("ok");
+    for (const name of ["Hùng", "Khoa"]) {
+      const view = await viewAs(crew, name);
+      expect(view.transfers).toMatchObject([
+        { kind: "refund", fromId: crew.id["Hùng"], toId: crew.id["Khoa"], remainingVnd: 0 },
+      ]);
+      expect(view.progress).toMatchObject({ doneLines: 1, totalLines: 1, totalVnd: 300_000 });
+    }
+  });
+
   it("Mai đã chuyển 850.000 → Bia chia 5 → Mai được hoàn 100.000, Hùng có dòng hoàn lại", async () => {
     const { crew, ids } = await vungTau(BIA_6);
     const mai = await viewAs(crew, "Mai");

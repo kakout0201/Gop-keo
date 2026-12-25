@@ -66,6 +66,17 @@ describe("tin soạn sẵn (PRD R11)", () => {
         /^Tính rủ đi Điện Biên nè!/,
       );
       expect(inviteText("fun", "Tính", "Đi", "L", kind)).toMatch(/^Tính rủ đi Đi nè!/);
+      // Emoji đứng đầu tên kèo: vẫn bỏ chữ "Đi", giữ emoji.
+      for (const [title, shown] of [
+        ["🌲 Đi Đà Lạt", "🌲 Đà Lạt"],
+        ["🏖️đi Vũng Tàu", "🏖️Vũng Tàu"],
+        ["👨‍👩‍👧 Đi Huế", "👨‍👩‍👧 Huế"],
+        ["Điền kinh Đà Lạt", "Điền kinh Đà Lạt"],
+        ["🌲 Điền kinh", "🌲 Điền kinh"],
+        ["2 Đi 1 Về", "2 Đi 1 Về"],
+        ["Hè đi biển", "Hè đi biển"],
+      ])
+        expect(inviteText("fun", "Tính", title, "L", kind)).toContain(`rủ đi ${shown} nè!`);
     }
     expect(inviteText("short", "Tính", "Đi Đà Lạt", "L", "dates")).toMatch(/^Kèo Đi Đà Lạt,/);
     const has = { dates: "chọn ngày", places: "chọn nơi đi và ngày", closed: "xem ngày đi" };

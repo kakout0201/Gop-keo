@@ -33,7 +33,9 @@ export function applyPayments(view: TripView, bundle: TripBundle, ctx: ViewConte
   const mine = accountOf.get(me);
   view.me.payoutAccount = mine ? toView(mine, bundle, ctx.now) : null;
   view.me.breakdown =
-    money.expenses.length > 0 ? explainMyShare(me, money.expenses, money.payments) : null;
+    money.expenses.length > 0 || toPay.length > 0
+      ? explainMyShare(me, money.expenses, money.payments)
+      : null;
   view.me.canEditPayoutAccount = ctx.viewerLink
     ? canEditPayoutAccount(
         { claimedVia: ctx.viewerLink.claimed_via, claimedAt: ctx.viewerLink.created_at },

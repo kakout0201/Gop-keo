@@ -44,7 +44,8 @@ export function accountReminder(
 }
 
 // Tên kèo đứng sau "rủ đi": "Đi Đà Lạt" → "Đà Lạt", để không thành "rủ đi Đi Đà Lạt" (AC-02.9).
-export const afterDi = (tripTitle: string) => tripTitle.replace(/^\s*đi\s+(?=\S)/iu, "");
+export const afterDi = (tripTitle: string) =>
+  tripTitle.replace(/^([^\p{L}\p{N}]*)đi\s+(?=\S)/iu, "$1").trimStart();
 
 // Màn S2, S3 (không phải màn tiền): giọng bạn bè; mẫu "Lịch sự" không dùng "nè/nha".
 export type InviteStyle = "fun" | "polite" | "short";

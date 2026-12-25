@@ -45,7 +45,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   nguyên văn cùng mẫu cũ, kể cả khi đã chạm thử thêm mẫu khác. [v1.5.1] Gõ tiếp vào ô tin thì câu này mất, để không ghi đè chữ vừa gõ.
 - **AC-02.8 [v1.5]** Given đã sửa hoặc xóa trắng tin mời, When chạm lại đúng mẫu đang chọn, Then câu mẫu trở lại (tin đã sửa vẫn lấy lại
   được như AC-02.6). Ở 360px, 3 mẫu nằm trên một hàng.
-- **AC-02.9 [v1.5.1]** Given kèo tên "Đi Đà Lạt" (viết hoa hay thường), Then tin mời "Vui vẻ" ghi "Hùng rủ đi Đà Lạt nè!", tiêu đề trang ghi
+- **AC-02.9 [v1.5.1]** Given kèo tên "Đi Đà Lạt" (viết hoa hay thường, có emoji đứng đầu thì giữ emoji), Then tin mời "Vui vẻ" ghi "Hùng rủ đi Đà Lạt nè!", tiêu đề trang ghi
   "Hùng rủ đi Đà Lạt", ảnh xem trước link cũng không lặp chữ "đi".
 - **AC-02.7** Toast ở mọi màn hiện ngay dưới phần tiêu đề, không che `<h1>` (kể cả tên kèo nhiều dòng) và không chặn chạm. Báo
   "Chốt kèo rồi!" nằm trong trang, trên thẻ ghim, không che ngày vừa chốt.
@@ -88,6 +88,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   trạng thái cuối một lần sau 250 ms, hiện "Đang lưu…" cạnh dòng tên và không có toast (toast chỉ khi lỗi hoặc AC-04.2);
   sang trang khác trong app, ẩn app hay khóa máy khi chưa hết 250 ms vẫn lưu. Đang lưu thì chưa bấm được "Không phải bạn?".
   Mất mạng giữa nhiều lần chạm thì ô quay về đúng trạng thái trên server.
+- **AC-04.13 [v1.5.1]** Given lựa chọn vừa bị bỏ ở "Sửa kèo", When chạm nó ở máy khác, Then báo "Lựa chọn này vừa được đổi. Đã tải lại bảng mới."
 
 ### US-05 Ai chưa vote
 - **AC-05.1** Given 6/7 đã vote, Then người tạo thấy "Bạn rủ · 6/7 đã chọn · còn Khoa".
@@ -174,6 +175,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   khi Khoa ở tab khác; Linh (người ghi) không thấy banner này; người không bị tính không thấy.
 - **AC-11.8** Given banner chỉ có khoản mới thêm, Then không có khối "Thay đổi với người khác"; có cả khoản sửa thì khối
   này chỉ tính phần của khoản sửa/xóa. Khoản mới thêm rồi bị sửa/xóa trước khi tôi bấm "Đã hiểu" cũng không tính.
+- **AC-11.11 [v1.5.1]** Given Hùng đang mở form sửa khoản mà Khoa vừa xóa, When Hùng lưu hoặc xóa, Then về danh sách với câu "Khoản chi này
+  vừa được xóa."; mở link khoản đã xóa cũng về danh sách. Không bao giờ hiện "Không tìm thấy kèo này".
 - **AC-11.10** Given trước đó tôi không nợ ai, Then khối "Thay đổi với bạn" chỉ ghi "Bạn cần trả 150.000 ₫", không có ô "0 ₫".
 - **AC-11.6** When xóa một khoản (xác nhận), Then khoản biến mất khỏi danh sách và số dư, vẫn còn trong
   hoạt động "Hùng đã xóa khoản …".
@@ -265,6 +268,9 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   nhập TK, nếu chưa thì "Mai chưa nhập tài khoản"). Khớp prototype P11 đã sửa.
 - **AC-18.2** Given Mai chưa nhập TK và được hoàn, Then tab Trả tiền của Mai có thẻ mời nhập tài khoản và chấm đỏ.
 - **AC-18.3** When Hùng bấm "Mình đã hoàn 100.000 ₫ cho Mai", Then dòng hoàn lại xong, tiến độ tính cả dòng này.
+- **AC-18.4 [v1.5.1]** Given Khoa đã chuyển 300.000 ₫ cho Hùng rồi mọi khoản chi bị xóa, Then S6 của Hùng ghi "Bạn cần hoàn lại 300.000 ₫" và nút
+  "Hoàn lại 300.000 ₫ cho Khoa", S6 của Khoa ghi "Bạn được nhận lại 300.000 ₫ · chờ Hùng hoàn lại", S8 hai máy có dòng "Bạn … cần trả /
+  được nhận lại". Hùng hoàn xong thì chỉ có một dòng đã xong, không có dòng hoàn ngược lại.
 
 ### US-19 Đánh dấu đã nhận [Q13]
 - **AC-19.1** Given Khoa chưa trả, When Hùng bấm "Đã nhận" ở dòng Khoa và xác nhận, Then Khoa chuyển sang
@@ -296,6 +302,8 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
   "Chuyển cho Linh 80.000 ₫".
 - **AC-22.4 [v1.5.1]** Given như AC-14.6, Then "Xem chi tiết" ghi "Chuyển cho Hùng 320.000 ₫ − đã chuyển 270.000 ₫ = còn 50.000 ₫", và câu dưới thẻ
   nói rõ đã trừ phần đã chuyển, kể cả khi nhiều người đã trả tiền chung.
+- **AC-22.5 [v1.5.1]** Given thẻ đầu là "Hoàn lại cho Mai", Then "Xem chi tiết" ghi "Mai đã chuyển bạn 850.000 ₫ − phần Mai phải trả bạn 750.000 ₫
+  = bạn hoàn lại Mai 100.000 ₫"; đã xóa hết khoản chi thì nói rõ không ai phải trả phần nào nữa.
 
 ### US-23 Chống chiếm tài khoản nhận tiền
 - **AC-23.1** Given máy B chọn tên "Hùng" (đã có máy A) và xác nhận "Đây là bạn trên máy mới?", When máy B mở S9,
@@ -365,6 +373,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-30.5** Bấm "Lưu" dồn dập chỉ thêm một mục.
 - **AC-30.7** Mất mạng lúc lưu → báo "Mất kết nối…", chữ đang gõ còn nguyên; trang không tự tải lại khi đang mất mạng (mọi màn).
 - **AC-30.8** Đang lưu thì chạm ra ngoài, Esc hay "Thôi" không đóng form.
+- **AC-30.9 [v1.5.1]** Given mục đang mở vừa bị người khác xóa, When bấm "Lưu", Then form còn câu "Mục này vừa bị người khác xóa." và nút "Đóng".
 - **AC-30.6** Xóa phải bấm hai lần; hoạt động ghi "Hùng xóa "Xe đón ở Quận 1" khỏi lịch trình". Chưa chọn tên thì chỉ xem.
 
 ### US-31 Sửa tên [R1, v1.3]
@@ -384,6 +393,7 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-33.5 [v1.5]** Đà Lạt có "KS Ngàn Sao", Vũng Tàu có "KS Bãi Sau": S5 chọn Đà Lạt thì chỉ thấy KS Ngàn Sao và "Chưa chọn chỗ ở"; gọi thẳng action chốt Đà Lạt với
   KS Bãi Sau → `VALIDATION`, DB không đổi. Đổi tên Đà Lạt ở "Sửa kèo" thì KS Ngàn Sao đi theo, lượt chọn còn nguyên.
 - **AC-33.6 [v1.5]** Để trống "Tên chung của kèo" → tên kèo là "Vũng Tàu hay Đà Lạt".
+- **AC-33.7 [v1.5.1]** Các nơi trước đã dùng đủ 10 chỗ ở → nơi chưa có chỗ ở ghi "Đã đủ tối đa 10 chỗ ở cho cả kèo", không có nút thêm.
 - **AC-33.4** S5 chọn sẵn nơi nhiều người chọn nhất và chỗ ở nhiều người chọn nhất của nơi đó (chưa ai chọn chỗ ở thì "Chưa chọn chỗ ở"). Chốt xong: thẻ ghim, thẻ xem trước link, "Kèo của bạn", ảnh
   tổng kết có tên nơi đi; ở thẻ xem trước và ảnh "Kỷ niệm", số tiền gõ trong tên nơi bị che.
 

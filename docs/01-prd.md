@@ -204,7 +204,8 @@ cũng vậy theo số được nhận.
    số đã chuyển, số A còn nợ và số B còn được nhận.
 3. Phần còn lại đi theo kế hoạch gốc (trừ phần đã giữ ở bước 2), rồi phần dư cuối cùng chia theo cách ở bước 1.
 4. Mỗi cặp: **còn phải chuyển = kế hoạch − đã chuyển**. Nếu âm thì người nhận phải **hoàn lại** phần
-   chênh cho người đã chuyển (US-18, **[Q6]**).
+   chênh cho người đã chuyển (US-18, **[Q6]**). Mỗi cặp chỉ có một chiều hoàn lại: chuyển rồi hoàn đủ mà không còn kế hoạch thì
+   tính theo chiều chuyển xảy ra trước.
 
 Hệ quả: khi không ai sửa chi tiêu, đánh dấu đã trả không làm thay đổi các dòng khác.
 Với dữ liệu mẫu (Homestay 2.800.000 Hùng trả chia 7; Hải sản 2.450.000 Linh trả chia 7; Bia 600.000

@@ -92,6 +92,9 @@ async function loadExpense(tripId: string, expenseId: string) {
 }
 
 const MEMBER_GONE = "Có tên không còn trong kèo. Kiểm tra lại phần chia rồi bấm lưu lần nữa.";
+// expenseGone: form sửa biết để về danh sách, khác với trường hợp mất tên trong phần chia.
+const expenseGone = () =>
+  fail("TRIP_NOT_FOUND", "Khoản chi này vừa được xóa.", { expenseGone: true });
 
 // Phần chia theo thứ tự vào kèo; null nếu có id không thuộc kèo (→ TRIP_NOT_FOUND, không tiết lộ kèo khác);
 // { error } nếu số riêng không khớp số tiền (R3a).
@@ -171,7 +174,7 @@ export async function updateExpense(
     const ctx = await loadTripContext(data.slug);
     if (!ctx) return fail("TRIP_NOT_FOUND");
     const expense = await loadExpense(ctx.trip.id, data.expenseId);
-    if (!expense) return fail("TRIP_NOT_FOUND");
+    if (!expense) return expenseGone();
     const shares = sharesFor(await loadMembers(ctx.trip.id), data);
     if (!shares) return fail("TRIP_NOT_FOUND", MEMBER_GONE);
     if (!ctx.deviceId || !ctx.memberId) return fail("NOT_MEMBER");
@@ -192,6 +195,11 @@ export async function updateExpense(
       p_shares: shares,
       p_category: data.category,
     });
+    // Hàm SQL trả cùng một mã khi khoản chi vừa bị xóa và khi một người trong phần chia vừa bị xóa tên.
+    if (!result.ok && result.code === "TRIP_NOT_FOUND")
+      return (await loadExpense(ctx.trip.id, data.expenseId))
+        ? fail("TRIP_NOT_FOUND", MEMBER_GONE)
+        : expenseGone();
     if (!result.ok) return rpcFail(result);
     revalidatePath(`/k/${data.slug}`, "layout");
     return ok({ expenseId: result.expense_id, version: result.version });
@@ -204,7 +212,7 @@ export async function deleteExpense(input: unknown): Promise<ActionResult<{ ok: 
     const ctx = await loadTripContext(data.slug);
     if (!ctx) return fail("TRIP_NOT_FOUND");
     const expense = await loadExpense(ctx.trip.id, data.expenseId);
-    if (!expense) return fail("TRIP_NOT_FOUND");
+    if (!expense) return expenseGone();
     if (!ctx.deviceId || !ctx.memberId) return fail("NOT_MEMBER");
     if (!can("editExpense", { ...permissionCtx(ctx), expense })) {
       return fail("FORBIDDEN", FORBIDDEN_MESSAGE);
@@ -216,6 +224,7 @@ export async function deleteExpense(input: unknown): Promise<ActionResult<{ ok: 
       p_expense_id: data.expenseId,
       p_expected_version: data.expectedVersion,
     });
+    if (!result.ok && result.code === "TRIP_NOT_FOUND") return expenseGone();
     if (!result.ok) return rpcFail(result);
     revalidatePath(`/k/${data.slug}`, "layout");
     return ok({ ok: true as const });

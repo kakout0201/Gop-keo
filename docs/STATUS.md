@@ -27,6 +27,8 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
   **trước** khi merge; code đang chạy vẫn đúng sau khi push. Xóa tên bấm nhầm hoặc người không đi nữa: người tạo kèo ở S3, S6, hoặc chính
   máy đã tạo ra tên. Claude Code quyết định thêm: chặn cả khi lần chuyển đã hoàn tác, người đó từng ghi khoản chi, hoặc đang có tài khoản
   nhận tiền; máy mới nhận tên người tạo đợi 24 giờ; tên bị xóa rồi có lại thì thẻ trả tiền cảnh báo 48 giờ (R12).
+- Antigravity kiểm đạt 16/16 (HANDOFF #35) và tìm thêm 7 góc khuất, sửa hết trong PR 2, không đổi DB (HANDOFF #36): dòng hoàn lại ảo khi
+  chuyển rồi hoàn đủ, xóa hết khoản chi mà còn tiền phải hoàn, giải thích thẻ "Hoàn lại", thứ đang mở vừa bị người khác xóa, chỗ ở thứ 11.
 - **Chưa kiểm chứng:** điện thoại thật trong Zalo cho cả hai PR.
 
 ### v1.5 — Cải tổ trang Tạo chuyến đi & UX từ đợt kiểm thử A–Z (2026-12-24)

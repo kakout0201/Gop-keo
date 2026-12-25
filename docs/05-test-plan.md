@@ -61,9 +61,11 @@ Lệnh `npm run check` = lint + typecheck + unit (+ integration nếu có DB). P
 | U-T6 | trả xong rồi hoàn tác (payment voided) | như chưa trả |
 | U-T7 | thứ tự hòa | số nợ bằng nhau → người vào kèo trước được xếp trước (Nam trước Khoa) |
 | U-T8 | người đã chuyển rồi trở thành người được nợ sau khi sửa | dòng hoàn lại toàn bộ số đã chuyển; người đó có dòng nhận như bình thường |
+| U-T9 | A chuyển B, xóa hết khoản chi, B hoàn đủ (kể cả hai lần cùng thời điểm) | đúng một dòng hoàn lại đã xong, theo chiều chuyển xảy ra trước; tiến độ 1/1 |
 | P-T1 | property (ngẫu nhiên 2–20 người, 1–30 khoản, lần chuyển ngẫu nhiên) | với mỗi người: Σ(nhận) − Σ(chuyển) theo các dòng = số dư − đã chuyển ròng |
 | P-T2 | property: lần chuyển đều ≤ dòng kế hoạch gốc | L = P0 (không dòng chưa trả nào đổi) |
 | P-T3 | property | không có dòng `remainingVnd` âm; không có cặp trùng; tất định (gọi 2 lần ra cùng kết quả, xáo thứ tự đầu vào không đổi kết quả) |
+| P-T4 | property: 3 người chuyển qua chuyển lại, nhiều lần trùng giờ | không cặp nào có hai dòng hoàn lại ngược chiều |
 
 ### 2.4 Khác
 - `progress` (R7): dữ liệu mẫu sau Nam và Mai/Thảo trả → "2/6 lần chuyển · 1.620.000 / 3.510.000 ₫".
@@ -148,6 +150,7 @@ Mỗi test tạo kèo riêng (slug ngẫu nhiên), không phụ thuộc thứ t�
 | I-63 | **IDOR, R12:** kèo khác qua action và gọi thẳng RPC, tên người tạo, máy mới nhận tên người tạo → bị chặn, DB hai kèo không đổi |
 | I-64 | **Đủ 20 người:** xóa rồi thêm nhiều lần vẫn vào được, người thứ 21 bị chặn; xóa cùng lúc với ghi khoản chi → chỉ một bên thành công |
 | I-65 | **Xóa tên, R12:** xóa rồi lập lại cùng tên (gõ thẳng hoặc đổi tên) → thẻ trả tiền cảnh báo `name_reused`; hoạt động cũ của người đó vẫn ghi đúng tên |
+| I-66 | **Xóa hết khoản chi khi còn tiền phải hoàn:** `me.toPay` có dòng hoàn lại, `me.breakdown` khác null; hoàn xong cả hai máy thấy đúng một dòng, 1/1 |
 | I-50 | **Sửa tên, R12:** máy lạ nhận tên người khác → sửa tên `FORBIDDEN`, DB không đổi, không lập được tên giả |
 | I-51 | **Giai đoạn (R2, v1.4):** chưa chốt → `createExpense` `NOT_CLOSED`, DB không đổi, máy lạ vẫn `NOT_MEMBER`; đã chốt → ok; mở lại mà đã có khoản → ok |
 | I-29 | **Quyền hàm SQL:** liệt kê mọi hàm schema `public` (`pg_proc`), gọi `rpc` bằng anon key → tất cả bị từ chối; `has_function_privilege('anon'/'authenticated', f, 'execute')` = false; `service_role` = true |

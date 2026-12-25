@@ -265,7 +265,12 @@ describe("I-11 IDOR — id của kèo khác", () => {
       optionId: b.dateOptionIds[0],
       on: true,
     });
-    expect(vote.ok ? "ok" : vote.error.code).toBe("TRIP_NOT_FOUND");
+    expect(vote).toMatchObject({
+      error: {
+        code: "TRIP_NOT_FOUND",
+        message: "Lựa chọn này vừa được đổi. Đã tải lại bảng mới.", // kèo vẫn còn, chỉ lựa chọn bị bỏ
+      },
+    });
     expect([await fingerprint(sql, a.tripId), await fingerprint(sql, b.tripId)]).toEqual(before);
   });
 });

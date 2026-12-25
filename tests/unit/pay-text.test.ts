@@ -157,7 +157,7 @@ describe("breakdownTexts (AC-22.2, AC-22.3)", () => {
     expect(t.items[2]).toBe(vnd("Bia 600.000 ₫ · Tuấn trả · không tính bạn"));
   });
 
-  it("Tuấn: đã trả Bia, chuyển cho 2 người; dòng hoàn lại không vào danh sách", () => {
+  it("Tuấn: đã trả Bia, chuyển cho 2 người và hoàn lại một người", () => {
     const t = breakdownTexts(
       {
         items: items(120_000, 600_000),
@@ -169,7 +169,7 @@ describe("breakdownTexts (AC-22.2, AC-22.3)", () => {
       [
         line({ fromId: "t", toId: "h", planVnd: 190_000, remainingVnd: 190_000 }),
         line({ fromId: "t", toId: "l", planVnd: 80_000, remainingVnd: 80_000 }),
-        line({ fromId: "t", toId: "k", kind: "refund", planVnd: 5_000 }),
+        line({ fromId: "t", toId: "k", kind: "refund", planVnd: 5_000, remainingVnd: 5_000 }),
       ],
       nameOf,
     );
@@ -180,7 +180,43 @@ describe("breakdownTexts (AC-22.2, AC-22.3)", () => {
     expect(t.transferLines).toEqual([
       vnd("Chuyển cho Hùng 190.000 ₫"),
       vnd("Chuyển cho Linh 80.000 ₫"),
+      vnd("Khoa đã chuyển bạn 5.000 ₫ − phần Khoa phải trả bạn 0 ₫ = bạn hoàn lại Khoa 5.000 ₫"),
     ]);
+  });
+
+  it("dòng hoàn lại: người kia đã chuyển − phần họ phải trả = số bạn hoàn (AC-22.5)", () => {
+    const refund = (over: Partial<TransferLine>) =>
+      line({
+        fromId: "h",
+        toId: "k",
+        kind: "refund",
+        planVnd: 100_000,
+        remainingVnd: 100_000,
+        ...over,
+      });
+    const texts = (l: TransferLine, incoming: TransferLine[], items_ = items(0, 0)) =>
+      breakdownTexts(
+        { items: items_, totalShareVnd: 0, totalPaidVnd: 0, balanceVnd: 0, netTransferredVnd: 0 },
+        [l],
+        nameOf,
+        incoming,
+      );
+    const owed = line({ planVnd: 750_000, paidVnd: 750_000, remainingVnd: 0 }); // Khoa phải trả Hùng
+    const whole =
+      "Khoa đã chuyển bạn 850.000 ₫ − phần Khoa phải trả bạn 750.000 ₫ = bạn hoàn lại Khoa 100.000 ₫";
+    expect(texts(refund({}), [owed]).transferLines).toEqual([vnd(whole)]);
+    expect(texts(refund({ paidVnd: 40_000, remainingVnd: 60_000 }), [owed]).transferLines).toEqual([
+      vnd(`${whole} · đã hoàn 40.000 ₫, còn 60.000 ₫`),
+    ]);
+    expect(texts(refund({ paidVnd: 100_000, remainingVnd: 0 }), [owed]).transferLines).toEqual([
+      vnd(`${whole} · đã hoàn đủ`),
+    ]);
+    // Không được vừa nói "không cần trả ai" vừa bảo hoàn lại.
+    expect(texts(refund({}), [owed]).totalLine).toContain("phần chi tiêu của bạn đã đủ");
+    // Xóa hết khoản chi: không còn gì để cộng, nói thẳng lý do.
+    expect(texts(refund({ planVnd: 300_000, remainingVnd: 300_000 }), [], []).totalLine).toBe(
+      "Các khoản chi đã xóa hết nên không ai phải trả phần nào nữa.",
+    );
   });
 
   it("đã chuyển một phần rồi có khoản mới: ghi rõ phép trừ; chuyển đủ thì nói đã đủ (AC-22.4)", () => {
@@ -219,7 +255,7 @@ describe("breakdownTexts (AC-22.2, AC-22.3)", () => {
   });
 
   it("được nhận / không cần trả", () => {
-    const base = { items: [], totalShareVnd: 0, totalPaidVnd: 0, netTransferredVnd: 0 };
+    const base = { items: items(0, 0), totalShareVnd: 0, totalPaidVnd: 0, netTransferredVnd: 0 };
     expect(breakdownTexts({ ...base, balanceVnd: 5_000 }, [], nameOf).totalLine).toContain(
       "bạn được nhận",
     );

@@ -28,6 +28,8 @@ export async function setVote(
       p_option_id: data.optionId,
       p_on: data.on,
     });
+    if (!result.ok && result.code === "TRIP_NOT_FOUND")
+      return fail("TRIP_NOT_FOUND", "Lựa chọn này vừa được đổi. Đã tải lại bảng mới."); // kèo còn, lựa chọn bị bỏ ở /sua
     if (!result.ok) return fail(result.code);
     revalidatePath(`/k/${data.slug}`, "layout");
     return ok({ votedCount: result.voted_count, memberCount: result.member_count });

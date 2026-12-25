@@ -1,5 +1,8 @@
 import { execSync } from "node:child_process";
 
+// Mã trang /quan-ly của bản E2E chạy ở máy, không dùng ở đâu khác.
+export const E2E_ADMIN_KEY = "e2e-chi-dung-o-may-".padEnd(43, "x");
+
 // Đọc URL và khóa của Supabase LOCAL (khóa demo mặc định của CLI, không phải bí mật của project cloud).
 // Không bao giờ in giá trị ra log.
 export type LocalSupabase = {

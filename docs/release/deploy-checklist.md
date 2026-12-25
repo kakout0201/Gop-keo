@@ -29,6 +29,7 @@ Hiện tại https://gopkeo.vercel.app chạy với **Supabase dev**. Bước 19
   | `SUPABASE_URL` | Project URL của Supabase prod |
   | `SUPABASE_SERVICE_ROLE_KEY` | khóa service_role của prod (đánh dấu Sensitive) |
   | `IP_HASH_SECRET` | chuỗi ngẫu nhiên mới ≥ 32 ký tự (khác dev) |
+  | `ADMIN_KEY` | (tùy chọn) mã mở trang `/quan-ly`, chuỗi ngẫu nhiên ≥ 32 ký tự, chỉ đặt cho Production, đánh dấu Sensitive |
   | `APP_URL` | `https://<domain-production>` (có `https://`, không có `/` cuối) |
   Giữ biến của **Preview** trỏ về Supabase dev.
 - [ ] (Tùy chọn) Domain riêng: Settings → Domains → thêm domain, trỏ DNS theo hướng dẫn của Vercel. Đổi `APP_URL` theo.

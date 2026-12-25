@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
-import { readLocalSupabase } from "./tests/local-supabase";
+import { E2E_ADMIN_KEY, readLocalSupabase } from "./tests/local-supabase";
 
 // BASE_URL có giá trị (vd link Vercel) → test chạy vào đó. Không có → tự build + start app ở máy, trỏ Supabase local.
 const remoteBaseUrl = process.env.BASE_URL;
@@ -28,6 +28,7 @@ function localServerEnv(): Record<string, string> | undefined {
     SUPABASE_URL: sb.apiUrl,
     SUPABASE_SERVICE_ROLE_KEY: sb.serviceRoleKey,
     IP_HASH_SECRET: randomBytes(32).toString("base64url"),
+    ADMIN_KEY: E2E_ADMIN_KEY,
     APP_URL: `http://127.0.0.1:${localPort}`,
   };
 }

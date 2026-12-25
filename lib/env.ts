@@ -27,3 +27,9 @@ export function getEnv(): Env {
   cached ??= parseEnv(process.env);
   return cached;
 }
+
+// Mã mở trang /quan-ly (US-38), không bắt buộc: thiếu hoặc quá ngắn thì trang đó không tồn tại, app vẫn chạy.
+export function adminKey(): string | null {
+  const key = process.env.ADMIN_KEY?.trim() ?? "";
+  return key.length >= 32 ? key : null;
+}

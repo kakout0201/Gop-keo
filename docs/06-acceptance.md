@@ -427,6 +427,12 @@ Mã AC-xx.y ứng với US-xx trong [01-prd.md](01-prd.md). Màn hình theo [des
 - **AC-37.6** Đang mở form khoản chi mà một tên bị xóa khỏi kèo → tên đó tự rời phần chia, số tiền đang gõ còn nguyên, lưu được. Chạm đúp vào tên trong
   bảng chỉ mở hộp hỏi, không xóa luôn.
 
+### US-38 Trang quản lý [R20, v1.6]
+- **AC-38.1** Máy chưa nhập mã mở `/quan-ly` → chỉ thấy ô "Mã quản trị". Nhập sai → "Không tìm thấy kèo này". Chưa đặt `ADMIN_KEY` → luôn là trang đó.
+- **AC-38.2** Nhập đúng → "Quản lý Góp Kèo" với tổng quan, kèo mới theo tuần, danh sách kèo; tải lại không phải nhập nữa (30 ngày).
+- **AC-38.3** Chạm một kèo → thấy từng người và số máy ("chưa mở bằng tên này" khi chưa máy nào dùng). Không có số tiền, số tài khoản, link kèo.
+- **AC-38.4** Kèo tên "Test …" ghi "kèo thử" và không làm tăng các số ở tổng quan.
+
 ## D. Chung (mọi màn)
 - **AC-G.1** Chấm đỏ không bao giờ hiện trên tab đang mở (E3).
 - **AC-G.2** Ở 360px không có cuộn ngang; số tiền và ₫ không bị tách dòng.

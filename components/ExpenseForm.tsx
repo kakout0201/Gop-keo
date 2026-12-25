@@ -95,6 +95,14 @@ export function ExpenseForm({
     ),
   );
   const [showFixed, setShowFixed] = useState((initial?.fixedShares.length ?? 0) > 0);
+  // Tên vừa bị xóa khỏi kèo (US-37) trong lúc form còn mở: bỏ khỏi phần chia, số đang gõ giữ nguyên.
+  const [known, setKnown] = useState(members);
+  if (known !== members) {
+    setKnown(members);
+    const gone = known.filter((k) => !members.some((m) => m.id === k.id)).map((k) => k.id);
+    if (gone.length > 0) setChosen(new Set([...chosen].filter((id) => !gone.includes(id))));
+    if (gone.includes(payerId)) setPayerId(viewerId);
+  }
   // Bản khoản chi mà form đang dựa vào: số trong form khác base tức là người dùng đang sửa dở.
   const [base, setBase] = useState(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -183,6 +191,14 @@ export function ExpenseForm({
     loadCurrent(initial);
   }
 
+  // Người khác vừa xóa khoản đang sửa: về danh sách, ở lại thì không còn gì để lưu.
+  const leaveIfGone = (error: { message: string; details?: Record<string, unknown> }) => {
+    if (!error.details?.expenseGone) return false;
+    setFlashToast(error.message);
+    router.replace(toS8);
+    return true;
+  };
+
   const save = () => {
     if (busy.current) return;
     const next: FieldErrors = {};
@@ -222,6 +238,7 @@ export function ExpenseForm({
         busy.current = false;
       }
       if (!result.ok) {
+        if (leaveIfGone(result.error)) return;
         if (result.error.code === "STALE") loadCurrent(result.error.details?.current);
         const fields = result.error.details?.fieldErrors as Record<string, string[]> | undefined;
         if (fields) {
@@ -261,6 +278,7 @@ export function ExpenseForm({
       }
       setConfirmDelete(false);
       if (!result.ok) {
+        if (leaveIfGone(result.error)) return;
         if (result.error.code === "STALE") loadCurrent(result.error.details?.current);
         setBanner(result.error.message);
         router.refresh();
@@ -269,7 +287,7 @@ export function ExpenseForm({
       setFlashToast(
         `Đã xóa khoản ${title.trim() || initial.title}. App đã tính lại phần mỗi người.`,
       );
-      router.push(toS8);
+      router.replace(toS8); // trang khoản đã xóa tự chuyển về S8: không để lại trong lịch sử Back
     });
   };
 

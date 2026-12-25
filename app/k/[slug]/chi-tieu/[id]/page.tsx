@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ExpenseForm } from "@/components/ExpenseForm";
 import { ExpenseHistory } from "@/components/ExpenseHistory";
 import { PushHeader } from "@/components/PushHeader";
@@ -17,10 +17,11 @@ export default async function EditExpensePage({ params }: PageProps<"/k/[slug]/c
   const [view, rows] = await Promise.all([getTripView(slug), loadExpenseEvents(slug, id)]);
   if (!view) notFound();
   const expense = view.expenses.find((e) => e.id === id);
-  if (!expense) notFound();
+  if (!expense) redirect(`/k/${slug}/chi-tieu`); // khoản vừa bị xóa, kèo vẫn còn
   const events = rows.map(toExpenseEvent).filter((e) => e !== null);
 
-  const nameOf = (memberId: string) => view.members.find((m) => m.id === memberId)?.name ?? "Ai đó";
+  const nameOf = (memberId: string) =>
+    [...view.members, ...view.removedMembers].find((m) => m.id === memberId)?.name ?? "Ai đó";
   const viewerId = view.viewer.memberId;
   const editable = expense.canEdit && viewerId !== null;
 

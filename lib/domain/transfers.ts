@@ -141,7 +141,13 @@ export function planTransfers({ balances, payments, joinOrder }: PlanInput): Tra
   const orient = (a: MemberId, b: MemberId): [MemberId, MemberId] => {
     if (at(plan, key(a, b)) > 0) return [a, b];
     if (at(plan, key(b, a)) > 0) return [b, a];
-    return net(a, b) >= 0 ? [a, b] : [b, a];
+    // Ròng = 0 (chuyển rồi hoàn đủ): theo chiều chuyển xảy ra trước, hòa thì ai vào kèo trước. Phải ra cùng một hướng dù gọi
+    // (a, b) hay (b, a), không thì một cặp đẻ hai dòng hoàn lại ngược chiều.
+    const forward =
+      net(a, b) ||
+      firstAt.get(key(b, a))!.localeCompare(firstAt.get(key(a, b))!) ||
+      order(b) - order(a);
+    return forward > 0 ? [a, b] : [b, a];
   };
   for (const k of [...plan.keys(), ...gross.keys()]) {
     const [a, b] = k.split("\u0000") as [MemberId, MemberId];

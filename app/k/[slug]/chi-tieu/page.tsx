@@ -25,20 +25,40 @@ export default async function ExpensesPage({ params }: PageProps<"/k/[slug]/chi-
         slug={slug}
         banner={view.me.unseenChanges}
         members={view.members.map((m) => ({ id: m.id, name: m.name }))}
+        removed={view.removedMembers}
         viewerId={viewerId}
       />
+    ) : null;
+  const myBalance = view.balances.find((b) => b.memberId === viewerId)?.balanceVnd ?? 0;
+  const empty = view.expenses.length === 0;
+  // Xóa hết khoản chi mà còn tiền phải hoàn: vẫn hiện số của tôi, khớp với tab Trả tiền.
+  const myLeft =
+    viewerId && (!empty || view.transfers.some((l) => l.remainingVnd > 0)) ? (
+      <div className="flex flex-col gap-1 rounded-card border-2 border-primary-line bg-surface px-4 py-3">
+        {leftTexts(view.transfers, viewerId, myBalance).map((t) => (
+          <p key={t.label} className="flex items-center justify-between gap-3">
+            <span>
+              Bạn ({nameOf(viewerId)}) {t.label}
+            </span>
+            {t.vnd ? (
+              <span className="text-heading font-extrabold whitespace-nowrap tabular-nums">
+                {formatVnd(t.vnd)}
+              </span>
+            ) : null}
+          </p>
+        ))}
+      </div>
     ) : null;
   // Mở lại rồi xóa hết khoản chi: vẫn phải đọc được banner, không thì chấm đỏ không tắt được.
   if (!view.trip.canAddExpense)
     return (
       <NotClosedYet view={view} title="Chi tiêu" then="ghi chi tiêu">
         {banner}
+        {myLeft}
       </NotClosedYet>
     );
 
-  const myBalance = view.balances.find((b) => b.memberId === viewerId)?.balanceVnd ?? 0;
   const addHref = `/k/${slug}/chi-tieu/them`;
-  const empty = view.expenses.length === 0;
 
   return (
     <main className="flex flex-col gap-4 px-4 py-5">
@@ -51,6 +71,7 @@ export default async function ExpensesPage({ params }: PageProps<"/k/[slug]/chi-
       </header>
 
       {banner}
+      {myLeft}
 
       {empty ? (
         <div className="flex flex-col items-center gap-3 rounded-card border border-border bg-surface px-4 py-8 text-center">
@@ -61,22 +82,6 @@ export default async function ExpensesPage({ params }: PageProps<"/k/[slug]/chi-
         </div>
       ) : (
         <>
-          {viewerId ? (
-            <div className="flex flex-col gap-1 rounded-card border-2 border-primary-line bg-surface px-4 py-3">
-              {leftTexts(view.transfers, viewerId, myBalance).map((t) => (
-                <p key={t.label} className="flex items-center justify-between gap-3">
-                  <span>
-                    Bạn ({nameOf(viewerId)}) {t.label}
-                  </span>
-                  {t.vnd ? (
-                    <span className="text-heading font-extrabold whitespace-nowrap tabular-nums">
-                      {formatVnd(t.vnd)}
-                    </span>
-                  ) : null}
-                </p>
-              ))}
-            </div>
-          ) : null}
           <section aria-label="Các khoản chi">
             <ul className="flex flex-col gap-2">
               {view.expenses.map((e) => (

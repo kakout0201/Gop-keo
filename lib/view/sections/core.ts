@@ -14,11 +14,20 @@ export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
   const marks = initials(
     bundle.members.map((m) => ({ id: m.id, name: m.display_name, joinOrder: m.join_order })),
   );
-  const nameOf = (id: string) => bundle.members.find((m) => m.id === id)?.display_name ?? "Ai đó";
+  const removedMembers = bundle.events.flatMap(({ kind, payload: { memberId: id, name } }) =>
+    kind === "member_removed" && typeof id === "string" && typeof name === "string"
+      ? [{ id, name }]
+      : [],
+  );
+  const nameOf = (id: string) =>
+    bundle.members.find((m) => m.id === id)?.display_name ??
+    removedMembers.find((m) => m.id === id)?.name ??
+    "Ai đó";
 
   const notePin = bundle.events.find(
     (e) => e.kind === "trip_pin_updated" && e.payload.note === true,
   );
+  const notePinner = notePin && actorOf(notePin);
   const closed = trip.status === "closed";
 
   return {
@@ -38,10 +47,7 @@ export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
         : {}),
       // R17: mở lại vote thì ẩn hẳn, không gửi xuống máy.
       pinnedNote: closed ? trip.pinned_note : null,
-      pinnedNoteBy:
-        closed && trip.pinned_note && notePin?.actor_member_id
-          ? nameOf(notePin.actor_member_id)
-          : null,
+      pinnedNoteBy: closed && trip.pinned_note && notePinner ? nameOf(notePinner) : null,
       photoAlbumUrl: closed ? trip.photo_album_url : null,
       canAddExpense: false,
       tabsOpen: false,
@@ -73,6 +79,7 @@ export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
         ctx.now,
       ),
     })),
+    removedMembers,
     dateOptions: [],
     placeOptions: [],
     voteSummary: { votedCount: 0, memberCount: bundle.members.length, notVotedIds: [] },
@@ -117,11 +124,17 @@ export function buildCore(bundle: TripBundle, ctx: ViewContext): TripView {
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 
+// Người đã bị xóa tên (US-37): id nằm trong payload.
+const actorOf = (e: EventRow) =>
+  e.actor_member_id ?? (typeof e.payload.actorId === "string" ? e.payload.actorId : null);
+
 // Đổi một dòng trip_events thành sự kiện có kiểu; payload lạ hoặc thiếu → bỏ qua dòng đó.
 function toActivityEvent(e: EventRow): ActivityEvent | null {
-  const actorId = e.actor_member_id;
-  if (!actorId) return null;
   const p = e.payload;
+  const actorId = actorOf(e);
+  if (e.kind === "member_removed")
+    return typeof p.name === "string" ? { kind: e.kind, actorId, payload: { name: p.name } } : null;
+  if (!actorId) return null;
   switch (e.kind) {
     case "trip_created":
     case "trip_updated":

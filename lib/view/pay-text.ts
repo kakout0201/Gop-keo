@@ -26,6 +26,8 @@ export function leftTexts(
 // R12.2 (AC-23.4, AC-23.6).
 export function accountWarningText(name: string, warning: RecentWarning): string | null {
   if (!warning) return null;
+  if (warning.reason === "name_reused")
+    return `Tên ${name} từng bị xóa rồi thêm lại vào kèo, hãy hỏi lại ${name} trong Zalo trước khi chuyển.`;
   const at = formatTime(warning.at);
   return warning.reason === "changed"
     ? `${name} vừa đổi tài khoản nhận tiền lúc ${at}, hãy hỏi lại ${name} trong Zalo trước khi chuyển.`
@@ -43,6 +45,7 @@ export function breakdownTexts(
   breakdown: MyBreakdown,
   myPayLines: readonly TransferLine[],
   nameOf: (id: string) => string,
+  toMe: readonly TransferLine[] = [], // dòng người khác chuyển cho tôi, để giải thích số phải hoàn
 ) {
   const items = breakdown.items.map(
     (i) =>
@@ -50,6 +53,16 @@ export function breakdownTexts(
         i.myShareVnd > 0 ? `phần bạn ${formatVnd(i.myShareVnd)}` : "không tính bạn"
       }`,
   );
+  // Số phải hoàn (planVnd) = người kia đã chuyển cho tôi − phần họ phải trả tôi (AC-22.5).
+  const refundText = (l: TransferLine) => {
+    const name = nameOf(l.toId);
+    const owed = toMe.find((t) => t.kind === "pay" && t.fromId === l.toId)?.planVnd ?? 0;
+    const whole = `${name} đã chuyển bạn ${formatVnd(owed + l.planVnd)} − phần ${name} phải trả bạn ${formatVnd(owed)} = bạn hoàn lại ${name} ${formatVnd(l.planVnd)}`;
+    if (l.paidVnd === 0) return whole;
+    return l.remainingVnd === 0
+      ? `${whole} · đã hoàn đủ`
+      : `${whole} · đã hoàn ${formatVnd(l.paidVnd)}, còn ${formatVnd(l.remainingVnd)}`;
+  };
   const paid = breakdown.items.filter((i) => i.iPaidVnd > 0);
   const paidLine = paid.length
     ? `Bạn đã trả: ${paid.map((i) => `${i.title} ${formatVnd(i.iPaidVnd)}`).join(", ")}`
@@ -60,21 +73,24 @@ export function breakdownTexts(
       ? `bạn cần chuyển ${formatVnd(-balance)}`
       : balance > 0
         ? `bạn được nhận ${formatVnd(balance)}`
-        : "bạn không cần trả ai";
-  const totalLine = `Tổng phần của bạn ${formatVnd(breakdown.totalShareVnd)} − bạn đã trả ${formatVnd(
-    breakdown.totalPaidVnd,
-  )} = ${result}`;
-  const transferLines = myPayLines
-    .filter((l) => l.kind === "pay")
-    .map((l) => {
-      const whole = `Chuyển cho ${nameOf(l.toId)} ${formatVnd(l.planVnd)}`;
-      // Người nhận từng chuyển ngược lại cho mình thì còn phải chuyển nhiều hơn phần chia.
-      if (l.remainingVnd > l.planVnd)
-        return `${whole} + ${nameOf(l.toId)} đã chuyển bạn ${formatVnd(l.remainingVnd - l.planVnd)} = còn ${formatVnd(l.remainingVnd)}`;
-      if (l.paidVnd === 0) return whole;
-      return l.remainingVnd === 0
-        ? `${whole} · đã chuyển đủ`
-        : `${whole} − đã chuyển ${formatVnd(l.paidVnd)} = còn ${formatVnd(l.remainingVnd)}`;
-    });
+        : myPayLines.some((l) => l.kind === "refund")
+          ? "phần chi tiêu của bạn đã đủ"
+          : "bạn không cần trả ai";
+  const totalLine = !breakdown.items.length
+    ? "Các khoản chi đã xóa hết nên không ai phải trả phần nào nữa."
+    : `Tổng phần của bạn ${formatVnd(breakdown.totalShareVnd)} − bạn đã trả ${formatVnd(
+        breakdown.totalPaidVnd,
+      )} = ${result}`;
+  const transferLines = myPayLines.map((l) => {
+    if (l.kind === "refund") return refundText(l);
+    const whole = `Chuyển cho ${nameOf(l.toId)} ${formatVnd(l.planVnd)}`;
+    // Người nhận từng chuyển ngược lại cho mình thì còn phải chuyển nhiều hơn phần chia.
+    if (l.remainingVnd > l.planVnd)
+      return `${whole} + ${nameOf(l.toId)} đã chuyển bạn ${formatVnd(l.remainingVnd - l.planVnd)} = còn ${formatVnd(l.remainingVnd)}`;
+    if (l.paidVnd === 0) return whole;
+    return l.remainingVnd === 0
+      ? `${whole} · đã chuyển đủ`
+      : `${whole} − đã chuyển ${formatVnd(l.paidVnd)} = còn ${formatVnd(l.remainingVnd)}`;
+  });
   return { items, paidLine, totalLine, transferLines };
 }

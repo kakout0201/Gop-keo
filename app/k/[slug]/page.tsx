@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ActivityList } from "@/components/ActivityList";
 import { JustClosedNote } from "@/components/JustClosedNote";
 import { PickNameButton } from "@/components/PickNameButton";
+import { RemoveMemberButton } from "@/components/RemoveMember";
 import { PinnedSummary } from "@/components/PinnedSummary";
 import { ProgressCard } from "@/components/ProgressCard";
 import { ReopenVoting } from "@/components/ReopenVoting";
@@ -20,6 +21,8 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
   const { slug } = await params;
   const view = await getTripView(slug);
   if (!view) notFound();
+
+  const others = view.members.filter((m) => m.id !== view.creatorMemberId);
 
   if (view.trip.status === "voting") {
     return (
@@ -42,6 +45,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
             >
               Sửa kèo
             </Link>
+            <RemoveMemberButton slug={slug} members={others} />
           </div>
         ) : null}
         {/* Tab Chi tiêu chưa mở thì đây là chỗ duy nhất thấy "vừa mở kèo trên máy khác" (R12) và khoản đã xóa (R9). */}
@@ -64,8 +68,15 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
   const nameOf = (id: string) => view.members.find((m) => m.id === id)?.name ?? "Ai đó";
   const planCount = view.plan.reduce((n, d) => n + d.items.length, 0);
   const owing = view.me?.toPay ?? [];
+  // Xóa hết khoản chi mà còn tiền phải hoàn thì vẫn là đang tính tiền, không phải "Chưa có khoản chi nào".
+  const hasMoney = view.expenses.length > 0 || view.transfers.some((l) => l.remainingVnd > 0);
+  const incoming =
+    view.expenses.length > 0 ? [] : (view.me?.toReceive ?? []).filter((l) => l.remainingVnd > 0);
+  const refund = owing.every((l) => l.kind === "refund");
   const debt = owing.length
     ? {
+        label: refund ? "Bạn cần hoàn lại" : "Bạn cần trả",
+        verb: refund ? "Hoàn lại" : "Trả",
         totalVnd: owing.reduce((sum, l) => sum + l.remainingVnd, 0),
         names: owing.map((l) => nameOf(l.toId)).join(", "),
         waiting: view.members
@@ -91,6 +102,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
                   name: me.name,
                   hasPayoutAccount: me.hasPayoutAccount,
                   isOriginDevice: view.viewer.isOriginDevice,
+                  removableId: view.viewer.isCreator ? null : me.id,
                 }
               : null
           }
@@ -107,7 +119,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
           {planCount ? `${planCount} mục` : "Chưa có gì, lên kế hoạch nha"}
         </span>
       </Link>
-      {view.expenses.length === 0 ? (
+      {!hasMoney ? (
         <section className="flex flex-col items-center gap-2 rounded-card border border-dashed border-border-strong px-6 py-6 text-center">
           <span
             aria-hidden="true"
@@ -133,10 +145,10 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
         <>
           {debt ? (
             <section
-              aria-label="Bạn cần trả"
+              aria-label={debt.label}
               className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-4"
             >
-              <p className="text-text-muted">Bạn cần trả</p>
+              <p className="text-text-muted">{debt.label}</p>
               <p className="text-money font-extrabold whitespace-nowrap tabular-nums">
                 {formatVnd(debt.totalVnd)}
               </p>
@@ -146,6 +158,18 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
                   ? `chờ ${debt.waiting} nhập tài khoản`
                   : "có mã QR, chuyển trong 1 phút"}
               </p>
+            </section>
+          ) : null}
+          {incoming.length ? (
+            <section
+              aria-label="Bạn được nhận lại"
+              className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-4"
+            >
+              <p className="text-text-muted">Bạn được nhận lại</p>
+              <p className="text-money font-extrabold whitespace-nowrap tabular-nums">
+                {formatVnd(incoming.reduce((sum, l) => sum + l.remainingVnd, 0))}
+              </p>
+              <p>chờ {incoming.map((l) => nameOf(l.fromId)).join(", ")} hoàn lại</p>
             </section>
           ) : null}
           {!view.me ? (
@@ -192,9 +216,9 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
           href={`/k/${slug}/tra-tien`}
           className="flex min-h-14 items-center justify-center rounded-full bg-primary px-4 text-center text-[18px] font-extrabold text-on-primary"
         >
-          Trả {formatVnd(debt.totalVnd)} cho {debt.names}
+          {debt.verb} {formatVnd(debt.totalVnd)} cho {debt.names}
         </Link>
-      ) : !view.me && view.expenses.length > 0 ? (
+      ) : !view.me && hasMoney ? (
         <ViewMyDebtButton
           slug={slug}
           members={view.members}
@@ -209,7 +233,10 @@ export default async function TripPage({ params, searchParams }: PageProps<"/k/[
         </Link>
       )}
       {view.viewer.isCreator ? (
-        <ReopenVoting slug={slug} multi={view.dateOptions.some((o) => o.destination)} />
+        <>
+          <ReopenVoting slug={slug} multi={view.dateOptions.some((o) => o.destination)} />
+          <RemoveMemberButton slug={slug} members={others} />
+        </>
       ) : null}
       {me ? (
         <Link

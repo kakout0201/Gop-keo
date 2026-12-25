@@ -188,6 +188,26 @@ describe("planTransfers (PRD R5, kiến trúc D4)", () => {
     );
   });
 
+  it("U-T9 xóa hết khoản chi, đã hoàn đủ → đúng một dòng hoàn lại, theo chiều chuyển xảy ra trước", () => {
+    const at = (p: Payment, minute: number): Payment => ({
+      ...p,
+      createdAt: `2026-11-23T10:0${minute}:00.000Z`,
+    });
+    const run = (toHung: number, toKhoa: number) =>
+      plan(
+        [at(pay("khoa", "hung", 300_000), toHung), at(pay("hung", "khoa", 300_000), toKhoa)],
+        [],
+      );
+    // Khoa chuyển trước, Hùng hoàn sau.
+    const lines = run(1, 2);
+    expect(brief(lines)).toEqual(["refund hung→khoa 300000 còn 0"]);
+    expect(progress(lines)).toMatchObject({ doneLines: 1, totalLines: 1, totalVnd: 300_000 });
+    // Hùng chuyển trước, Khoa hoàn sau.
+    expect(brief(run(2, 1))).toEqual(["refund khoa→hung 300000 còn 0"]);
+    // Cùng thời điểm: người vào kèo trước coi là chuyển trước.
+    expect(brief(run(1, 1))).toEqual(["refund khoa→hung 300000 còn 0"]);
+  });
+
   it("từ chối số dư không cân hoặc thiếu thứ tự vào kèo", () => {
     expect(() =>
       planTransfers({ balances: new Map([["hung", 1]]), payments: [], joinOrder: JOIN_ORDER }),
@@ -354,6 +374,54 @@ describe("planTransfers — property test", () => {
           expect(seen.has(k)).toBe(false);
           seen.add(k);
         }
+      }),
+      { numRuns: 5_000 },
+    );
+  });
+});
+
+// Nhóm nhỏ, số tiền ít mức, nhiều lần trùng giờ: hay gặp cặp chuyển qua chuyển lại vừa đủ (ròng = 0).
+const backAndForth = fc.record({
+  expenses: fc.array(
+    fc.record({
+      amount: fc.constantFrom(100_000, 200_000, 300_000),
+      payer: fc.nat(2),
+      mask: fc.integer({ min: 1, max: 7 }),
+    }),
+    { maxLength: 2 },
+  ),
+  payments: fc.array(
+    fc.record({
+      from: fc.nat(2),
+      to: fc.nat(2),
+      amount: fc.constantFrom(100_000, 200_000),
+      minute: fc.nat(2),
+    }),
+    { maxLength: 8 },
+  ),
+});
+
+describe("planTransfers — chuyển qua chuyển lại", () => {
+  it("P-T4 mỗi cặp không bao giờ có hai dòng hoàn lại ngược chiều, và không phụ thuộc thứ tự đầu vào", () => {
+    fc.assert(
+      fc.property(backAndForth, ({ expenses, payments: raw }) => {
+        const { joinOrder, balances, payments } = build({
+          n: 3,
+          expenses,
+          payments: raw.map((p) => ({ ...p, voided: false })),
+        });
+        const minutes = raw.filter((p) => p.from !== p.to).map((p) => p.minute);
+        const timed = payments.map((p, i) => ({
+          ...p,
+          createdAt: `2026-11-23T10:0${minutes[i]}:00.000Z`,
+        }));
+        const lines = planTransfers({ balances, payments: timed, joinOrder });
+        const refunds = lines.filter((l) => l.kind === "refund");
+        for (const l of refunds)
+          expect(refunds.some((o) => o.fromId === l.toId && o.toId === l.fromId)).toBe(false);
+        expect(planTransfers({ balances, payments: [...timed].reverse(), joinOrder })).toEqual(
+          lines,
+        );
       }),
       { numRuns: 5_000 },
     );

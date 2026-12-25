@@ -92,7 +92,7 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
       at: l.lastPayment!.at,
     }))
     .sort((a, b) => b.at.localeCompare(a.at));
-  const breakdown = me.breakdown ? breakdownTexts(me.breakdown, mine, nameOf) : null;
+  const breakdown = me.breakdown ? breakdownTexts(me.breakdown, mine, nameOf, me.toReceive) : null;
 
   const manyPayers = new Set(view.expenses.map((e) => e.payerId)).size > 1;
   const owedLeft = me.toReceive.some((l) => l.remainingVnd > 0);
@@ -175,8 +175,13 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
       {cards.map((card, i) => (
         <div key={`${card.toId}-${card.kind}`} className="flex flex-col gap-2">
           <DebtCard slug={slug} tripTitle={view.trip.title} data={card} defaultOpen={i === 0} />
-          {i === 0 && breakdown && card.kind === "pay" ? (
-            <BreakdownSheet {...breakdown} manyPayers={manyPayers} partPaid={open[0].paidVnd > 0} />
+          {i === 0 && breakdown ? (
+            <BreakdownSheet
+              {...breakdown}
+              manyPayers={manyPayers}
+              partPaid={card.paidVnd > 0}
+              refund={card.kind === "refund"}
+            />
           ) : null}
         </div>
       ))}

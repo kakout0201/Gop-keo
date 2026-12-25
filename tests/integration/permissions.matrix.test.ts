@@ -1,5 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { claimMember, joinAsNewMember, releaseClaim, renameMember } from "@/lib/actions/members";
+import {
+  claimMember,
+  joinAsNewMember,
+  releaseClaim,
+  removeMember,
+  renameMember,
+} from "@/lib/actions/members";
 import { closeTrip, createTrip, reopenVoting, updateTrip, updateTripPin } from "@/lib/actions/trip";
 import {
   addPlanItems,
@@ -25,7 +31,7 @@ import { asCreator, cleanupTrip, futureDate, tripByAction, type TestTrip } from 
 
 // Ma trận quyền (05-test-plan §3b): mỗi action × vai N (ngoài / chưa chọn tên) / K (không đủ quyền) / Đ (đủ quyền).
 // Mỗi dòng: setup dựng trạng thái, rồi act gọi đúng Server Action với "máy" của vai đó. Lỗi → dấu vân DB không đổi.
-// Mỗi slice NỐI dòng của action mình vào cuối MATRIX. Slice 06 bật kiểm đủ 25 action.
+// Mỗi slice NỐI dòng của action mình vào cuối MATRIX. Slice 06 bật kiểm đủ 26 action.
 type Role = "N" | "K" | "Đ";
 type Result = { ok: boolean; error?: { code: string } };
 type Row = {
@@ -623,7 +629,53 @@ const MATRIX: Row[] = [
     setup: (t) => asPlainMember(t),
     act: (t) => renameMember({ slug: t.slug, displayName: "Lan" }),
   },
+  // v1.5.1: xóa tên (US-37). "Nam" vào kèo từ máy riêng, rồi đổi sang máy của vai cần thử.
+  {
+    action: "removeMember",
+    role: "N",
+    expect: "NOT_MEMBER",
+    setup: async (t) => {
+      await joinNam(t);
+      newDevice();
+    },
+    act: (t) => removeMember({ slug: t.slug, memberId: matrixNam.get(t.tripId) }),
+  },
+  {
+    action: "removeMember",
+    role: "K",
+    expect: "FORBIDDEN",
+    setup: async (t) => {
+      await joinNam(t);
+      await asPlainMember(t);
+    },
+    act: (t) => removeMember({ slug: t.slug, memberId: matrixNam.get(t.tripId) }),
+  },
+  {
+    action: "removeMember",
+    role: "Đ",
+    expect: "ok",
+    setup: async (t) => {
+      await joinNam(t);
+      asCreator(t);
+    },
+    act: (t) => removeMember({ slug: t.slug, memberId: matrixNam.get(t.tripId) }),
+  },
+  {
+    action: "removeMember",
+    role: "Đ",
+    expect: "ok", // chính máy đã tạo ra tên
+    setup: (t) => joinNam(t),
+    act: (t) => removeMember({ slug: t.slug, memberId: matrixNam.get(t.tripId) }),
+  },
 ];
+
+const matrixNam = new Map<string, string>();
+async function joinNam(t: TestTrip) {
+  newDevice();
+  const r = await joinAsNewMember({ slug: t.slug, displayName: "Nam" });
+  if (!r.ok) throw new Error(r.error.code);
+  matrixNam.set(t.tripId, r.data.memberId);
+}
 
 // v1.3: một mục lịch trình có sẵn (chèn thẳng) và input mẫu.
 const matrixPlanItems = new Map<string, string>();
@@ -652,7 +704,7 @@ const receivedInput = (t: TestTrip) => ({
   expectedAmountVnd: 150_000,
 });
 
-// 04-contracts §3: đủ 25 action, mỗi action có dòng ở ma trận.
+// 04-contracts §3: đủ 26 action, mỗi action có dòng ở ma trận.
 const ALL_ACTIONS = [
   "createTrip",
   "updateTrip",
@@ -665,6 +717,7 @@ const ALL_ACTIONS = [
   "setPlanItemDone",
   "deletePlanItem",
   "renameMember",
+  "removeMember",
   "claimMember",
   "joinAsNewMember",
   "releaseClaim",
@@ -760,8 +813,8 @@ describe("khung ma trận quyền", () => {
 });
 
 describe("ma trận quyền (05-test-plan §3b)", () => {
-  it("có dòng cho đủ 25 action của 04-contracts §3", () => {
-    expect(ALL_ACTIONS).toHaveLength(25);
+  it("có dòng cho đủ 26 action của 04-contracts §3", () => {
+    expect(ALL_ACTIONS).toHaveLength(26);
     const covered = new Set(MATRIX.map((r) => r.action));
     expect(ALL_ACTIONS.filter((a) => !covered.has(a))).toEqual([]);
     expect([...covered].filter((a) => !ALL_ACTIONS.includes(a))).toEqual([]);

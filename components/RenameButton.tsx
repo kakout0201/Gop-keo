@@ -4,27 +4,40 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
 import { renameMember } from "@/lib/actions/members";
 import { BottomSheet } from "@/components/BottomSheet";
+import { RemoveMemberConfirm } from "@/components/RemoveMember";
 
 // "Sửa tên" cạnh "Không phải bạn?" (US-31): gõ nhầm lúc vào kèo thì sửa được, phiếu và khoản chi giữ nguyên.
+// Cuối bảng có lối tự xóa tên (US-37), để dòng tên ở đầu màn không thêm nút.
 export function RenameButton({
   slug,
   name,
   disabled,
+  removableId,
+  onRemoved,
 }: {
   slug: string;
   name: string;
   disabled: boolean;
+  removableId: string | null;
+  onRemoved: () => void;
 }) {
   const router = useRouter();
   const uid = useId();
   const [text, setText] = useState<string | null>(null); // null = đang đóng
+  const [removing, setRemoving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const close = () => {
     setText(null);
     setError(null);
   };
-  useEffect(() => () => setText(null), []); // Next giữ trang đã rời cùng state
+  useEffect(
+    () => () => {
+      setText(null);
+      setRemoving(false);
+    },
+    [],
+  ); // Next giữ trang đã rời cùng state
 
   const save = () =>
     startTransition(async () => {
@@ -97,8 +110,28 @@ export function RenameButton({
           >
             Thôi
           </button>
+          {removableId ? (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => {
+                close();
+                setRemoving(true);
+              }}
+              className="min-h-11 text-caption font-bold text-danger underline"
+            >
+              Không đi nữa? Xóa tên này khỏi kèo
+            </button>
+          ) : null}
         </form>
       </BottomSheet>
+      <RemoveMemberConfirm
+        slug={slug}
+        target={removing && removableId ? { id: removableId, name } : null}
+        self
+        onClose={() => setRemoving(false)}
+        onRemoved={onRemoved}
+      />
     </>
   );
 }

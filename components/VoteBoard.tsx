@@ -188,6 +188,7 @@ export function VoteBoard({ slug, view }: { slug: string; view: VoteView }) {
             name={me.name}
             hasPayoutAccount={me.hasPayoutAccount}
             isOriginDevice={view.viewer.isOriginDevice}
+            removableId={view.viewer.isCreator ? null : me.id}
             disabled={saving}
             onReleased={() => {
               setClaimedName(null);

@@ -24,9 +24,15 @@ export type ActivityEvent =
   | { kind: "account_saved"; actorId: MemberId; payload: { bankName: string } }
   | { kind: "account_deleted"; actorId: MemberId }
   | { kind: "member_renamed"; actorId: MemberId; payload: { from: string; to: string } }
+  | { kind: "member_removed"; actorId: MemberId | null; payload: { name: string } }
   | { kind: "plan_item_deleted"; actorId: MemberId; payload: { title: string } };
 
 export function activityText(event: ActivityEvent, nameOf: (id: MemberId) => string): string {
+  // Người đã bị xóa tên thì không còn để ghi "ai làm".
+  if (event.kind === "member_removed")
+    return event.actorId
+      ? `${nameOf(event.actorId)} xóa tên ${event.payload.name} khỏi kèo`
+      : `Tên ${event.payload.name} đã được xóa khỏi kèo`;
   const actor = nameOf(event.actorId);
   switch (event.kind) {
     case "trip_created":

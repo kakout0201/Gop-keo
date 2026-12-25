@@ -11,6 +11,7 @@ export function BreakdownSheet({
   transferLines,
   manyPayers,
   partPaid,
+  refund,
 }: {
   items: string[];
   paidLine: string | null;
@@ -18,18 +19,21 @@ export function BreakdownSheet({
   transferLines: string[];
   manyPayers: boolean; // từ 2 người trở lên đã ứng tiền
   partPaid: boolean; // đã chuyển một phần cho người này
+  refund: boolean; // tôi phải hoàn lại tiền người này chuyển thừa
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <p className="text-caption text-text-muted">
-        {manyPayers
-          ? `Nhiều người đã trả tiền chung. App tính gộp để bạn chuyển ít lần nhất.${
-              partPaid ? " Số này đã trừ phần bạn đã chuyển." : ""
-            }`
-          : partPaid
-            ? "Đây là phần còn lại của bạn, đã trừ số bạn đã chuyển."
-            : "Đây là phần của bạn ở tất cả các khoản, cộng lại."}{" "}
+        {refund
+          ? "Người này đã chuyển cho bạn nhiều hơn phần họ phải trả."
+          : manyPayers
+            ? `Nhiều người đã trả tiền chung. App tính gộp để bạn chuyển ít lần nhất.${
+                partPaid ? " Số này đã trừ phần bạn đã chuyển." : ""
+              }`
+            : partPaid
+              ? "Đây là phần còn lại của bạn, đã trừ số bạn đã chuyển."
+              : "Đây là phần của bạn ở tất cả các khoản, cộng lại."}{" "}
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -40,7 +44,7 @@ export function BreakdownSheet({
       </p>
       <BottomSheet open={open} onClose={() => setOpen(false)} labelledBy="breakdown-title">
         <h2 id="breakdown-title" className="text-title font-extrabold">
-          Vì sao bạn chuyển số này?
+          {refund ? "Vì sao bạn hoàn lại số này?" : "Vì sao bạn chuyển số này?"}
         </h2>
         <ul className="flex flex-col gap-1.5">
           {items.map((line) => (
@@ -56,7 +60,7 @@ export function BreakdownSheet({
             </li>
           ))}
         </ul>
-        {manyPayers || !partPaid ? (
+        {!refund && (manyPayers || !partPaid) ? (
           <p className="text-caption text-text-muted">
             {manyPayers
               ? "Thay vì chuyển riêng cho từng người đã trả, app gom lại để mỗi người chuyển ít lần nhất. Tổng tiền không đổi."

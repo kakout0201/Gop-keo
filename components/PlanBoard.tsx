@@ -286,6 +286,7 @@ function PlanForm({
   const [confirming, setConfirming] = useState(false);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [pending, startTransition] = useTransition();
+  const gone = itemId !== null && item === null; // người khác vừa xóa mục đang mở: không còn gì để lưu
   if (stale && item && item.version !== version) {
     setVersion(item.version);
     setStale(false);
@@ -334,6 +335,7 @@ function PlanForm({
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
+        if (gone) return;
         setConfirming(false);
         submit(() =>
           savePlanItem({
@@ -345,7 +347,7 @@ function PlanForm({
             title,
             note,
             url,
-            assigneeId,
+            assigneeId: members.some((m) => m.id === assigneeId) ? assigneeId : null, // tên vừa bị xóa khỏi kèo
           }),
         );
       }}
@@ -450,19 +452,21 @@ function PlanForm({
         />
         {errorText("note")}
       </div>
-      {errors.form ? (
+      {gone || errors.form ? (
         <p role="alert" className="text-caption font-bold text-danger">
-          {errors.form}
+          {gone ? "Mục này vừa bị người khác xóa." : errors.form}
         </p>
       ) : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="flex h-14 shrink-0 items-center justify-center rounded-full bg-primary text-[18px] font-extrabold text-on-primary disabled:opacity-70"
-      >
-        {pending ? "Đang lưu…" : "Lưu"}
-      </button>
-      {itemId ? (
+      {gone ? null : (
+        <button
+          type="submit"
+          disabled={pending}
+          className="flex h-14 shrink-0 items-center justify-center rounded-full bg-primary text-[18px] font-extrabold text-on-primary disabled:opacity-70"
+        >
+          {pending ? "Đang lưu…" : "Lưu"}
+        </button>
+      )}
+      {itemId && !gone ? (
         <button
           type="button"
           disabled={pending}
@@ -482,7 +486,7 @@ function PlanForm({
         onClick={onClose}
         className="flex h-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-border-strong font-bold"
       >
-        Thôi
+        {gone ? "Đóng" : "Thôi"}
       </button>
     </form>
   );

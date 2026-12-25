@@ -25,7 +25,11 @@ export function MemberAvatar({
       <span
         role="img"
         aria-label={member.name}
-        style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}
+        style={{
+          width: size,
+          height: size,
+          fontSize: Math.round(size * (member.initials.length > 2 ? 0.32 : 0.42)), // "B10" không chạm viền
+        }}
         className={`inline-flex items-center justify-center rounded-full border-2 border-surface font-extrabold ${
           COLORS[member.colorIndex % COLORS.length]
         }`}

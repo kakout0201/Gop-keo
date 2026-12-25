@@ -66,6 +66,17 @@ describe("tin soạn sẵn (PRD R11)", () => {
         /^Tính rủ đi Điện Biên nè!/,
       );
       expect(inviteText("fun", "Tính", "Đi", "L", kind)).toMatch(/^Tính rủ đi Đi nè!/);
+      // Emoji đứng đầu tên kèo: vẫn bỏ chữ "Đi", giữ emoji.
+      for (const [title, shown] of [
+        ["🌲 Đi Đà Lạt", "🌲 Đà Lạt"],
+        ["🏖️đi Vũng Tàu", "🏖️Vũng Tàu"],
+        ["👨‍👩‍👧 Đi Huế", "👨‍👩‍👧 Huế"],
+        ["Điền kinh Đà Lạt", "Điền kinh Đà Lạt"],
+        ["🌲 Điền kinh", "🌲 Điền kinh"],
+        ["2 Đi 1 Về", "2 Đi 1 Về"],
+        ["Hè đi biển", "Hè đi biển"],
+      ])
+        expect(inviteText("fun", "Tính", title, "L", kind)).toContain(`rủ đi ${shown} nè!`);
     }
     expect(inviteText("short", "Tính", "Đi Đà Lạt", "L", "dates")).toMatch(/^Kèo Đi Đà Lạt,/);
     const has = { dates: "chọn ngày", places: "chọn nơi đi và ngày", closed: "xem ngày đi" };
@@ -204,6 +215,15 @@ describe("R12 — 24 giờ và cảnh báo 48 giờ", () => {
       recentWarning(acc({ changedAt: hoursAgo(48, 1), updatedAt: hoursAgo(48, 1) }), now),
     ).toBeNull();
     expect(recentWarning(acc({}), now)).toBeNull();
+    // Tên bị xóa rồi lập lại: tính theo lần lưu tài khoản hoặc lần dùng lại tên, cái nào còn trong 48 giờ.
+    const old = hoursAgo(72);
+    expect(recentWarning(acc({ updatedAt: hoursAgo(1), nameReusedAt: old }), now)?.reason).toBe(
+      "name_reused",
+    );
+    expect(recentWarning(acc({ updatedAt: old, nameReusedAt: hoursAgo(1) }), now)?.reason).toBe(
+      "name_reused",
+    );
+    expect(recentWarning(acc({ updatedAt: old, nameReusedAt: old }), now)).toBeNull();
     expect(
       recentWarning(acc({ savedFromClaimedDevice: true, updatedAt: hoursAgo(47, 59) }), now),
     ).toEqual({

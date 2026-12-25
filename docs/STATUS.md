@@ -22,12 +22,12 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 - **PR 1** `feat/create-trip-v15` (US-36, R2, R13): `/tao` hỏi tình huống trước (đã biết đi đâu / phân vân nhiều nơi), tạo kèo đã chốt
   ngày ngay, hai ngày liền kề là hai lựa chọn, chỗ ở gắn với nơi đi, người tạo coi như đã chọn, chép tên nhóm cũ. Có migration
   `20261224154334_place_destination_and_closed_trip.sql`: code mới đọc cột mới nên phải `db push` **trước** khi merge; code đang chạy
-  vẫn đúng sau khi push. **Chờ chủ dự án `db push`.**
-  PR #32 đã mở.
+  vẫn đúng sau khi push. Đã `db push` (16/16). PR #32 đã merge, production `0de3135` smoke 4/4.
 - **PR 2** `feat/ux-audit-az` (không đổi DB, nối tiếp nhánh PR 1): S2 ba mẫu tin một hàng, "Bỏ chọn hết", "Xem chi tiết" khoản chi, ô tiền
   hiểu "2,8 triệu", báo giờ gõ sai, báo khi điền sẵn tài khoản. Sửa lỗi có từ trước: chung máy đổi tên rồi mở lại S9 vẫn giữ tài khoản của
-  người trước (AC-12.10). Merge sau PR #32.
-- **Chưa kiểm chứng:** người chưa dùng bao giờ có hiểu hai câu hỏi đầu trang `/tao` không cần giải thích.
+  người trước (AC-12.10). PR #33 đã merge, production `efa7e16` smoke 4/4.
+- Antigravity kiểm đạt 11/11 kịch bản cả hai PR trên máy local (HANDOFF #32).
+- **Chưa kiểm chứng:** người chưa dùng bao giờ có hiểu hai câu hỏi đầu trang `/tao` không cần giải thích; điện thoại thật trong Zalo.
 
 ### v1.4 — Dễ hiểu cho người chưa dùng app bao giờ (2026-12-24)
 - Chủ dự án duyệt 3 PR, giao Claude Code quyết định chính; app miễn phí nên **không** dùng AI đọc bill/lịch trình.

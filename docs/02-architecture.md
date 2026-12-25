@@ -184,13 +184,15 @@ Không dùng thư viện UI nặng; component tự viết theo tokens.
 | Local | Supabase local (Docker) hoặc project dev trên cloud — **chốt ở Bước 9** | `.env.local` (Claude không đọc) |
 | Preview (Vercel) | Supabase dev | mỗi PR |
 | Production | Supabase prod, Singapore | Bước 19 |
-Biến môi trường: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (server-only), `IP_HASH_SECRET` (server-only, D8), `APP_URL`. Không có biến `NEXT_PUBLIC_*` chứa khóa.
+Biến môi trường: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (server-only), `IP_HASH_SECRET` (server-only, D8), `APP_URL`,
+`ADMIN_KEY` (server-only, không bắt buộc, chỉ Production; thiếu hoặc dưới 32 ký tự thì không có trang `/quan-ly`). Không có biến `NEXT_PUBLIC_*` chứa khóa.
 
 ## 5. Bảo mật
 | Mối đe dọa | Chặn |
 |---|---|
 | Đoán link kèo | slug ~95 bit; không liệt kê; trả cùng 1 trang 404 cho mọi slug sai |
 | Đọc DB bằng anon key | RLS bật, không policy; anon key không dùng ở client |
+| Người lạ mở `/quan-ly` (repo công khai nên biết có trang) | mã ≥ 32 ký tự ngẫu nhiên, so hằng thời gian; cookie `gk_admin` HttpOnly, Secure, chỉ gửi ở `/quan-ly`, ký HMAC, hết hạn 30 ngày; kiểm quyền ngay ở hàm đọc dữ liệu; không trả tiền, số TK, link kèo |
 | Lộ service role key | chỉ server, `server-only`, test quét bundle client không có chuỗi khóa |
 | Thao tác vào kèo khác (IDOR) | mọi action nhận `slug` + id; server kiểm id thuộc đúng kèo và thiết bị là thành viên có quyền |
 | Mạo danh (chọn tên người khác) | chấp nhận ở v1 (không tài khoản), có hỏi lại + ghi hoạt động công khai **[Q5]** |

@@ -399,6 +399,11 @@ setPlanUrl:      { slug, url: PlanUrl } → { ok: true }   // v1.4, trống = b�
 Lỗi: `NOT_MEMBER`, `VALIDATION`, `STALE` (người khác vừa sửa), `LIMIT_REACHED` (100 mục), `TRIP_NOT_FOUND` (mục hoặc người lo không
 thuộc kèo, hoặc mục vừa bị xóa). `dayNo = 0` thì giờ bị bỏ. Thêm, sửa, tích xong không ghi event.
 
+### 3.8 Trang quản lý — `lib/actions/admin.ts`, `lib/admin.ts` (R20, v1.6)
+**`openAdmin(form)`** — gửi từ form của `/quan-ly`, trường `key`. Đúng mã → đặt cookie `gk_admin`, chuyển về `/quan-ly`; sai hoặc chưa đặt `ADMIN_KEY` →
+`notFound()`. Không trả `ActionResult`, không ghi DB, nên không nằm trong 26 action của ma trận quyền (test riêng I-67).
+**`adminOverview()`** — kiểm cookie rồi gọi `app_admin_overview()` (chỉ đọc); chưa có quyền → `null`.
+
 ## 4. Hàm thuần dùng chung (client + server) — `lib/domain`
 | Hàm | Vào | Ra |
 |---|---|---|

@@ -151,6 +151,8 @@ Mỗi test tạo kèo riêng (slug ngẫu nhiên), không phụ thuộc thứ t�
 | I-64 | **Đủ 20 người:** xóa rồi thêm nhiều lần vẫn vào được, người thứ 21 bị chặn; xóa cùng lúc với ghi khoản chi → chỉ một bên thành công |
 | I-65 | **Xóa tên, R12:** xóa rồi lập lại cùng tên (gõ thẳng hoặc đổi tên) → thẻ trả tiền cảnh báo `name_reused`; hoạt động cũ của người đó vẫn ghi đúng tên |
 | I-66 | **Xóa hết khoản chi khi còn tiền phải hoàn:** `me.toPay` có dòng hoàn lại, `me.breakdown` khác null; hoàn xong cả hai máy thấy đúng một dòng, 1/1 |
+| I-67 | **Vào `/quan-ly`:** sai mã, chưa đặt mã → 404, không cookie; cookie giả, không cookie, đã bỏ mã → `adminOverview()` trả `null`; đúng mã → cookie HttpOnly, Secure, `path=/quan-ly` |
+| I-68 | **Số liệu `/quan-ly`:** kèo, giai đoạn, máy quay lại đếm đúng; kèo "Test" không tính; khoản đã xóa không tính; kết quả không có số tiền, tên khoản chi, id, link kèo |
 | I-50 | **Sửa tên, R12:** máy lạ nhận tên người khác → sửa tên `FORBIDDEN`, DB không đổi, không lập được tên giả |
 | I-51 | **Giai đoạn (R2, v1.4):** chưa chốt → `createExpense` `NOT_CLOSED`, DB không đổi, máy lạ vẫn `NOT_MEMBER`; đã chốt → ok; mở lại mà đã có khoản → ok |
 | I-29 | **Quyền hàm SQL:** liệt kê mọi hàm schema `public` (`pg_proc`), gọi `rpc` bằng anon key → tất cả bị từ chối; `has_function_privilege('anon'/'authenticated', f, 'execute')` = false; `service_role` = true |

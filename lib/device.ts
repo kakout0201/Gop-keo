@@ -9,6 +9,10 @@ import { currentIpKey, RATE_LIMITS, toBytea } from "@/lib/rate-limit";
 export const DEVICE_COOKIE = "gk_device";
 const MAX_AGE_SECONDS = 400 * 24 * 60 * 60;
 
+// Secure khi chạy https (Vercel, kể cả khi APP_URL cấu hình sai); dev qua LAN là http nên không đặt được.
+export const secureCookies = () =>
+  process.env.VERCEL === "1" || getEnv().APP_URL.startsWith("https://");
+
 export function hashToken(token: string): Buffer {
   return createHash("sha256").update(token).digest();
 }
@@ -52,8 +56,7 @@ export async function ensureDevice(): Promise<
 
   (await cookies()).set(DEVICE_COOKIE, token, {
     httpOnly: true,
-    // Secure khi chạy https (Vercel, kể cả khi APP_URL cấu hình sai); dev qua LAN là http nên không đặt được.
-    secure: process.env.VERCEL === "1" || getEnv().APP_URL.startsWith("https://"),
+    secure: secureCookies(),
     sameSite: "lax",
     path: "/",
     maxAge: MAX_AGE_SECONDS,

@@ -76,6 +76,7 @@ thiết bị đó với một **thành viên** của kèo. Một thiết bị ch
 | US-35 | Là người đã nghĩ sẵn cả ngày, tôi ghi nhiều việc một lúc, mỗi dòng một việc, có giờ hay không cũng được. | S12 | Should |
 | US-36 | Là người tạo mà nhóm đã hẹn xong trên Zalo (hoặc đang ngồi ăn), tôi ghi luôn ngày đi, kèo mở sẵn Lịch trình, Chi tiêu, Trả tiền, không phải bày ra bình chọn. | S1, S2, S6 | Must |
 | US-37 | Là người tạo kèo, tôi xóa được tên bạn bè bấm nhầm hoặc người không đi nữa, để không bị đếm dư người và chia tiền sai. | S3, S6 | Should |
+| US-38 | Là chủ dự án, tôi mở một trang riêng trên điện thoại để biết có bao nhiêu kèo thật, đi tới bước nào, có ai quay lại dùng không. | `/quan-ly` | Should |
 
 ### D. Không làm ở v1
 Giữ toàn bộ "Không làm" của brief (không app cài đặt, không đăng ký/OTP, không giữ tiền hay đối soát
@@ -419,6 +420,14 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
 ### R19. Kèo của bạn (v1.3, US-32)
 - Trang chủ liệt kê tối đa 10 kèo mà **máy này** đang gắn tên, mới vào trước, kèm "Đang chọn ngày" hoặc "Đã chốt {ngày}". Bấm "Không phải bạn?" ở
   kèo nào thì kèo đó ra khỏi danh sách. Trình duyệt trong Zalo và Safari/Chrome là hai "máy" khác nhau.
+
+### R20. Trang quản lý (v1.6, US-38)
+- `/quan-ly` chỉ dành cho chủ dự án, **chỉ xem**. Vào bằng mã quản trị (biến `ADMIN_KEY`, ít nhất 32 ký tự ngẫu nhiên), máy đó được nhớ 30 ngày.
+  Sai mã hoặc chưa đặt mã → trang "Không tìm thấy kèo này". Đổi mã thì mọi máy phải nhập lại.
+- Hiện: số kèo, số kèo đã chốt / có khoản chi / đã có người trả tiền, số máy tạo từ 2 kèo trở lên, kèo mới 8 tuần gần nhất, 100 kèo mới nhất kèm
+  tên từng người và số máy.
+- **Không bao giờ hiện:** số tiền, số tài khoản, tên khoản chi, ghi chú, link kèo.
+- Kèo có tên bắt đầu bằng "Test" vẫn nằm trong danh sách (ghi "kèo thử") nhưng không tính vào các số.
 
 ## 5. Màn hình và trạng thái
 Bố cục, câu chữ, màu theo prototype ([design/screens/README.md](design/screens/README.md)). Trạng thái

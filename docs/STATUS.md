@@ -18,6 +18,12 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 - **Thao tác 1 giây & chống lỡ tay** `feat/fast-inputs-and-bank-picker` (không đổi DB): chip + ô tìm ngân hàng, gợi ý số tiền,
   giữ link và tin mời đã sửa ở S2, Toast dưới tiêu đề. PR #24 đã merge, production `39a01fa` smoke 4/4.
 
+### v1.6 — Trang quản lý cho chủ dự án (2026-12-25)
+- Chủ dự án muốn xem số kèo và người dùng ngay trong app thay vì vào Supabase, để biết có người dùng lại trước khi tính chuyện thu nhập.
+- `feat/admin-page` (US-38, R20): `/quan-ly` chỉ xem, vào bằng mã `ADMIN_KEY`. Có migration `20261225103158_admin_overview.sql` (một hàm chỉ đọc, không
+  đổi bảng). Chủ dự án cần: tạo `ADMIN_KEY` trên Vercel và `db push`. Merge trước hai việc này vẫn an toàn: trang chưa mở được, phần còn lại chạy bình thường.
+- Chưa có nút xóa kèo, chưa có nút thoát (đổi `ADMIN_KEY` thì mọi máy phải nhập lại).
+
 ### v1.5.1 — Minh bạch số đã chuyển, báo lỗi đúng chỗ, xóa tên thừa (2026-12-25)
 - Chủ dự án duyệt đề xuất từ vòng QA của Antigravity, chia 2 PR.
 - **PR 1** `fix/ux-polish-v151` (không đổi DB): đã chuyển một phần rồi có khoản mới thì S10, "Xem chi tiết" và S11 ghi rõ số đã chuyển và
@@ -29,7 +35,7 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
   nhận tiền; máy mới nhận tên người tạo đợi 24 giờ; tên bị xóa rồi có lại thì thẻ trả tiền cảnh báo 48 giờ (R12).
 - Antigravity kiểm đạt 16/16 (HANDOFF #35) và tìm thêm 7 góc khuất, sửa hết trong PR 2, không đổi DB (HANDOFF #36): dòng hoàn lại ảo khi
   chuyển rồi hoàn đủ, xóa hết khoản chi mà còn tiền phải hoàn, giải thích thẻ "Hoàn lại", thứ đang mở vừa bị người khác xóa, chỗ ở thứ 11.
-- PR #35 (PR 1) đã merge, production `65f8813`. Migration của PR 2 đã `db push` (17/17). Antigravity nghiệm thu bản vá cuối đạt 8/8 (HANDOFF #37).
+- Cả hai PR đã merge (#35, #36), migration đã `db push` (17/17), production `5c38e15` smoke 4/4. Antigravity nghiệm thu bản vá cuối đạt 8/8 (HANDOFF #37).
 - **Chưa kiểm chứng:** điện thoại thật trong Zalo cho cả hai PR.
 
 ### v1.5 — Cải tổ trang Tạo chuyến đi & UX từ đợt kiểm thử A–Z (2026-12-24)

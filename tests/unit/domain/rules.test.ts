@@ -58,6 +58,16 @@ describe("tin soạn sẵn (PRD R11)", () => {
     expect(inviteText("fun", "Hùng", "Vũng Tàu 2N1Đ", "L", "dates")).toBe(
       "Hùng rủ đi Vũng Tàu 2N1Đ nè! Chạm link chọn ngày bạn đi được, không cần đăng ký: L",
     );
+    // Tên kèo hay bắt đầu bằng "Đi": không lặp "đi Đi" (AC-02.9).
+    for (const kind of ["dates", "closed"] as const) {
+      for (const title of ["Đi Đà Lạt", "đi  Đà Lạt", "ĐI Đà Lạt"])
+        expect(inviteText("fun", "Tính", title, "L", kind)).toMatch(/^Tính rủ đi Đà Lạt nè!/);
+      expect(inviteText("fun", "Tính", "Điện Biên", "L", kind)).toMatch(
+        /^Tính rủ đi Điện Biên nè!/,
+      );
+      expect(inviteText("fun", "Tính", "Đi", "L", kind)).toMatch(/^Tính rủ đi Đi nè!/);
+    }
+    expect(inviteText("short", "Tính", "Đi Đà Lạt", "L", "dates")).toMatch(/^Kèo Đi Đà Lạt,/);
     const has = { dates: "chọn ngày", places: "chọn nơi đi và ngày", closed: "xem ngày đi" };
     for (const kind of ["dates", "places", "closed"] as const) {
       for (const style of ["fun", "polite", "short"] as const) {

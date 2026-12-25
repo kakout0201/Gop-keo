@@ -25,6 +25,11 @@ async function createTrip(page: Page, price?: string): Promise<string> {
 async function changeAndPickAgain(page: Page, name: string) {
   const main = page.locator("main:visible");
   await main.getByRole("button", { name: "Không phải bạn?" }).click();
+  // AC-04.10: bảng chọn tên mở luôn; đóng lại thì vẫn là chưa chọn tên.
+  const opened = main.getByRole("dialog", { name: "Bạn là ai trong nhóm?" });
+  await expectNoSeriousA11y(page, opened);
+  await page.keyboard.press("Escape");
+  await expect(opened).toHaveCount(0);
   await expect(main.getByText("Bạn chưa chọn tên")).toBeVisible();
   const pick = main.getByRole("button", { name: "Chọn tên của bạn" });
   await expectNoSeriousA11y(page, pick);

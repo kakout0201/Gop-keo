@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { TripSkeleton } from "@/components/Skeleton";
 import { TabBar } from "@/components/TabBar";
+import { afterDi } from "@/lib/domain/reminders";
 import { tripMeta } from "@/lib/trip-meta";
 import { getTripView } from "@/lib/view/get-trip-view";
 
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: LayoutProps<"/k/[slug]">): Pr
   const { slug } = await params;
   const meta = await tripMeta(slug);
   if (!meta) return { title: "Góp Kèo" };
-  const title = `${meta.creatorName} rủ đi ${meta.title}`;
+  const title = `${meta.creatorName} rủ đi ${afterDi(meta.title)}`;
   const description = "Chạm link chọn ngày bạn đi được, không cần đăng ký.";
   return { title, description, openGraph: { title, description, siteName: "Góp Kèo" } };
 }

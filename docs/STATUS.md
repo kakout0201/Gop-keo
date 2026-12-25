@@ -18,6 +18,13 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 - **Thao tác 1 giây & chống lỡ tay** `feat/fast-inputs-and-bank-picker` (không đổi DB): chip + ô tìm ngân hàng, gợi ý số tiền,
   giữ link và tin mời đã sửa ở S2, Toast dưới tiêu đề. PR #24 đã merge, production `39a01fa` smoke 4/4.
 
+### v1.5.1 — Minh bạch số đã chuyển, báo lỗi đúng chỗ, xóa tên thừa (2026-12-25)
+- Chủ dự án duyệt đề xuất từ vòng QA của Antigravity, chia 2 PR.
+- **PR 1** `fix/ux-polish-v151` (không đổi DB): đã chuyển một phần rồi có khoản mới thì S10, "Xem chi tiết" và S11 ghi rõ số đã chuyển và
+  số còn thiếu; `/tao`, `/sua` viền đỏ và cuộn tới ô sai đầu tiên; bỏ lặp "đi Đi"; "Không phải bạn?" mở luôn bảng chọn tên; lịch trình nhận
+  "7.30", gợi ý cho "7h5". Sửa thêm lỗi có từ trước: người nhận từng chuyển ngược lại thì "Xem chi tiết" lệch số với thẻ S10.
+- **PR 2** `feat/remove-accidental-member` (US-37, có migration, `db push` **trước** khi merge): xóa tên bấm nhầm hoặc người không đi nữa.
+
 ### v1.5 — Cải tổ trang Tạo chuyến đi & UX từ đợt kiểm thử A–Z (2026-12-24)
 - **PR 1** `feat/create-trip-v15` (US-36, R2, R13): `/tao` hỏi tình huống trước (đã biết đi đâu / phân vân nhiều nơi), tạo kèo đã chốt
   ngày ngay, hai ngày liền kề là hai lựa chọn, chỗ ở gắn với nơi đi, người tạo coi như đã chọn, chép tên nhóm cũ. Có migration

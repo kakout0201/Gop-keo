@@ -100,7 +100,7 @@ ngân hàng, không chat, không đặt phòng/bản đồ, không ngoại tệ/
   máy cùng là Tuấn, và kèo ghi một dòng hoạt động "Tuấn vừa mở kèo trên một máy khác" mà ai cũng thấy.
   Gõ tên mới trùng tên đã có → gợi ý "Bạn là Tuấn này à?" thay vì tạo tên thứ hai.
 - "Không phải bạn?" (dòng "Bạn là … · Sửa tên · Không phải bạn?" ở S3, S6) = bỏ gắn tên trên máy này
-  rồi chọn lại. Có cả sau khi chốt kèo, vì nhiều người dùng chung máy.
+  rồi mở luôn "Bạn là ai trong nhóm?" để chọn lại (v1.5.1). Có cả sau khi chốt kèo, vì nhiều người dùng chung máy.
 - "Sửa tên" cạnh "Không phải bạn?" (v1.3): sửa tên của chính mình, theo cùng luật tên và luật trùng tên ở trên; hoạt động ghi "Tuán đổi tên
   thành Tuấn". Phiếu, khoản chi, tài khoản gắn theo thành viên nên giữ nguyên. Chỉ hiện và chỉ
   làm được ở **máy đã tạo tên** (R12): nếu không, máy lạ nhận tên "Hùng" có thể đổi tên đó đi rồi lập "Hùng" giả để né 24 giờ.
@@ -208,12 +208,15 @@ thành chia 5 → giữ cặp Mai → Hùng ở mức 750.000 → **Hùng hoàn 
 
 **Giải thích gộp nợ ở S10** (US-22): dưới thẻ đầu có một câu và "Xem chi tiết". Nhiều người đã ứng tiền: "Nhiều người đã
 trả tiền chung. App tính gộp để bạn chuyển ít lần nhất."; chỉ một người: "Đây là phần của bạn ở tất cả các khoản, cộng lại.",
-đã chuyển một phần thì "Đây là phần còn lại của bạn, đã trừ số bạn đã chuyển." Mở ra (bottom sheet) thấy:
+đã chuyển một phần thì "Đây là phần còn lại của bạn, đã trừ số bạn đã chuyển."; vừa nhiều người ứng vừa đã chuyển một phần thì câu
+đầu thêm "Số này đã trừ phần bạn đã chuyển." (v1.5.1). Mở ra (bottom sheet) thấy:
 - Phần của tôi theo từng khoản: "Homestay 2.800.000 ₫ · Hùng trả · phần bạn 400.000 ₫", "Hải sản tối … 350.000 ₫",
   "Bia … phần bạn 120.000 ₫" (khoản tôi không bị tính: "không tính bạn").
 - Tôi đã trả cho các khoản: "Bạn đã trả: 0 ₫" (hoặc liệt kê khoản tôi trả).
 - Tổng: "Tổng phần của bạn 870.000 ₫ − bạn đã trả 0 ₫ = bạn cần chuyển 870.000 ₫".
-- Đã chuyển / được hoàn (nếu có), rồi các dòng chuyển của tôi: "Chuyển cho Hùng 870.000 ₫".
+- Các dòng chuyển của tôi: "Chuyển cho Hùng 870.000 ₫". Đã chuyển một phần thì ghi cả phép trừ: "Chuyển cho Hùng 320.000 ₫ − đã chuyển
+  270.000 ₫ = còn 50.000 ₫"; chuyển đủ rồi thì "Chuyển cho Linh 80.000 ₫ · đã chuyển đủ"; người nhận từng chuyển ngược lại thì
+  "Chuyển cho Hùng 300.000 ₫ + Hùng đã chuyển bạn 100.000 ₫ = còn 400.000 ₫" (v1.5.1).
 - Câu giải thích: "Thay vì chuyển riêng cho từng người đã trả, app gom lại để mỗi người chuyển ít lần nhất. Tổng
   tiền không đổi."
 
@@ -324,6 +327,8 @@ Màn tiền không dùng "nè/nha".
 | Đòi tiền · riêng · ngắn gọn | {A}: kèo {kèo}, bạn còn {x} chuyển cho {tôi}. Mã QR có sẵn số tiền: {link} |
 | Nhắc nhập tài khoản (S10) | {A} ơi, kèo {kèo} mình cần chuyển cho bạn {x}. Bạn nhập tài khoản nhận tiền ở đây để mình quét mã QR nhé: {link} |
 | Hoàn lại (người nhận thừa nhắc người phải hoàn) | Dùng mẫu đòi tiền, thay "chuyển cho" bằng "hoàn lại cho" |
+Tên kèo đã bắt đầu bằng "Đi " thì sau "rủ đi" bỏ chữ đó: "Tính rủ đi Đà Lạt nè!", không phải "rủ đi Đi Đà Lạt" (tin mời, tiêu đề và ảnh
+xem trước link; v1.5.1).
 Tin sửa được trước khi copy; sửa không lưu lại. Tin mời (S2) luôn được gửi kèm link kèo (AC-02.5). Copy xong: "Đã copy. Mở Zalo và dán vào nhóm."
 Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điều hành (Web Share); không có thì "Copy tin mời gửi Zalo".
 
@@ -392,9 +397,9 @@ Nút chính ở S2: "Gửi vào Zalo" nếu máy có chia sẻ của hệ điề
 - **Link tham khảo (v1.4, US-34).** Đầu tab có một link `https://`, mọi người đã chọn tên đều dán, đổi, bỏ được, có dòng hoạt động "Linh
   cập nhật link lịch trình tham khảo". Dán cả câu kèm link thì chỉ lấy link. App không tự đọc nội dung link.
 - **Ghi nhiều việc một lúc (v1.4, US-35).** Chọn ngày, mỗi dòng một việc, tối đa 30 việc mỗi lần, lưu được hết hoặc không lưu gì. Giờ ở đầu
-  dòng được tách ra ("7:30", "7h", "7h30", "7g30", "7 giờ", "7h rưỡi", "2h chiều" → 14:00); không chắc là giờ thì để nguyên chữ; "7h - 9h Tham quan"
+  dòng được tách ra ("7:30", "7h", "7h30", "7g30", "7.30" (v1.5.1; không nhầm với "7.300", "2.50 triệu" hay ngày "20.10"), "7 giờ", "7h rưỡi", "2h chiều" → 14:00); không chắc là giờ thì để nguyên chữ; "7h - 9h Tham quan"
   lấy 07:00 và giữ cả dòng. Lỡ đóng form thì chữ còn khi mở lại, "Thôi" mới bỏ; rớt mạng bấm lại không bị thêm hai lần. Có xem trước đúng những gì sẽ lưu. Việc chuẩn bị không tách giờ.
-  Giờ gõ sai ("25h", "7h99") thì dòng đó được báo ngay ở phần xem trước (v1.5).
+  Giờ gõ sai ("25h", "7h99") thì dòng đó được báo ngay ở phần xem trước (v1.5); thiếu một số phút ("7h5") thì chỉ luôn cách gõ (v1.5.1).
 - "Copy lịch trình gửi Zalo": chữ thuần theo từng ngày, bỏ ngày trống, kèm link.
 - Thẻ ghim S6 có đếm ngược: "Còn 5 ngày" → "Ngày mai đi" → "Ngày 2/3" (chuyến một ngày: "Hôm nay") → đi xong thì ẩn.
 

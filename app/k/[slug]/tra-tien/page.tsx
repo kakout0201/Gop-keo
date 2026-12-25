@@ -54,6 +54,7 @@ export default async function PayPage({ params }: PageProps<"/k/[slug]/tra-tien"
         toName,
         kind: line.kind,
         amountVnd: line.remainingVnd,
+        paidVnd: line.paidVnd,
         index: i + 1,
         total: open.length,
         note,

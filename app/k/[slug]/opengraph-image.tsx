@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { afterDi } from "@/lib/domain/reminders";
 import { tripMeta } from "@/lib/trip-meta";
 import { ogText } from "@/lib/view/og-text";
 
@@ -17,7 +18,7 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
   const { slug } = await params;
   const meta = await tripMeta(slug);
   if (!meta) return new Response(null, { status: 404 });
-  const title = ogText(meta.title, "Kèo đi chơi");
+  const title = afterDi(ogText(meta.title, "Kèo đi chơi"));
   const [latin, vietnamese] = await Promise.all([font("latin"), font("vietnamese")]);
   return new ImageResponse(
     <div

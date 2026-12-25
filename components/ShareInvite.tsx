@@ -98,7 +98,10 @@ export function ShareInvite({
           <textarea
             rows={5}
             value={message}
-            onChange={(e) => setEdited(e.target.value)}
+            onChange={(e) => {
+              setEdited(e.target.value);
+              setReplaced(null); // "Lấy lại tin đã sửa" lúc này sẽ ghi đè chữ vừa gõ
+            }}
             className="w-full rounded-input border-[1.5px] border-primary-line bg-surface px-4 py-3"
           />
         </label>

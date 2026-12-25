@@ -7,7 +7,7 @@ import { monthOf, summarizeRanges, type Month } from "@/components/Calendar";
 import { Chip } from "@/components/Chip";
 import { DateOptionPicker } from "@/components/DateOptionPicker";
 import { ErrorBanner } from "@/components/ErrorBanner";
-import { PlaceFields, placeError, type PlaceDraft } from "@/components/PlaceFields";
+import { FieldError, PlaceFields, placeError, type PlaceDraft } from "@/components/PlaceFields";
 import { useHydrated } from "@/components/useHydrated";
 import { parseVndText } from "@/lib/domain/money";
 import {
@@ -51,7 +51,7 @@ const emptyDest = (month: Month): DestDraft => ({
   singleDays: false,
 });
 const input =
-  "h-12 w-full rounded-input border-[1.5px] border-border-strong bg-surface px-4 text-body outline-none focus:border-primary";
+  "h-12 w-full rounded-input border-[1.5px] border-border-strong bg-surface px-4 text-body outline-none focus:border-primary aria-invalid:border-danger";
 const label = "text-caption font-extrabold";
 const CHECK = "Kiểm tra lại các ô được đánh dấu nhé.";
 
@@ -110,6 +110,18 @@ function Form({
   const [openDest, setOpenDest] = useState(0); // mỗi lúc chỉ mở một nơi cho đỡ dài
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [badDest, setBadDest] = useState<number | null>(null); // key của nơi đi có lỗi; null = lỗi chung
+  const form = useRef<HTMLFormElement>(null);
+  const showError = useRef(false); // vừa bấm lưu mà có lỗi: cuộn tới một lần, không cuộn lại khi Next hiện lại trang ẩn
+  useEffect(() => {
+    if (!showError.current) return;
+    showError.current = false;
+    const first = form.current?.querySelector<HTMLElement>(
+      "[aria-invalid=true], [data-field-error]",
+    );
+    first?.focus({ preventScroll: true });
+    first?.scrollIntoView({ block: "center" });
+  }, [fieldErrors]);
   const [pending, startTransition] = useTransition();
   const busy = useRef(false); // chạm đúp: lần hai không được tạo thêm kèo
   const ready = useHydrated();
@@ -118,7 +130,9 @@ function Form({
   const editDest = (i: number, change: Partial<DestDraft>) =>
     setDests((ds) => ds.map((d, j) => (j === i ? { ...d, ...change } : d)));
   const isUsed = (d: DestDraft) =>
-    !!d.name.trim() || d.ranges.length > 0 || d.places.some((p) => p.name.trim());
+    !!d.name.trim() ||
+    d.ranges.length > 0 ||
+    d.places.some((p) => p.name.trim() || p.price.trim() || p.url.trim());
   const autoTitle = titleFromPlaces(dests.map((d) => d.name.trim()).filter(Boolean));
 
   const pickMulti = (next: boolean) => {
@@ -144,12 +158,12 @@ function Form({
     for (const [i, d] of used.entries()) {
       const where = d.name.trim();
       if (!where)
-        return { field: "dateRanges", message: "Có nơi chưa ghi tên, bạn ghi giúp nhé", at: d };
+        return { field: "destName", message: "Có nơi chưa ghi tên, bạn ghi giúp nhé", at: d };
       if (!d.ranges.length)
         return { field: "dateRanges", message: `Chọn ngày cho ${where} nhé`, at: d };
       if (used.slice(0, i).some((o) => nameOf(o) === nameOf(d)))
         return {
-          field: "dateRanges",
+          field: "destName",
           message: `${where} bị ghi hai lần, bạn gộp ngày vào một chỗ nhé`,
           at: d,
         };
@@ -169,7 +183,14 @@ function Form({
     const used = multi ? dests.filter(isUsed) : dests.slice(0, 1);
     const problem = findProblem(used);
     if (problem) {
-      setFieldErrors({ [problem.field]: [problem.message] });
+      showError.current = true;
+      // Hai ô này thường do server kiểm; đang có lỗi khác thì báo luôn một lần (AC-01.12).
+      setFieldErrors({
+        [problem.field]: [problem.message],
+        ...(!multi && !title.trim() ? { title: ["Tên chuyến đi không được để trống"] } : {}),
+        ...(!edit && !name.trim() ? { creatorName: ["Tên của bạn không được để trống"] } : {}),
+      });
+      setBadDest(problem.at && multi ? problem.at.key : null);
       if (problem.at) setOpenDest(dests.indexOf(problem.at));
       setError(CHECK);
       return;
@@ -223,21 +244,28 @@ function Form({
         );
         return;
       }
+      showError.current = true;
+      setBadDest(null);
       setFieldErrors((result.error.details?.fieldErrors ?? {}) as Record<string, string[]>);
       setError(result.error.code === "VALIDATION" ? CHECK : result.error.message);
     });
   };
 
   const fieldError = (key: string) =>
-    fieldErrors[key]?.length ? (
-      <p className="text-caption text-danger">{fieldErrors[key][0]}</p>
-    ) : null;
+    fieldErrors[key]?.length ? <FieldError message={fieldErrors[key][0]} /> : null;
+  const invalid = (key: string) => (fieldErrors[key]?.length ? true : undefined);
+  const clearError = (key: string) => {
+    if (invalid(key)) setFieldErrors((all) => ({ ...all, [key]: [] }));
+  };
 
   const datePicker = (i: number) => (
     <DateOptionPicker
       key={`dates-${dests[i].key}`}
       ranges={dests[i].ranges}
-      onChange={(ranges) => editDest(i, { ranges })}
+      onChange={(ranges) => {
+        editDest(i, { ranges });
+        clearError("dateRanges");
+      }}
       one={closed}
       singleDays={dests[i].singleDays}
       onSingleDays={(singleDays) => editDest(i, { singleDays })}
@@ -252,10 +280,13 @@ function Form({
       <PlaceFields
         key={`places-${dests[i].key}`}
         places={dests[i].places}
-        onChange={(places) => editDest(i, { places })}
+        onChange={(places) => {
+          editDest(i, { places });
+          if (!placeError(places)) clearError("places");
+        }}
         max={closed ? 1 : Math.min(MAX_PLACES_EACH, MAX_PLACES - others)}
         where={multi ? dests[i].name.trim() || undefined : undefined}
-        error={fieldErrors.places?.[0]}
+        error={badDest === null || badDest === dests[i].key ? fieldErrors.places?.[0] : undefined}
       />
     );
   };
@@ -265,6 +296,7 @@ function Form({
 
   return (
     <form
+      ref={form}
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
@@ -286,7 +318,11 @@ function Form({
           <input
             className={input}
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            aria-invalid={invalid("title")}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              clearError("title");
+            }}
             placeholder="VD: Đà Lạt 3N2Đ, Nhậu ốc thứ 7"
             maxLength={60}
           />
@@ -299,7 +335,11 @@ function Form({
           <input
             className={input}
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            aria-invalid={invalid("creatorName")}
+            onChange={(e) => {
+              setName(e.target.value);
+              clearError("creatorName");
+            }}
             placeholder="VD: Hùng"
             maxLength={30}
             autoComplete="given-name"
@@ -354,9 +394,15 @@ function Form({
                     placeholder="VD: Đà Lạt"
                     value={dest.name}
                     maxLength={40}
-                    onChange={(e) => editDest(i, { name: e.target.value })}
+                    aria-invalid={badDest === dest.key ? invalid("destName") : undefined}
+                    onChange={(e) => {
+                      editDest(i, { name: e.target.value });
+                      clearError("destName");
+                    }}
                   />
+                  {badDest === dest.key ? fieldError("destName") : null}
                   {datePicker(i)}
+                  {badDest === dest.key ? fieldError("dateRanges") : null}
                   {placeFields(i)}
                   {dests.length > 1 ? (
                     <button
@@ -403,14 +449,18 @@ function Form({
                 + Thêm nơi khác
               </button>
             ) : null}
-            {fieldError("dateRanges")}
+            {badDest === null ? fieldError("dateRanges") : null}
           </fieldset>
           <label className="flex flex-col gap-1.5">
             <span className={label}>Tên chung của kèo</span>
             <input
               className={input}
               value={groupTitle}
-              onChange={(e) => setGroupTitle(e.target.value)}
+              aria-invalid={invalid("title")}
+              onChange={(e) => {
+                setGroupTitle(e.target.value);
+                clearError("title");
+              }}
               placeholder="VD: Du lịch Tết Dương"
               maxLength={60}
             />
@@ -420,9 +470,9 @@ function Form({
               </span>
             )}
             {fieldErrors.title?.length ? (
-              <p className="text-caption text-danger">
-                {fieldErrors.title[0].replace("Tên chuyến đi", "Tên chung của kèo")}
-              </p>
+              <FieldError
+                message={fieldErrors.title[0].replace("Tên chuyến đi", "Tên chung của kèo")}
+              />
             ) : null}
           </label>
         </>

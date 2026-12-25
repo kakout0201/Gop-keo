@@ -122,6 +122,11 @@ test.describe("@live-ux lỗi từ test thật", () => {
     await khoa.getByRole("button", { name: "Không phải bạn?" }).click();
     await expect(khoa.getByRole("button", { name: "Xem mình cần trả bao nhiêu" })).toBeVisible();
     // AC-04.11: chạm được cả thẻ "Bạn là ai trong nhóm?", chọn xong ở lại S6.
+    await expect(khoa.getByRole("dialog")).toBeVisible();
+    // Đóng giữa chừng câu "Đây là bạn trên máy mới?" thì lần sau vẫn bắt đầu từ danh sách tên (Q5, R12).
+    await khoa.getByRole("dialog").getByRole("button", { name: /Hùng/ }).click();
+    await expect(khoa.getByRole("button", { name: /Đúng, mình là/ })).toBeVisible();
+    await khoa.keyboard.press("Escape");
     await khoa.getByRole("button", { name: /^Bạn là ai trong nhóm\?/ }).click();
     await khoa.getByRole("dialog").getByRole("button", { name: "Khoa" }).click();
     await expect(debt).toContainText("gửi Hùng");
@@ -192,7 +197,11 @@ test.describe("@live-ux lỗi từ test thật", () => {
     release();
     await expect(guest.getByText("Lần đầu chạm sẽ hỏi tên bạn.")).toBeVisible();
     await expect(guest.getByRole("checkbox").first()).toHaveAttribute("aria-checked", "false");
-    await guest.getByRole("checkbox").first().click();
+    // AC-04.10: đổi tên trong một bước, ô tên không giữ tên cũ; chỉ gắn tên, không tự thêm lượt chọn.
     await expect(guest.getByLabel("Tên của bạn")).toHaveValue("");
+    await guest.getByLabel("Tên của bạn").fill("Mai");
+    await guest.getByRole("button", { name: "Vào kèo" }).click();
+    await expect(guest.getByText(/Bạn là\s*Mai/)).toBeVisible();
+    await expect(guest.getByRole("checkbox", { checked: true })).toHaveCount(0);
   });
 });

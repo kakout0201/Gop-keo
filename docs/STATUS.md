@@ -29,6 +29,7 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
   nhận tiền; máy mới nhận tên người tạo đợi 24 giờ; tên bị xóa rồi có lại thì thẻ trả tiền cảnh báo 48 giờ (R12).
 - Antigravity kiểm đạt 16/16 (HANDOFF #35) và tìm thêm 7 góc khuất, sửa hết trong PR 2, không đổi DB (HANDOFF #36): dòng hoàn lại ảo khi
   chuyển rồi hoàn đủ, xóa hết khoản chi mà còn tiền phải hoàn, giải thích thẻ "Hoàn lại", thứ đang mở vừa bị người khác xóa, chỗ ở thứ 11.
+- PR #35 (PR 1) đã merge, production `65f8813`. Migration của PR 2 đã `db push` (17/17). Antigravity nghiệm thu bản vá cuối đạt 8/8 (HANDOFF #37).
 - **Chưa kiểm chứng:** điện thoại thật trong Zalo cho cả hai PR.
 
 ### v1.5 — Cải tổ trang Tạo chuyến đi & UX từ đợt kiểm thử A–Z (2026-12-24)

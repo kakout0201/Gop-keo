@@ -21,7 +21,9 @@ từng bước, kể cả merge khi CI xanh). Việc chỉ chủ dự án làm �
 ### v1.6 — Trang quản lý cho chủ dự án (2026-12-25)
 - Chủ dự án muốn xem số kèo và người dùng ngay trong app thay vì vào Supabase, để biết có người dùng lại trước khi tính chuyện thu nhập.
 - `feat/admin-page` (US-38, R20): `/quan-ly` chỉ xem, vào bằng mã `ADMIN_KEY`. Có migration `20261225103158_admin_overview.sql` (một hàm chỉ đọc, không
-  đổi bảng). Chủ dự án cần: tạo `ADMIN_KEY` trên Vercel và `db push`. Merge trước hai việc này vẫn an toàn: trang chưa mở được, phần còn lại chạy bình thường.
+  đổi bảng). PR #37 đã merge, migration đã `db push`, `ADMIN_KEY` đã đặt; production `a5eaeb6` smoke 4/4. Antigravity nghiệm thu 8/8 ở local
+  (HANDOFF #39). Số liệu sau khi nhập mã thật: chỉ chủ dự án xem được, chưa có xác nhận.
+- PR #38 vá thư viện phát triển (`npm audit` 0 lỗ hổng). `fix/admin-connection`: hết cảnh báo `Date.now()` khi prerender `/quan-ly`.
 - Chưa có nút xóa kèo, chưa có nút thoát (đổi `ADMIN_KEY` thì mọi máy phải nhập lại).
 
 ### v1.5.1 — Minh bạch số đã chuyển, báo lỗi đúng chỗ, xóa tên thừa (2026-12-25)

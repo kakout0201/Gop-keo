@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { callRpc } from "@/lib/db/rpc";
 import { adminKey } from "@/lib/env";
 
@@ -47,6 +48,7 @@ export type AdminOverview = {
 
 // Kiểm quyền ngay ở chỗ đọc dữ liệu, để trang nào gọi cũng không quên. null = chưa nhập đúng mã.
 export async function adminOverview(): Promise<AdminOverview | null> {
+  await connection(); // hạn cookie so với giờ hiện tại, không prerender
   const token = (await cookies()).get(ADMIN_COOKIE)?.value;
   const key = adminKey();
   if (!key || !isAdminToken(token, key, Date.now())) return null;
